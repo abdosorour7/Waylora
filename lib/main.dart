@@ -1,0 +1,116 @@
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:app_links/app_links.dart';
+import 'package:waylora/screens/auth/login_screen.dart';
+import 'theme/app_theme.dart';
+
+final AppLinks _appLinks = AppLinks();
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  runApp(const MyApp());
+}
+
+class MyApp extends StatefulWidget {
+  const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  StreamSubscription<Uri>? _linkSubscription;
+  bool _resetDialogShown = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Listen for links while the app is running
+    _linkSubscription = _appLinks.uriLinkStream.listen(
+      _handleIncomingLink,
+    );
+
+    // Check if the app was opened through a link
+    _handleInitialLink();
+  }
+
+  Future<void> _handleInitialLink() async {
+    final initialUri = await _appLinks.getInitialLink();
+
+    if (initialUri != null) {
+      _handleIncomingLink(initialUri);
+    }
+  }
+
+  void _handleIncomingLink(Uri uri) {
+    Uri? destinationUri;
+
+    // Firebase intermediate link
+    if (uri.host == 'waylora-4a845.firebaseapp.com' &&
+        uri.path == '/__/auth/links') {
+      final nestedLink = uri.queryParameters['link'];
+
+      if (nestedLink == null) return;
+
+      destinationUri = Uri.tryParse(nestedLink);
+    } else {
+      destinationUri = uri;
+    }
+
+    // Check the final destination
+    if (destinationUri == null ||
+        destinationUri.host != 'waylora-4a845.web.app' ||
+        !destinationUri.path.startsWith('/reset-success')) {
+      return;
+    }
+
+    if (_resetDialogShown) return;
+    _resetDialogShown = true;
+
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      Get.offAll(() => LoginScreen());
+
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (!mounted) return;
+
+        Get.snackbar(
+          'Password Updated Successfully!',
+          'You can now log in using your new password.',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: AppColors.success,
+          colorText: Colors.white,
+          duration: const Duration(seconds: 4),
+          margin: const EdgeInsets.all(16),
+          borderRadius: 12,
+        );
+      });
+    });
+
+  }
+
+  @override
+  void dispose() {
+    _linkSubscription?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GetMaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Waylora',
+      theme: AppTheme.lightTheme,
+      themeMode: ThemeMode.light,
+      home: LoginScreen(),
+    );
+  }
+}

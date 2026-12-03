@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "335765556945",
+    "project_id": "waylora-4a845",
+    "storage_bucket": "waylora-4a845.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:335765556945:android:5171ced1b0e169d6b47ff0",
+        "android_client_info": {
+          "package_name": "com.example.waylora"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "335765556945-itt4bmhbmbecsrkpeoajmq026kmlr5om.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.waylora",
+            "certificate_hash": "ce16c98e5334e6fbcec907a4090efa697c84b973"
+          }
+        },
+        {
+          "client_id": "335765556945-jmale1hfp15hja6h4u1i4iamld37st6p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD7T74OMwm-vzZ-gdSuZYJ3P0NNLjibH1w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "335765556945-jmale1hfp15hja6h4u1i4iamld37st6p.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

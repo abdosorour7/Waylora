@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.example.waylora",
+      "sha256_cert_fingerprints": [
+        "01:C4:14:70:A2:D0:6E:D6:A2:AA:4B:89:52:93:F8:DD:FA:5C:BE:DC:A2:F6:9E:73:69:1B:88:92:37:76:1C:2F"
+      ]
+    }
+  }
+]
