@@ -1,11 +1,13 @@
-
 import 'dart:async';
 
+import 'package:waylora/features/attractions/core/presentation/bindings/attractions_binding.dart';
+import 'package:waylora/features/attractions/core/presentation/screens/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:app_links/app_links.dart';
 import 'package:waylora/screens/auth/login_screen.dart';
+
 import 'theme/app_theme.dart';
 
 final AppLinks _appLinks = AppLinks();
@@ -32,9 +34,7 @@ class _MyAppState extends State<MyApp> {
     super.initState();
 
     // Listen for links while the app is running
-    _linkSubscription = _appLinks.uriLinkStream.listen(
-      _handleIncomingLink,
-    );
+    _linkSubscription = _appLinks.uriLinkStream.listen(_handleIncomingLink);
 
     // Check if the app was opened through a link
     _handleInitialLink();
@@ -73,7 +73,6 @@ class _MyAppState extends State<MyApp> {
     if (_resetDialogShown) return;
     _resetDialogShown = true;
 
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
@@ -94,7 +93,6 @@ class _MyAppState extends State<MyApp> {
         );
       });
     });
-
   }
 
   @override
@@ -111,6 +109,13 @@ class _MyAppState extends State<MyApp> {
       theme: AppTheme.lightTheme,
       themeMode: ThemeMode.light,
       home: LoginScreen(),
+      getPages: [
+        GetPage(
+          name: '/home',
+          page: () => const HomeScreen(),
+          binding: AttractionsBinding(),
+        ),
+      ],
     );
   }
 }

@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:waylora/services/auth_service.dart';
 import '../../theme/app_theme.dart';
 
-class LoginController extends GetxController{
+class LoginController extends GetxController {
   final AuthService _authService = AuthService();
 
   final formKey = GlobalKey<FormState>();
@@ -19,15 +19,15 @@ class LoginController extends GetxController{
   void togglePasswordVisibility() {
     isPasswordVisible.toggle();
   }
-  
+
   String? validateEmail(String? value) {
-    if(value == null || value.trim().isEmpty) {
+    if (value == null || value.trim().isEmpty) {
       return 'Please enter your email.';
     }
-    
+
     final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
-    if(!emailRegex.hasMatch(value.trim())) {
+    if (!emailRegex.hasMatch(value.trim())) {
       return 'Please enter a valid email.';
     }
 
@@ -35,7 +35,7 @@ class LoginController extends GetxController{
   }
 
   String? validatePassword(String? value) {
-    if(value == null || value.isEmpty) {
+    if (value == null || value.isEmpty) {
       return 'Please enter your password.';
     }
 
@@ -43,7 +43,7 @@ class LoginController extends GetxController{
   }
 
   Future<void> login() async {
-    if(!formKey.currentState!.validate()) {
+    if (!formKey.currentState!.validate()) {
       return;
     }
 
@@ -51,8 +51,9 @@ class LoginController extends GetxController{
       isLoading.value = true;
 
       await _authService.login(
-          email: emailController.text.trim(),
-          password: passwordController.text);
+        email: emailController.text.trim(),
+        password: passwordController.text,
+      );
 
       Get.snackbar(
         'Login Successful',
@@ -62,15 +63,14 @@ class LoginController extends GetxController{
         snackPosition: SnackPosition.BOTTOM,
       );
 
-      // Home navigation will be added later
-
+      Get.offAllNamed('/home');
     } catch (e) {
       Get.snackbar(
         'Login Failed',
         e.toString().replaceFirst('Exception: ', ''),
         backgroundColor: AppColors.error,
         colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM
+        snackPosition: SnackPosition.BOTTOM,
       );
     } finally {
       isLoading.value = false;
@@ -90,17 +90,18 @@ class LoginController extends GetxController{
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
       );
+
+      Get.offAllNamed('/home');
     } catch (e) {
       final error = e.toString().toLowerCase();
 
-      if(error.contains('canceled') ||
-      error.contains('cancelled')) {
+      if (error.contains('canceled') || error.contains('cancelled')) {
         Get.snackbar(
           'Sign-In Cancelled',
           'You cancelled the Google sign-in process.',
           snackPosition: SnackPosition.BOTTOM,
         );
-      }else{
+      } else {
         Get.snackbar(
           'Google Sign-In Failed',
           'Something went wrong. Please try again.',
@@ -111,7 +112,7 @@ class LoginController extends GetxController{
       }
     } finally {
       isGoogleLoading.value = false;
-  }
+    }
   }
 
   Future<void> signInAsGuest() async {
@@ -127,8 +128,9 @@ class LoginController extends GetxController{
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
       );
-    }
-    catch (e) {
+
+      Get.offAllNamed('/home');
+    } catch (e) {
       Get.snackbar(
         'Guest Login Failed',
         'Something went wrong. Please try again.',
@@ -147,5 +149,4 @@ class LoginController extends GetxController{
     passwordController.dispose();
     super.onClose();
   }
-
 }
