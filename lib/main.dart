@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:waylora/features/attraction_details/presentation/attraction_details_routes.dart';
 import 'package:waylora/features/attractions/core/presentation/bindings/attractions_binding.dart';
 import 'package:waylora/features/attractions/core/presentation/screens/home_screen.dart';
 import 'package:flutter/material.dart';
@@ -112,9 +113,11 @@ class _MyAppState extends State<MyApp> {
       getPages: [
         GetPage(
           name: '/home',
-          page: () => const HomeScreen(),
+          page: () =>
+              const HomeScreen(onAttractionTap: AttractionDetailsRoutes.open),
           binding: AttractionsBinding(),
         ),
+        ...AttractionDetailsRoutes.pages,
       ],
     );
   }
