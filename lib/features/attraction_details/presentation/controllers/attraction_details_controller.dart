@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:waylora/features/attraction_details/data/datasources/ticket_prices_local_datasource.dart';
 import 'package:waylora/features/attraction_details/data/models/opening_hours.dart';
@@ -113,14 +114,32 @@ class AttractionDetailsController extends GetxController {
     final source = ticketPrices.value?.source;
     final uri = source == null ? null : Uri.tryParse(source);
     if (uri == null) return;
+    await _launch(uri, failureMessage: 'Could not open the link'.tr);
+  }
 
-    var launched = false;
-    try {
-      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      launched = false;
-    }
-    if (!launched) showAppSnackbar('Could not open the link'.tr);
+  /// Phone from the place details; `null` when not published.
+  String? get phone => _nonEmpty(details.value?.phone);
+
+  /// Website from the place details; `null` when not published.
+  String? get website => _nonEmpty(details.value?.website);
+
+  Future<void> callPhone() async {
+    final number = phone;
+    if (number == null) return;
+    // Keep digits and a leading +; OSM numbers often contain spaces/dashes.
+    final dialable = number.replaceAll(RegExp(r'[^0-9+]'), '');
+    await _launch(
+      Uri(scheme: 'tel', path: dialable),
+      failureMessage: 'Calling is not available on this device'.tr,
+    );
+  }
+
+  Future<void> openWebsite() async {
+    final url = website;
+    if (url == null) return;
+    final uri = Uri.tryParse(url.contains('://') ? url : 'https://$url');
+    if (uri == null) return;
+    await _launch(uri, failureMessage: 'Could not open the link'.tr);
   }
 
   /// Weekly schedule when the hours were published in a format we read.
@@ -174,6 +193,34 @@ class AttractionDetailsController extends GetxController {
     showAppSnackbar('Address copied'.tr);
   }
 
+  /// Opens the system share sheet with the place name, address and a maps
+  /// link that works on any device.
+  Future<void> shareAttraction() async {
+    final place = attraction;
+    if (place == null) return;
+    HapticFeedback.selectionClick();
+    try {
+      await SharePlus.instance.share(
+        ShareParams(text: shareText(place), subject: place.name),
+      );
+    } catch (_) {
+      showAppSnackbar('Could not open sharing on this device'.tr);
+    }
+  }
+
+  /// The message sent by [shareAttraction].
+  static String shareText(AttractionModel place) {
+    final mapLink = Uri.https('www.google.com', '/maps/search/', {
+      'api': '1',
+      'query': '${place.latitude},${place.longitude}',
+    });
+    return [
+      place.name,
+      if (place.address.trim().isNotEmpty) place.address.trim(),
+      mapLink.toString(),
+    ].join('\n');
+  }
+
   /// Opens directions in an external maps app.
   ///
   /// TODO(member5): switch to the in-app Map screen once it exists.
@@ -186,14 +233,21 @@ class AttractionDetailsController extends GetxController {
       'destination': '${place.latitude},${place.longitude}',
     });
 
+    await _launch(uri, failureMessage: 'Could not open maps on this device'.tr);
+  }
+
+  Future<void> _launch(Uri uri, {required String failureMessage}) async {
     var launched = false;
     try {
       launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {
       launched = false;
     }
-    if (!launched) {
-      showAppSnackbar('Could not open maps on this device'.tr);
-    }
+    if (!launched) showAppSnackbar(failureMessage);
+  }
+
+  static String? _nonEmpty(String? value) {
+    final trimmed = value?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
 }

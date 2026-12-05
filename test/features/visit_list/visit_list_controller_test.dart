@@ -164,4 +164,45 @@ void main() {
     expect(controller.isGuest, isTrue);
     expect(controller.totalCount, 0);
   });
+
+  test('sort orders each tab by the selected option', () async {
+    AttractionModel place(String id, String name, double km, double rating) =>
+        AttractionModel(
+          id: id,
+          name: name,
+          category: 'History',
+          subtitleCategory: 'History',
+          description: '',
+          address: 'Cairo',
+          imageUrl: '',
+          rating: rating,
+          reviewCount: 0,
+          latitude: 30,
+          longitude: 31,
+          distanceMeters: km * 1000,
+          isOpenNow: true,
+          isIndoor: false,
+        );
+
+    // Added in this order, so "recent" is the reverse.
+    controller.add(place('b', 'citadel', 2.4, 4.6));
+    await Future<void>.delayed(const Duration(milliseconds: 2));
+    controller.add(place('a', 'Al-Azhar Park', 3.1, 4.9));
+    await Future<void>.delayed(const Duration(milliseconds: 2));
+    controller.add(place('c', 'Babylon Fortress', 0.8, 4.2));
+    await pumpEventQueue();
+
+    List<String> ids() => controller.toVisit.map((item) => item.id).toList();
+
+    expect(ids(), ['c', 'a', 'b'], reason: 'newest first by default');
+
+    controller.setSort(VisitListSort.name);
+    expect(ids(), ['a', 'c', 'b'], reason: 'case-insensitive A-Z');
+
+    controller.setSort(VisitListSort.nearest);
+    expect(ids(), ['c', 'b', 'a']);
+
+    controller.setSort(VisitListSort.topRated);
+    expect(ids(), ['a', 'b', 'c']);
+  });
 }

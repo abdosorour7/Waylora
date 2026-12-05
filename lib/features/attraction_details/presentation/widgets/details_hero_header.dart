@@ -9,9 +9,14 @@ import 'package:waylora/features/attractions/core/theme/attractions_text_styles.
 /// Collapsing image header. Shows the attraction photo when expanded and a
 /// compact title bar when collapsed.
 class DetailsHeroHeader extends StatelessWidget {
-  const DetailsHeroHeader({super.key, required this.attraction});
+  const DetailsHeroHeader({
+    super.key,
+    required this.attraction,
+    required this.onShare,
+  });
 
   final AttractionModel attraction;
+  final VoidCallback onShare;
 
   static const double _expandedHeight = 320;
 
@@ -79,6 +84,13 @@ class DetailsHeroHeader extends StatelessWidget {
                             style: AttractionsTextStyles.titleMd,
                           ),
                         ),
+                      ),
+                      const SizedBox(width: 12),
+                      _CircleIconButton(
+                        icon: Icons.ios_share_rounded,
+                        tooltip: 'Share'.tr,
+                        onPressed: onShare,
+                        elevated: !isCollapsed,
                       ),
                       const SizedBox(width: 12),
                     ],

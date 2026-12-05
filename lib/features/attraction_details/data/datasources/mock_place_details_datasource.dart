@@ -14,7 +14,7 @@ class MockPlaceDetailsDataSource implements PlaceDetailsDataSource {
   static final Map<String, PlaceDetails> _details = {
     'egyptian_museum': PlaceDetails(
       rawOpeningHours: 'Mo-Su 08:00-17:00',
-      website: 'https://egymonuments.gov.eg',
+      website: 'https://egymonuments.gov.eg/en/museums/egyptian-museum',
     ),
     'coptic_museum': PlaceDetails(rawOpeningHours: 'Mo-Su 09:00-16:00'),
     'khan_el_khalili': PlaceDetails(rawOpeningHours: 'Mo-Su 10:00-23:00'),
@@ -22,7 +22,8 @@ class MockPlaceDetailsDataSource implements PlaceDetailsDataSource {
     'al_azhar_park': PlaceDetails(rawOpeningHours: 'Mo-Su 09:00-22:00'),
     'giza_pyramids': PlaceDetails(
       rawOpeningHours: 'Mo-Su 07:00-17:00',
-      website: 'https://egymonuments.gov.eg',
+      website:
+          'https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau',
     ),
   };
 

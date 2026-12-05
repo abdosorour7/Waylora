@@ -34,7 +34,10 @@ class AttractionDetailsScreen extends GetView<AttractionDetailsController> {
       ),
       body: CustomScrollView(
         slivers: [
-          DetailsHeroHeader(attraction: attraction),
+          DetailsHeroHeader(
+            attraction: attraction,
+            onShare: controller.shareAttraction,
+          ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
               _horizontalPadding,
@@ -89,9 +92,15 @@ class AttractionDetailsScreen extends GetView<AttractionDetailsController> {
                 const SizedBox(height: _sectionSpacing),
                 DetailsSection(
                   title: 'Location'.tr,
-                  child: DetailsLocationCard(
-                    attraction: attraction,
-                    onCopyAddress: controller.copyAddress,
+                  child: Obx(
+                    () => DetailsLocationCard(
+                      attraction: attraction,
+                      onCopyAddress: controller.copyAddress,
+                      phone: controller.phone,
+                      website: controller.website,
+                      onCall: controller.callPhone,
+                      onOpenWebsite: controller.openWebsite,
+                    ),
                   ),
                 ),
               ],

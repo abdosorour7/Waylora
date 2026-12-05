@@ -11,6 +11,7 @@ import 'package:waylora/features/visit_list/presentation/controllers/visit_list_
 import 'package:waylora/features/visit_list/presentation/feedback/app_snackbar.dart';
 import 'package:waylora/features/visit_list/presentation/widgets/guest_list_banner.dart';
 import 'package:waylora/features/visit_list/presentation/widgets/visit_list_empty_state.dart';
+import 'package:waylora/features/visit_list/presentation/widgets/visit_list_sort_bar.dart';
 import 'package:waylora/features/visit_list/presentation/widgets/visit_list_tab_switcher.dart';
 import 'package:waylora/features/visit_list/presentation/widgets/visit_list_tile.dart';
 import 'package:waylora/features/visit_list/presentation/widgets/visit_progress_card.dart';
@@ -42,9 +43,7 @@ class MyVisitListScreen extends GetView<VisitListController> {
   Widget _buildBody() {
     switch (controller.status.value) {
       case VisitListStatus.loading:
-        return const Center(
-          child: CircularProgressIndicator(color: AttractionsColors.primary),
-        );
+        return const _ListSkeleton();
       case VisitListStatus.error:
         return Center(
           child: VisitListEmptyState(
@@ -143,6 +142,16 @@ class MyVisitListScreen extends GetView<VisitListController> {
                       : Column(
                           key: const ValueKey('items'),
                           children: [
+                            if (items.length > 1)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: VisitListSortBar(
+                                  count: items.length,
+                                  tab: controller.selectedTab.value,
+                                  sort: controller.sort.value,
+                                  onChanged: controller.setSort,
+                                ),
+                              ),
                             for (final item in items) _buildTile(item),
                           ],
                         ),
@@ -227,5 +236,58 @@ class MyVisitListScreen extends GetView<VisitListController> {
     if (index == 0) {
       Get.until((route) => route.settings.name == _homeRoute);
     }
+  }
+}
+
+/// Placeholder shaped like the real page while the list loads.
+class _ListSkeleton extends StatelessWidget {
+  const _ListSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Loading your list'.tr,
+      child: ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          MyVisitListScreen._padding,
+          16,
+          MyVisitListScreen._padding,
+          16,
+        ),
+        children: [
+          _block(width: 200, height: 28),
+          const SizedBox(height: 10),
+          _block(width: 260, height: 14),
+          const SizedBox(height: 24),
+          _block(height: 72, radius: 16),
+          const SizedBox(height: 20),
+          _block(height: 40, radius: 12),
+          const SizedBox(height: 20),
+          for (var i = 0; i < 3; i++) ...[
+            _block(height: 78, radius: 14),
+            const SizedBox(height: 10),
+          ],
+        ],
+      ),
+    );
+  }
+
+  static Widget _block({
+    double? width,
+    required double height,
+    double radius = 6,
+  }) {
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          color: AttractionsColors.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(radius),
+        ),
+      ),
+    );
   }
 }

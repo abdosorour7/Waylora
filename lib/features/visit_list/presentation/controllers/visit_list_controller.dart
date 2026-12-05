@@ -17,6 +17,10 @@ enum VisitListStatus { loading, ready, error }
 
 enum VisitListTab { toVisit, visited }
 
+/// How each tab is ordered. [recent] means newest saved on "To visit" and
+/// most recently visited on "Visited".
+enum VisitListSort { recent, name, nearest, topRated }
+
 /// App-wide visit-list state (registered as a permanent dependency).
 ///
 /// Writes are optimistic: the local list changes immediately and the
@@ -39,6 +43,7 @@ class VisitListController extends GetxController {
   final Rx<VisitListStatus> status = VisitListStatus.loading.obs;
   final Rxn<VisitListOwner> owner = Rxn<VisitListOwner>();
   final Rx<VisitListTab> selectedTab = VisitListTab.toVisit.obs;
+  final Rx<VisitListSort> sort = VisitListSort.recent.obs;
 
   StreamSubscription<VisitListOwner?>? _ownerSubscription;
   StreamSubscription<List<VisitListItem>>? _itemsSubscription;
@@ -68,17 +73,18 @@ class VisitListController extends GetxController {
 
   int get visitedCount => _items.values.where((item) => item.visited).length;
 
-  /// Not visited yet, newest first.
-  List<VisitListItem> get toVisit =>
-      _items.values.where((item) => !item.visited).toList()
-        ..sort((a, b) => b.addedAt.compareTo(a.addedAt));
+  /// Not visited yet, in the selected [sort] order.
+  List<VisitListItem> get toVisit => _sorted(
+    _items.values.where((item) => !item.visited),
+    recentFirst: (a, b) => b.addedAt.compareTo(a.addedAt),
+  );
 
-  /// Visited, most recently visited first.
-  List<VisitListItem> get visited =>
-      _items.values.where((item) => item.visited).toList()..sort(
-        (a, b) =>
-            (b.visitedAt ?? b.addedAt).compareTo(a.visitedAt ?? a.addedAt),
-      );
+  /// Visited, in the selected [sort] order.
+  List<VisitListItem> get visited => _sorted(
+    _items.values.where((item) => item.visited),
+    recentFirst: (a, b) =>
+        (b.visitedAt ?? b.addedAt).compareTo(a.visitedAt ?? a.addedAt),
+  );
 
   List<VisitListItem> get itemsForSelectedTab =>
       selectedTab.value == VisitListTab.toVisit ? toVisit : visited;
@@ -88,6 +94,8 @@ class VisitListController extends GetxController {
   // ---------------------------------------------------------------------------
 
   void selectTab(VisitListTab tab) => selectedTab.value = tab;
+
+  void setSort(VisitListSort value) => sort.value = value;
 
   void retry() => _listenTo(owner.value);
 
@@ -152,6 +160,28 @@ class VisitListController extends GetxController {
   // ---------------------------------------------------------------------------
   // Internals
   // ---------------------------------------------------------------------------
+
+  List<VisitListItem> _sorted(
+    Iterable<VisitListItem> items, {
+    required Comparator<VisitListItem> recentFirst,
+  }) {
+    final Comparator<VisitListItem> compare = switch (sort.value) {
+      VisitListSort.recent => recentFirst,
+      VisitListSort.name => (a, b) => a.attraction.name.toLowerCase().compareTo(
+        b.attraction.name.toLowerCase(),
+      ),
+      VisitListSort.nearest => (a, b) => a.attraction.distanceMeters.compareTo(
+        b.attraction.distanceMeters,
+      ),
+      VisitListSort.topRated => (a, b) {
+        final byRating = b.attraction.rating.compareTo(a.attraction.rating);
+        return byRating != 0
+            ? byRating
+            : b.attraction.reviewCount.compareTo(a.attraction.reviewCount);
+      },
+    };
+    return items.toList()..sort(compare);
+  }
 
   void _listenTo(VisitListOwner? newOwner) {
     _itemsSubscription?.cancel();
