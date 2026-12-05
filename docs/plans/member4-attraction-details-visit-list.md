@@ -198,10 +198,10 @@ order: int                           // for drag-to-reorder
 - ✅ Done when: the main sites show their price tiers and others show a sensible fallback.
 
 **Phase 5 — Polish & integration**
-- [ ] Contact actions (call, website, copy address), share, Directions / Ask AI hooks.
-- [ ] Reorder + sort in the list. Guest banner. Bookmark icons on cards.
-- [ ] Translation keys + RTL check. Skeletons, error and retry states.
-- [ ] Tests (§7), `flutter analyze` clean, PR.
+- [x] Contact actions (call, website, copy address) and share (system share sheet with a Google Maps link). Directions opens Google Maps. *Ask AI hook left out: that screen does not exist yet.*
+- [x] Sort in the list (recent, name, nearest, top rated) with a place count. Guest banner (Phase 2). *Drag-to-reorder left out: it needs a new field in the Firestore rule and clashes with sorting. Bookmark icons on cards left out: the cards are Member 3's files.*
+- [x] All texts use `.tr` keys; RTL checked by widget tests. Skeleton while the list loads; error and retry states for hours (Phase 3). *Arabic translations wait for the app's Translations setup (Member 2).*
+- [x] Tests (§7), `flutter analyze` clean. PR still to open.
 
 ---
 
@@ -230,3 +230,4 @@ order: int                           // for drag-to-reorder
 | 2026-12-05 | Phase 2 — Visit list | Save from details, list with progress, sliding tabs, mark visited / not visited with in-row confirmation, swipe remove, Undo, guest banner; data survives restart. Manually tested by the user against the local Firestore emulator (guest login). Production Firestore rule still pending with the project owner. | `flutter analyze`: 0 errors, 0 warnings (only `material.dart` deprecation infos); `flutter test test/features`: 35 passed | `9f41348` |
 | 2026-12-05 | Phase 3 — Opening hours | Hours card shows live status (e.g. "Closed · Opens at 9:00 AM") and the weekly table with today highlighted; title chip follows real hours. Checked on the emulator with sample data. | Same run as Phase 2 (parser/status/repository tests included in the 35) | `9f41348` |
 | 2026-12-05 | Phase 4 — Ticket prices + production rules | Details screen shows official price tiers, add-ons, notes and Source link (Egyptian Museum, Giza), Free entry (Khan el-Khalili) and the unknown-price fallback (Citadel); visit_list Firestore rule published to `waylora-4a845`. Manually tested by the user on the emulator. | `flutter analyze`: 0 errors, 0 warnings on the feature folders; `flutter test test/features`: 42 passed; rules: 11/11 allow/deny cases passed on the emulator | `7fac381` |
+| 2026-12-05 | Phase 5 — Polish | Phone and website rows (tap to call / open), Share button with name, address and maps link, My List sort menu with place count, loading skeleton, RTL layouts. Manually tested by the user on the emulator. | `flutter analyze`: clean on the feature folders; `flutter test test/features`: 50 passed | `36309f3` |
