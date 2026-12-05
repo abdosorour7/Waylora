@@ -173,12 +173,13 @@ order: int                           // for drag-to-reorder
 ## 6. Implementation phases
 
 **Phase 0 — Setup**
-- [ ] Create the branch. Add `url_launcher` to `pubspec.yaml`. Register `assets/data/`.
+- [x] Create the branch. Add `url_launcher` to `pubspec.yaml`.
+- [ ] Register `assets/data/` (needed in Phase 4).
 - [ ] Agree with the team on the route names and nav shell in §5.
 
-**Phase 1 — Details screen with existing data (no new API)**
-- [ ] `AttractionDetailsScreen` + widgets, built only from the passed `AttractionModel`.
-- [ ] Route + binding. Wire `onAttractionTap` from Home and Discovery.
+**Phase 1 — Details screen with existing data (no new API)** ✅ Verified
+- [x] `AttractionDetailsScreen` + widgets, built only from the passed `AttractionModel`.
+- [x] Route + binding. Wire `onAttractionTap` from Home and Discovery.
 - ✅ Done when: tapping any card on Home or Discovery opens a polished details page (mock data works with no API key).
 
 **Phase 2 — Visit list**
@@ -221,3 +222,11 @@ order: int                           // for drag-to-reorder
 3. **Ticket prices:** OK with curated JSON for the demo? Who fills in the numbers?
 4. **Nav shell:** one `MainShell` with `IndexedStack` for Home / Map / My List / Journal / Profile, or separate routes? This affects Members 1, 3 and 5.
 5. **Flutter version:** `pubspec` requires Dart `^3.13.5`, which needs Flutter ≥ 3.50, and that version requires AGP ≥ 9.1.1. Everyone should use the same Flutter version. The AGP bump in `android/settings.gradle.kts` belongs in its own small PR, not in this feature branch.
+
+---
+
+## 9. Verification log
+
+| Date | Phase | Verified | Checks | Commit |
+|---|---|---|---|---|
+| 2026-12-05 | Phase 1 — Details screen | Tapping a Home/Discovery card opens the details page; collapse header, copy address, and Get directions (opens Google Maps) work. Manually tested by the user on the emulator (guest login). | `flutter analyze`: 0 errors, 0 warnings (only the project-wide `material.dart` deprecation infos) | `b397387` |
