@@ -1,0 +1,33 @@
+import 'package:waylora/features/attraction_details/data/datasources/place_details_datasource.dart';
+import 'package:waylora/features/attraction_details/data/models/place_details.dart';
+
+/// Details for the offline sample attractions (`MockAttractionsDataSource`).
+///
+/// SAMPLE DATA for demos and offline use: hours are typical, not official.
+/// Check the official sites before relying on them.
+class MockPlaceDetailsDataSource implements PlaceDetailsDataSource {
+  const MockPlaceDetailsDataSource();
+
+  static const Duration _latency = Duration(milliseconds: 350);
+
+  static final Map<String, PlaceDetails> _details = {
+    'egyptian_museum': PlaceDetails(
+      rawOpeningHours: 'Mo-Su 09:00-17:00',
+      website: 'https://egymonuments.gov.eg',
+    ),
+    'coptic_museum': PlaceDetails(rawOpeningHours: 'Mo-Su 09:00-16:00'),
+    'khan_el_khalili': PlaceDetails(rawOpeningHours: 'Mo-Su 10:00-23:00'),
+    'citadel_of_saladin': PlaceDetails(rawOpeningHours: 'Mo-Su 08:00-17:00'),
+    'al_azhar_park': PlaceDetails(rawOpeningHours: 'Mo-Su 09:00-22:00'),
+    'giza_pyramids': PlaceDetails(
+      rawOpeningHours: 'Mo-Su 08:00-17:00',
+      website: 'https://egymonuments.gov.eg',
+    ),
+  };
+
+  bool knows(String placeId) => _details.containsKey(placeId);
+
+  @override
+  Future<PlaceDetails?> fetch(String placeId) =>
+      Future.delayed(_latency, () => _details[placeId]);
+}

@@ -182,17 +182,19 @@ order: int                           // for drag-to-reorder
 - [x] Route + binding. Wire `onAttractionTap` from Home and Discovery.
 - ✅ Done when: tapping any card on Home or Discovery opens a polished details page (mock data works with no API key).
 
-**Phase 2 — Visit list**
-- [ ] `VisitListItem` model + `AttractionModel.toMap/fromMap`.
-- [ ] `VisitListRepository` (Firestore) + permanent `VisitListController`.
-- [ ] Save toggle on Details. `MyVisitListScreen` with tabs, mark-visited, swipe-delete + undo, empty state.
-- [ ] Bottom nav "My List" → `/visit-list`. Firestore rules.
+**Phase 2 — Visit list** ✅ Verified
+- [x] `VisitListItem` model with `toMap/fromMap` (kept inside `VisitListItem`, so Member 3's `AttractionModel` is unchanged).
+- [x] `VisitListRepository` (Firestore) + permanent `VisitListController`.
+- [x] Save toggle on Details. `MyVisitListScreen` with tabs, mark-visited, swipe-delete + undo, empty state.
+- [x] Polish: compact rows, sliding tab switcher, animated mark visited/not visited with Undo.
+- [x] Bottom nav "My List" → `/visit-list`.
+- [ ] Firestore rules in production: waiting on the project owner. Local emulator rules are in `firebase_emulator/firestore.rules`.
 - ✅ Done when: save → appears in list → mark visited → moves to the Visited tab. Works for email and guest users and survives an app restart.
 
-**Phase 3 — Opening hours**
-- [ ] `OpeningHoursParser` + `OpeningHours` model (**unit tests first**).
-- [ ] Place Details datasource + mock details for the 10 mock sites + repository with cache.
-- [ ] `OpeningHoursCard` (badge, today, weekly table). Override `isOpenNow`.
+**Phase 3 — Opening hours** ✅ Verified
+- [x] `OpeningHoursParser` + `OpeningHours` model (**unit tests first**).
+- [x] Place Details datasource + mock details for the 6 mock sites + repository with cache.
+- [x] `OpeningHoursCard` (badge, today, weekly table). Override `isOpenNow`.
 - ✅ Done when: the correct Open/Closed badge and weekly hours show for mock data and for real Geoapify places that have `opening_hours`.
 
 **Phase 4 — Ticket prices**

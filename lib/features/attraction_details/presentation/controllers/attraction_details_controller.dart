@@ -1,41 +1,138 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:waylora/features/attraction_details/data/models/opening_hours.dart';
+import 'package:waylora/features/attraction_details/data/models/place_details.dart';
+import 'package:waylora/features/attraction_details/data/repositories/place_details_repository.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
-import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
+import 'package:waylora/features/visit_list/presentation/controllers/visit_list_controller.dart';
+import 'package:waylora/features/visit_list/presentation/feedback/app_snackbar.dart';
+import 'package:waylora/features/visit_list/presentation/visit_list_routes.dart';
+
+enum PlaceDetailsStatus { loading, loaded, unavailable, error }
 
 /// State for the Attraction Details screen.
 ///
-/// Phase 1: everything comes from the [AttractionModel] passed as the route
-/// argument. Later phases add opening hours, ticket prices and the
-/// visit-list toggle.
+/// The basics come from the [AttractionModel] passed as the route argument;
+/// opening hours load from [PlaceDetailsRepository]; the saved state comes
+/// from the app-wide [VisitListController].
 class AttractionDetailsController extends GetxController {
-  AttractionDetailsController({AttractionModel? attraction})
-    : _initialAttraction = attraction;
+  AttractionDetailsController({
+    AttractionModel? attraction,
+    VisitListController? visitList,
+    PlaceDetailsRepository? placeDetails,
+    DateTime Function()? clock,
+  }) : _initialAttraction = attraction,
+       _visitList = visitList ?? Get.find<VisitListController>(),
+       _placeDetails = placeDetails ?? Get.find<PlaceDetailsRepository>(),
+       _clock = clock ?? DateTime.now;
 
   final AttractionModel? _initialAttraction;
+  final VisitListController _visitList;
+  final PlaceDetailsRepository _placeDetails;
+  final DateTime Function() _clock;
 
   /// The attraction on screen. `null` when the route was opened without a
   /// valid argument (for example after a hot restart on this route).
   AttractionModel? attraction;
 
   final RxBool isDescriptionExpanded = false.obs;
+  final Rx<PlaceDetailsStatus> detailsStatus = PlaceDetailsStatus.loading.obs;
+  final Rxn<PlaceDetails> details = Rxn<PlaceDetails>();
+
+  /// Ticks every minute so "Closes in 20 min" stays true while on screen.
+  late final Rx<DateTime> now = _clock().obs;
+  Timer? _clockTimer;
 
   @override
   void onInit() {
     super.onInit();
     final args = Get.arguments;
     attraction = _initialAttraction ?? (args is AttractionModel ? args : null);
+    if (attraction != null) {
+      loadDetails();
+      _clockTimer = Timer.periodic(
+        const Duration(minutes: 1),
+        (_) => now.value = _clock(),
+      );
+    }
+  }
+
+  @override
+  void onClose() {
+    _clockTimer?.cancel();
+    super.onClose();
+  }
+
+  Future<void> loadDetails() async {
+    final place = attraction;
+    if (place == null) return;
+
+    detailsStatus.value = PlaceDetailsStatus.loading;
+    try {
+      final result = await _placeDetails.getDetails(place.id);
+      if (isClosed) return;
+      details.value = result;
+      detailsStatus.value = result != null && result.hasOpeningHours
+          ? PlaceDetailsStatus.loaded
+          : PlaceDetailsStatus.unavailable;
+    } catch (_) {
+      if (isClosed) return;
+      detailsStatus.value = PlaceDetailsStatus.error;
+    }
+  }
+
+  /// Weekly schedule when the hours were published in a format we read.
+  OpeningHours? get openingHours => details.value?.openingHours;
+
+  /// Live status from the real hours; `null` when they are unknown.
+  OpeningStatus? get openingStatus => openingHours?.statusAt(now.value);
+
+  /// Real hours win over the list endpoint's guess.
+  bool get isOpenNow => openingStatus?.isOpen ?? attraction?.isOpenNow ?? false;
+
+  /// Reactive: read it inside `Obx` to rebuild when the list changes.
+  bool get isSaved {
+    final place = attraction;
+    return place != null && _visitList.isSaved(place.id);
   }
 
   void toggleDescription() => isDescriptionExpanded.toggle();
+
+  void toggleSaved() {
+    final place = attraction;
+    if (place == null) return;
+    HapticFeedback.selectionClick();
+
+    if (_visitList.isSaved(place.id)) {
+      final removed = _visitList.remove(place.id);
+      if (removed == null) return;
+      showAppSnackbar(
+        'Removed from My List'.tr,
+        actionLabel: 'Undo'.tr,
+        onAction: () => _visitList.restore(removed),
+      );
+      return;
+    }
+
+    if (!_visitList.add(place)) {
+      showAppSnackbar('Sign in to save places to your list'.tr);
+      return;
+    }
+    showAppSnackbar(
+      'Added to My List'.tr,
+      actionLabel: 'View'.tr,
+      onAction: VisitListRoutes.open,
+    );
+  }
 
   Future<void> copyAddress() async {
     final place = attraction;
     if (place == null) return;
     await Clipboard.setData(ClipboardData(text: place.address));
-    _showMessage('Address copied'.tr);
+    showAppSnackbar('Address copied'.tr);
   }
 
   /// Opens directions in an external maps app.
@@ -57,20 +154,7 @@ class AttractionDetailsController extends GetxController {
       launched = false;
     }
     if (!launched) {
-      _showMessage('Could not open maps on this device'.tr);
+      showAppSnackbar('Could not open maps on this device'.tr);
     }
-  }
-
-  void _showMessage(String message) {
-    Get.closeCurrentSnackbar();
-    Get.rawSnackbar(
-      message: message,
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: AttractionsColors.onSurface,
-      // Sit above the sticky action bar instead of covering it.
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-      borderRadius: 12,
-      duration: const Duration(seconds: 2),
-    );
   }
 }

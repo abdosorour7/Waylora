@@ -6,9 +6,16 @@ import 'package:waylora/features/attractions/core/theme/attractions_text_styles.
 
 /// Name, short address and the key facts (rating, distance, status, setting).
 class DetailsTitleSection extends StatelessWidget {
-  const DetailsTitleSection({super.key, required this.attraction});
+  const DetailsTitleSection({
+    super.key,
+    required this.attraction,
+    required this.isOpenNow,
+  });
 
   final AttractionModel attraction;
+
+  /// Live status from the opening hours when known.
+  final bool isOpenNow;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +61,7 @@ class DetailsTitleSection extends StatelessWidget {
               icon: Icons.near_me_outlined,
               label: '${attraction.formattedDistance} ${'away'.tr}',
             ),
-            _StatusChip(isOpen: attraction.isOpenNow),
+            _StatusChip(isOpen: isOpenNow),
             _FactChip(
               icon: attraction.isIndoor
                   ? Icons.roofing_outlined

@@ -7,6 +7,7 @@ import 'package:waylora/features/attraction_details/presentation/widgets/details
 import 'package:waylora/features/attraction_details/presentation/widgets/details_location_card.dart';
 import 'package:waylora/features/attraction_details/presentation/widgets/details_section.dart';
 import 'package:waylora/features/attraction_details/presentation/widgets/details_title_section.dart';
+import 'package:waylora/features/attraction_details/presentation/widgets/opening_hours_card.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
 
@@ -23,8 +24,12 @@ class AttractionDetailsScreen extends GetView<AttractionDetailsController> {
 
     return Scaffold(
       backgroundColor: AttractionsColors.surface,
-      bottomNavigationBar: DetailsActionBar(
-        onDirections: controller.openDirections,
+      bottomNavigationBar: Obx(
+        () => DetailsActionBar(
+          isSaved: controller.isSaved,
+          onToggleSaved: controller.toggleSaved,
+          onDirections: controller.openDirections,
+        ),
       ),
       body: CustomScrollView(
         slivers: [
@@ -38,7 +43,25 @@ class AttractionDetailsScreen extends GetView<AttractionDetailsController> {
             ),
             sliver: SliverList.list(
               children: [
-                DetailsTitleSection(attraction: attraction),
+                Obx(
+                  () => DetailsTitleSection(
+                    attraction: attraction,
+                    isOpenNow: controller.isOpenNow,
+                  ),
+                ),
+                const SizedBox(height: _sectionSpacing),
+                DetailsSection(
+                  title: 'Opening hours'.tr,
+                  child: Obx(
+                    () => OpeningHoursCard(
+                      status: controller.detailsStatus.value,
+                      hours: controller.openingHours,
+                      rawHours: controller.details.value?.rawOpeningHours,
+                      now: controller.now.value,
+                      onRetry: controller.loadDetails,
+                    ),
+                  ),
+                ),
                 const SizedBox(height: _sectionSpacing),
                 DetailsSection(
                   title: 'About'.tr,

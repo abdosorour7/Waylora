@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:waylora/dev/firestore_emulator.dart';
 import 'package:waylora/features/attraction_details/presentation/attraction_details_routes.dart';
+import 'package:waylora/features/visit_list/presentation/bindings/visit_list_binding.dart';
+import 'package:waylora/features/visit_list/presentation/visit_list_routes.dart';
 import 'package:waylora/features/attractions/core/presentation/bindings/attractions_binding.dart';
 import 'package:waylora/features/attractions/core/presentation/screens/home_screen.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +19,7 @@ final AppLinks _appLinks = AppLinks();
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+  connectToFirestoreEmulatorIfEnabled();
   runApp(const MyApp());
 }
 
@@ -110,15 +114,25 @@ class _MyAppState extends State<MyApp> {
       theme: AppTheme.lightTheme,
       themeMode: ThemeMode.light,
       home: LoginScreen(),
+      initialBinding: VisitListBinding(),
       getPages: [
         GetPage(
           name: '/home',
-          page: () =>
-              const HomeScreen(onAttractionTap: AttractionDetailsRoutes.open),
+          page: () => const HomeScreen(
+            onAttractionTap: AttractionDetailsRoutes.open,
+            onNavTap: _onHomeNavTap,
+          ),
           binding: AttractionsBinding(),
         ),
         ...AttractionDetailsRoutes.pages,
+        ...VisitListRoutes.pages,
       ],
     );
   }
+}
+
+/// Bottom-nav taps on Home. Other tabs get wired as their screens land.
+void _onHomeNavTap(int index) {
+  const myListTab = 2;
+  if (index == myListTab) VisitListRoutes.open();
 }

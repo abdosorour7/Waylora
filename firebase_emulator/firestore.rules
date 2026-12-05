@@ -1,0 +1,21 @@
+// LOCAL EMULATOR ONLY: not deployed anywhere.
+//
+// Used by `firebase emulators:start --config firebase_emulator/firebase.json`
+// so features can be tested without touching the real project. The real
+// rules live in the Firebase console; keep the visit_list block below in sync
+// with what gets published there.
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // User profile written at sign-up (UserService).
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      // Member 4: personalized visit list.
+      match /visit_list/{itemId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+  }
+}
