@@ -8,6 +8,7 @@ import 'package:waylora/features/attraction_details/presentation/widgets/details
 import 'package:waylora/features/attraction_details/presentation/widgets/details_section.dart';
 import 'package:waylora/features/attraction_details/presentation/widgets/details_title_section.dart';
 import 'package:waylora/features/attraction_details/presentation/widgets/opening_hours_card.dart';
+import 'package:waylora/features/attraction_details/presentation/widgets/ticket_prices_card.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
 
@@ -59,6 +60,18 @@ class AttractionDetailsScreen extends GetView<AttractionDetailsController> {
                       rawHours: controller.details.value?.rawOpeningHours,
                       now: controller.now.value,
                       onRetry: controller.loadDetails,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: _sectionSpacing),
+                DetailsSection(
+                  title: 'Ticket prices'.tr,
+                  child: Obx(
+                    () => TicketPricesCard(
+                      isLoading: controller.isLoadingPrices.value,
+                      prices: controller.ticketPrices.value,
+                      hasEntryFee: controller.hasEntryFee,
+                      onOpenSource: controller.openPriceSource,
                     ),
                   ),
                 ),

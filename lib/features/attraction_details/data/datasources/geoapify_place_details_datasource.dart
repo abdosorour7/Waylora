@@ -38,6 +38,7 @@ class GeoapifyPlaceDetailsDataSource implements PlaceDetailsDataSource {
       rawOpeningHours: _text(props['opening_hours'] ?? raw['opening_hours']),
       website: _text(props['website'] ?? raw['website']),
       phone: _text(contact['phone'] ?? raw['phone']),
+      fee: _text(props['fee'] ?? raw['fee']),
     );
   }
 

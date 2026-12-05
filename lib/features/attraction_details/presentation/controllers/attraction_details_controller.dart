@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:waylora/features/attraction_details/data/datasources/ticket_prices_local_datasource.dart';
 import 'package:waylora/features/attraction_details/data/models/opening_hours.dart';
 import 'package:waylora/features/attraction_details/data/models/place_details.dart';
+import 'package:waylora/features/attraction_details/data/models/ticket_prices.dart';
 import 'package:waylora/features/attraction_details/data/repositories/place_details_repository.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
 import 'package:waylora/features/visit_list/presentation/controllers/visit_list_controller.dart';
@@ -23,15 +25,18 @@ class AttractionDetailsController extends GetxController {
     AttractionModel? attraction,
     VisitListController? visitList,
     PlaceDetailsRepository? placeDetails,
+    TicketPricesLocalDataSource? ticketPrices,
     DateTime Function()? clock,
   }) : _initialAttraction = attraction,
        _visitList = visitList ?? Get.find<VisitListController>(),
        _placeDetails = placeDetails ?? Get.find<PlaceDetailsRepository>(),
+       _ticketPrices = ticketPrices ?? Get.find<TicketPricesLocalDataSource>(),
        _clock = clock ?? DateTime.now;
 
   final AttractionModel? _initialAttraction;
   final VisitListController _visitList;
   final PlaceDetailsRepository _placeDetails;
+  final TicketPricesLocalDataSource _ticketPrices;
   final DateTime Function() _clock;
 
   /// The attraction on screen. `null` when the route was opened without a
@@ -41,6 +46,10 @@ class AttractionDetailsController extends GetxController {
   final RxBool isDescriptionExpanded = false.obs;
   final Rx<PlaceDetailsStatus> detailsStatus = PlaceDetailsStatus.loading.obs;
   final Rxn<PlaceDetails> details = Rxn<PlaceDetails>();
+
+  /// Curated prices; `null` when the place is not in the list.
+  final Rxn<TicketPrices> ticketPrices = Rxn<TicketPrices>();
+  final RxBool isLoadingPrices = true.obs;
 
   /// Ticks every minute so "Closes in 20 min" stays true while on screen.
   late final Rx<DateTime> now = _clock().obs;
@@ -53,6 +62,7 @@ class AttractionDetailsController extends GetxController {
     attraction = _initialAttraction ?? (args is AttractionModel ? args : null);
     if (attraction != null) {
       loadDetails();
+      _loadTicketPrices();
       _clockTimer = Timer.periodic(
         const Duration(minutes: 1),
         (_) => now.value = _clock(),
@@ -82,6 +92,35 @@ class AttractionDetailsController extends GetxController {
       if (isClosed) return;
       detailsStatus.value = PlaceDetailsStatus.error;
     }
+  }
+
+  Future<void> _loadTicketPrices() async {
+    final place = attraction!;
+    try {
+      final prices = await _ticketPrices.find(id: place.id, name: place.name);
+      if (!isClosed) ticketPrices.value = prices;
+    } catch (_) {
+      // Bundled data; if it fails to load the card shows "not available".
+    } finally {
+      if (!isClosed) isLoadingPrices.value = false;
+    }
+  }
+
+  /// OSM's entry-fee flag, used when there are no curated prices.
+  bool? get hasEntryFee => details.value?.hasEntryFee;
+
+  Future<void> openPriceSource() async {
+    final source = ticketPrices.value?.source;
+    final uri = source == null ? null : Uri.tryParse(source);
+    if (uri == null) return;
+
+    var launched = false;
+    try {
+      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      launched = false;
+    }
+    if (!launched) showAppSnackbar('Could not open the link'.tr);
   }
 
   /// Weekly schedule when the hours were published in a format we read.

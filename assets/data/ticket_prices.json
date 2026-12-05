@@ -1,0 +1,81 @@
+{
+  "places": {
+    "egyptian_museum": {
+      "aliases": [
+        "egyptian museum",
+        "the egyptian museum",
+        "egyptian museum cairo",
+        "museum of egyptian antiquities"
+      ],
+      "currency": "EGP",
+      "groups": [
+        {
+          "title": "Foreigners",
+          "tiers": [
+            { "label": "Adult", "price": 550 },
+            { "label": "Student", "price": 275 }
+          ]
+        },
+        {
+          "title": "Egyptians",
+          "tiers": [
+            { "label": "Adult", "price": 30 },
+            { "label": "Student", "price": 10 }
+          ]
+        }
+      ],
+      "extras": [
+        { "label": "Audio tour (foreigners)", "price": 75 },
+        { "label": "Audio tour (Egyptians)", "price": 30 }
+      ],
+      "notes": [
+        "Photos with a mobile phone are free.",
+        "Children under 6 enter free."
+      ],
+      "lastVerified": "2026-12",
+      "source": "https://egymonuments.gov.eg/en/museums/egyptian-museum"
+    },
+    "giza_pyramids": {
+      "aliases": [
+        "pyramids of giza",
+        "giza pyramids",
+        "giza pyramid complex",
+        "giza plateau",
+        "great pyramid of giza"
+      ],
+      "currency": "EGP",
+      "groups": [
+        {
+          "title": "Foreigners",
+          "tiers": [
+            { "label": "Adult", "price": 700 },
+            { "label": "Student", "price": 350 }
+          ]
+        },
+        {
+          "title": "Egyptians",
+          "tiers": [
+            { "label": "Adult", "price": 60 },
+            { "label": "Student", "price": 30 }
+          ]
+        }
+      ],
+      "extras": [
+        { "label": "Inside the Great Pyramid (foreigners)", "price": 1000 },
+        { "label": "Inside the Great Pyramid (Egyptians)", "price": 100 }
+      ],
+      "notes": [
+        "The area ticket does not include entering the pyramids or tombs.",
+        "Student prices are half the adult price."
+      ],
+      "lastVerified": "2026-12",
+      "source": "https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau"
+    },
+    "khan_el_khalili": {
+      "aliases": ["khan el-khalili", "khan el khalili", "khan el-khalili bazaar"],
+      "free": true,
+      "notes": ["Public market with no entry ticket."],
+      "lastVerified": "2026-12"
+    }
+  }
+}

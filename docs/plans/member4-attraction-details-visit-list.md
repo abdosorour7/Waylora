@@ -120,12 +120,7 @@ order: int                           // for drag-to-reorder
 ```
 - `VisitListRepository`: `watch(uid)` (snapshots stream), `add(attraction)`, `remove(id)`, `toggleVisited(id)`, `updateNote`, `reorder`.
 - Firestore offline persistence is on by default on mobile, so add/remove works offline and syncs later.
-- **Security rules** (not in the repo yet; agree with the team):
-  ```
-  match /users/{uid}/visit_list/{itemId} {
-    allow read, write: if request.auth != null && request.auth.uid == uid;
-  }
-  ```
+- **Security rules:** published to `waylora-4a845` on 2026-12-05, nested in the team's `users/{uid}` block. Only the owner can read or write; documents must have the known fields, `visitedAt` must be set exactly when `visited` is true, and `addedAt` can't change. The published text is mirrored in `firebase_emulator/firestore.rules`.
 - `VisitListController` is registered with **`permanent: true`** after login. It keeps the live list in an `RxMap<String, VisitListItem>`, so `isSaved(id)` is O(1) for the bookmark icons on the details screen, the cards and the map.
 
 ---
@@ -174,7 +169,7 @@ order: int                           // for drag-to-reorder
 
 **Phase 0 — Setup**
 - [x] Create the branch. Add `url_launcher` to `pubspec.yaml`.
-- [ ] Register `assets/data/` (needed in Phase 4).
+- [x] Register `assets/data/ticket_prices.json` (Phase 4).
 - [ ] Agree with the team on the route names and nav shell in §5.
 
 **Phase 1 — Details screen with existing data (no new API)** ✅ Verified
@@ -188,7 +183,7 @@ order: int                           // for drag-to-reorder
 - [x] Save toggle on Details. `MyVisitListScreen` with tabs, mark-visited, swipe-delete + undo, empty state.
 - [x] Polish: compact rows, sliding tab switcher, animated mark visited/not visited with Undo.
 - [x] Bottom nav "My List" → `/visit-list`.
-- [ ] Firestore rules in production: waiting on the project owner. Local emulator rules are in `firebase_emulator/firestore.rules`.
+- [x] Firestore rules in production: published 2026-12-05 (ruleset `0d98f843`, previous `636a2a7a` kept for rollback). Checked with 11 allow/deny cases against the emulator first.
 - ✅ Done when: save → appears in list → mark visited → moves to the Visited tab. Works for email and guest users and survives an app restart.
 
 **Phase 3 — Opening hours** ✅ Verified
@@ -197,9 +192,9 @@ order: int                           // for drag-to-reorder
 - [x] `OpeningHoursCard` (badge, today, weekly table). Override `isOpenNow`.
 - ✅ Done when: the correct Open/Closed badge and weekly hours show for mock data and for real Geoapify places that have `opening_hours`.
 
-**Phase 4 — Ticket prices**
-- [ ] `ticket_prices.json` for the main Cairo/Giza sites (from official sources).
-- [ ] Local datasource + id/alias lookup + `TicketPricesCard` + OSM `fee` fallback.
+**Phase 4 — Ticket prices** ✅ Verified
+- [x] `ticket_prices.json` for the main Cairo/Giza sites (from official sources): Egyptian Museum and Giza Plateau from egymonuments.gov.eg, Khan el-Khalili as free. Citadel, Coptic Museum and Al-Azhar Park are left out until an official price is found.
+- [x] Local datasource + id/alias lookup + `TicketPricesCard` + OSM `fee` fallback.
 - ✅ Done when: the main sites show their price tiers and others show a sensible fallback.
 
 **Phase 5 — Polish & integration**
@@ -219,7 +214,7 @@ order: int                           // for drag-to-reorder
 ---
 
 ## 8. Open questions for the team
-1. **Firestore rules:** who owns them? They're not in the repo (`firebase.json` only has hosting).
+1. ~~**Firestore rules:** who owns them?~~ Resolved: access granted by Sondos; the visit_list rule is published and mirrored in `firebase_emulator/firestore.rules`.
 2. **Guests:** keep the anonymous list as it is, or block saving and prompt to sign in? (Suggestion: allow it, with a banner.)
 3. **Ticket prices:** OK with curated JSON for the demo? Who fills in the numbers?
 4. **Nav shell:** one `MainShell` with `IndexedStack` for Home / Map / My List / Journal / Profile, or separate routes? This affects Members 1, 3 and 5.
