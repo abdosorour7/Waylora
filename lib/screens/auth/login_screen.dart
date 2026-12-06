@@ -89,7 +89,7 @@ class LoginScreen extends StatelessWidget {
                         onPressed: () {
                           Get.to(() => ForgotPasswordScreen());
                         },
-                        child: const Text('Forget Password?'),
+                        child: const Text('Forgot Password?'),
                       ),
                     ),
 

@@ -16,6 +16,8 @@ import 'package:waylora/features/visit_list/presentation/widgets/visit_list_tab_
 import 'package:waylora/features/visit_list/presentation/widgets/visit_list_tile.dart';
 import 'package:waylora/features/visit_list/presentation/widgets/visit_progress_card.dart';
 
+import '../../../map/presentation/map_routes.dart';
+
 class MyVisitListScreen extends GetView<VisitListController> {
   const MyVisitListScreen({super.key});
 
@@ -231,10 +233,10 @@ class MyVisitListScreen extends GetView<VisitListController> {
   }
 
   void _onNavTap(int index) {
-    // Until the team adds a shared tab shell, "Home" returns to the home
-    // route; other tabs are handled by their owners.
     if (index == 0) {
       Get.until((route) => route.settings.name == _homeRoute);
+    } else if (index == 1) {
+      MapRoutes.open();
     }
   }
 }

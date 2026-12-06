@@ -20,7 +20,7 @@ class RegisterScreen extends StatelessWidget {
           child: Form(
             key: controller.formKey,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const SizedBox(height: AppSpacing.xl),
 

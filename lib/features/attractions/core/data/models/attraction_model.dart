@@ -1,22 +1,65 @@
 import 'dart:math';
+import 'package:hive/hive.dart';
+import 'package:latlong2/latlong.dart';
 import '../../constants/places_api_constants.dart';
 
+part 'attraction_model.g.dart';
+
+@HiveType(typeId: 0)
 class AttractionModel {
+  @HiveField(0)
   final String id;
+
+  @HiveField(1)
   final String name;
+
+  @HiveField(2)
   final String category;
+
+  @HiveField(3)
   final String subtitleCategory;
+
+  @HiveField(4)
   final String description;
+
+  @HiveField(5)
   final String address;
+
+  @HiveField(6)
   final String imageUrl;
+
+  @HiveField(7)
   final double rating;
+
+  @HiveField(8)
   final int reviewCount;
+
+  @HiveField(9)
   final double latitude;
+
+  @HiveField(10)
   final double longitude;
+
+  @HiveField(11)
   final double distanceMeters;
+
+  @HiveField(12)
   final bool isOpenNow;
+
+  @HiveField(13)
   final bool isIndoor;
+
+  @HiveField(14)
   final bool isRecommended;
+
+  @HiveField(15)
+  final double geofenceRadiusMeters;
+
+  @HiveField(16)
+  final bool isInVisitList;
+
+  @HiveField(17)
+  final bool isVisited;
 
   const AttractionModel({
     required this.id,
@@ -34,7 +77,12 @@ class AttractionModel {
     required this.isOpenNow,
     required this.isIndoor,
     this.isRecommended = false,
+    this.geofenceRadiusMeters = 150.0,
+    this.isInVisitList = false,
+    this.isVisited = false,
   });
+
+  LatLng get coordinates => LatLng(latitude, longitude);
 
   String get formattedDistance {
     if (distanceMeters < 1000) {
@@ -43,11 +91,53 @@ class AttractionModel {
     return '${(distanceMeters / 1000).toStringAsFixed(1)} km';
   }
 
-  factory AttractionModel.fromGooglePlaceJson(
-    Map<String, dynamic> json, {
-    double userLat = PlacesApiConstants.defaultLat,
-    double userLng = PlacesApiConstants.defaultLng,
+  AttractionModel copyWith({
+    String? id,
+    String? name,
+    String? category,
+    String? subtitleCategory,
+    String? description,
+    String? address,
+    String? imageUrl,
+    double? rating,
+    int? reviewCount,
+    double? latitude,
+    double? longitude,
+    double? distanceMeters,
+    bool? isOpenNow,
+    bool? isIndoor,
+    bool? isRecommended,
+    double? geofenceRadiusMeters,
+    bool? isInVisitList,
+    bool? isVisited,
   }) {
+    return AttractionModel(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      category: category ?? this.category,
+      subtitleCategory: subtitleCategory ?? this.subtitleCategory,
+      description: description ?? this.description,
+      address: address ?? this.address,
+      imageUrl: imageUrl ?? this.imageUrl,
+      rating: rating ?? this.rating,
+      reviewCount: reviewCount ?? this.reviewCount,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      distanceMeters: distanceMeters ?? this.distanceMeters,
+      isOpenNow: isOpenNow ?? this.isOpenNow,
+      isIndoor: isIndoor ?? this.isIndoor,
+      isRecommended: isRecommended ?? this.isRecommended,
+      geofenceRadiusMeters: geofenceRadiusMeters ?? this.geofenceRadiusMeters,
+      isInVisitList: isInVisitList ?? this.isInVisitList,
+      isVisited: isVisited ?? this.isVisited,
+    );
+  }
+
+  factory AttractionModel.fromGooglePlaceJson(
+      Map<String, dynamic> json, {
+        double userLat = PlacesApiConstants.defaultLat,
+        double userLng = PlacesApiConstants.defaultLng,
+      }) {
     final location = json['location'] as Map<String, dynamic>? ?? {};
     final lat = (location['latitude'] as num?)?.toDouble() ?? userLat;
     final lng = (location['longitude'] as num?)?.toDouble() ?? userLng;
@@ -82,7 +172,7 @@ class AttractionModel {
       category: mappedCategory,
       subtitleCategory: mappedCategory,
       description:
-          editorial?['text']?.toString() ??
+      editorial?['text']?.toString() ??
           'Popular local destination in Cairo.',
       address: json['formattedAddress']?.toString() ?? 'Cairo, Egypt',
       imageUrl: imageUrl,
@@ -98,9 +188,9 @@ class AttractionModel {
   }
 
   static String _mapGoogleTypeToCategory(
-    String primaryType,
-    List<String> types,
-  ) {
+      String primaryType,
+      List<String> types,
+      ) {
     final all = {primaryType, ...types};
     if (all.contains('museum') || all.contains('art_gallery')) return 'Museums';
     if (all.contains('historical_landmark') || all.contains('monument')) {
@@ -134,20 +224,20 @@ class AttractionModel {
   }
 
   static double _calculateDistanceMeters(
-    double lat1,
-    double lng1,
-    double lat2,
-    double lng2,
-  ) {
+      double lat1,
+      double lng1,
+      double lat2,
+      double lng2,
+      ) {
     const earthRadius = 6371000.0;
     final dLat = _toRadians(lat2 - lat1);
     final dLng = _toRadians(lng2 - lng1);
     final a =
         sin(dLat / 2) * sin(dLat / 2) +
-        cos(_toRadians(lat1)) *
-            cos(_toRadians(lat2)) *
-            sin(dLng / 2) *
-            sin(dLng / 2);
+            cos(_toRadians(lat1)) *
+                cos(_toRadians(lat2)) *
+                sin(dLng / 2) *
+                sin(dLng / 2);
     final c = 2 * atan2(sqrt(a), sqrt(1 - a));
     return earthRadius * c;
   }

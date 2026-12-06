@@ -1,5 +1,10 @@
 import 'dart:async';
 
+
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
+import 'package:waylora/features/map/data/repositories/spatial_repository.dart';
+import 'package:waylora/features/map/presentation/map_routes.dart';
 import 'package:waylora/dev/firestore_emulator.dart';
 import 'package:waylora/features/attraction_details/presentation/attraction_details_routes.dart';
 import 'package:waylora/features/visit_list/presentation/bindings/visit_list_binding.dart';
@@ -20,6 +25,15 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
   connectToFirestoreEmulatorIfEnabled();
+
+  await Hive.initFlutter();
+  if (!Hive.isAdapterRegistered(0)) {
+    Hive.registerAdapter(AttractionModelAdapter());
+  }
+  final spatialRepository = SpatialRepository();
+  await spatialRepository.init();
+  Get.put<SpatialRepository>(spatialRepository, permanent: true);
+
   runApp(const MyApp());
 }
 
@@ -126,6 +140,7 @@ class _MyAppState extends State<MyApp> {
         ),
         ...AttractionDetailsRoutes.pages,
         ...VisitListRoutes.pages,
+        ...MapRoutes.pages,
       ],
     );
   }
@@ -133,6 +148,8 @@ class _MyAppState extends State<MyApp> {
 
 /// Bottom-nav taps on Home. Other tabs get wired as their screens land.
 void _onHomeNavTap(int index) {
+  const mapTab = 1;
   const myListTab = 2;
+  if (index == mapTab) MapRoutes.open();
   if (index == myListTab) VisitListRoutes.open();
 }

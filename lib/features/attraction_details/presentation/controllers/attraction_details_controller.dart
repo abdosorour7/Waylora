@@ -13,6 +13,7 @@ import 'package:waylora/features/attractions/core/data/models/attraction_model.d
 import 'package:waylora/features/visit_list/presentation/controllers/visit_list_controller.dart';
 import 'package:waylora/features/visit_list/presentation/feedback/app_snackbar.dart';
 import 'package:waylora/features/visit_list/presentation/visit_list_routes.dart';
+import 'package:waylora/features/map/presentation/map_routes.dart';
 
 enum PlaceDetailsStatus { loading, loaded, unavailable, error }
 
@@ -224,16 +225,11 @@ class AttractionDetailsController extends GetxController {
   /// Opens directions in an external maps app.
   ///
   /// TODO(member5): switch to the in-app Map screen once it exists.
+  /// Opens the in-app Map screen and calculates the route to [attraction].
   Future<void> openDirections() async {
     final place = attraction;
     if (place == null) return;
-
-    final uri = Uri.https('www.google.com', '/maps/dir/', {
-      'api': '1',
-      'destination': '${place.latitude},${place.longitude}',
-    });
-
-    await _launch(uri, failureMessage: 'Could not open maps on this device'.tr);
+    MapRoutes.openWithDestination(place);
   }
 
   Future<void> _launch(Uri uri, {required String failureMessage}) async {
