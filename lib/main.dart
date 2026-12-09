@@ -11,6 +11,7 @@ import 'package:waylora/features/visit_list/presentation/bindings/visit_list_bin
 import 'package:waylora/features/visit_list/presentation/visit_list_routes.dart';
 import 'package:waylora/features/attractions/core/presentation/bindings/attractions_binding.dart';
 import 'package:waylora/features/attractions/core/presentation/screens/home_screen.dart';
+import 'package:waylora/features/profile/profile_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -135,12 +136,14 @@ class _MyAppState extends State<MyApp> {
           page: () => const HomeScreen(
             onAttractionTap: AttractionDetailsRoutes.open,
             onNavTap: _onHomeNavTap,
+            onProfileTap: ProfileRoutes.open,
           ),
           binding: AttractionsBinding(),
         ),
         ...AttractionDetailsRoutes.pages,
         ...VisitListRoutes.pages,
         ...MapRoutes.pages,
+        ...ProfileRoutes.pages,
       ],
     );
   }

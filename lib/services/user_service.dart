@@ -44,4 +44,30 @@ class UserService {
       );
     }
   }
+
+  Future<Map<String, dynamic>?> getUserProfile(String uid) async {
+    final doc = await _firestore.collection('users').doc(uid).get();
+
+    if(!doc.exists) return null;
+
+    return doc.data();
+  }
+
+  Future<void> updateUserProfile ({
+    required String uid,
+    required String firstName,
+    required String lastName,
+    String? photoUrl
+}) async {
+    final updates = <String, dynamic>{
+      'firstName': firstName,
+      'lastName': lastName
+    };
+
+    if (photoUrl != null) {
+      updates['photoUrl'] = photoUrl;
+    }
+
+    await _firestore.collection('users').doc(uid).update(updates);
+  }
 }
