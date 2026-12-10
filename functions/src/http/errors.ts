@@ -8,6 +8,7 @@ export type ErrorCode =
   | 'invalid_request'
   | 'request_in_progress'
   | 'quota_exceeded'
+  | 'capacity_reached'
   | 'model_rate_limited'
   | 'model_unavailable'
   | 'model_invalid_output'

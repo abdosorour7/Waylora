@@ -15,6 +15,7 @@ const AI_API_KEY = defineSecret('AI_API_KEY');
 const AI_PROVIDER = defineString('AI_PROVIDER', { default: 'gemini' });
 const AI_MODEL = defineString('AI_MODEL');
 const AI_DAILY_LIMIT = defineInt('AI_DAILY_LIMIT', { default: 50 });
+const AI_GLOBAL_DAILY_LIMIT = defineInt('AI_GLOBAL_DAILY_LIMIT', { default: 2000 });
 
 initializeApp();
 
@@ -34,7 +35,10 @@ function getApp() {
           : new GeminiProvider({ apiKey: AI_API_KEY.value(), model: AI_MODEL.value() });
       return provider;
     },
-    quota: new FirestoreQuotaStore(db, AI_DAILY_LIMIT.value()),
+    quota: new FirestoreQuotaStore(db, {
+      perUser: AI_DAILY_LIMIT.value(),
+      global: AI_GLOBAL_DAILY_LIMIT.value(),
+    }),
     cache: new FirestoreRequestCache(db),
     logger: {
       info: (message, data) => logger.info(message, data),

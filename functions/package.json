@@ -11,6 +11,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
+    "eval": "npm run build && node lib/eval/run.js",
+    "test:emulator": "firebase emulators:exec --config firebase.test.json --only firestore --project demo-waylora \"npx vitest run tests/firestoreStores.test.ts\"",
     "serve": "npm run build && firebase emulators:start --only functions",
     "deploy": "firebase deploy --only functions:ai"
   },

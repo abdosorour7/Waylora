@@ -181,6 +181,7 @@ void main() {
     for (final code in [
       'unauthenticated',
       'quota_exceeded',
+      'capacity_reached',
       'model_rate_limited',
       'model_invalid_output',
       'network',

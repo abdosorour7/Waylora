@@ -239,6 +239,7 @@ Initial estimate: four working weeks, subject to experience and data availabilit
 | Week 2 — Conversation and integration | Flutter chat, GetX controller, Hive persistence, preference collection, answer sources | A multi-turn conversation asks for missing details and retains previous information |
 | Week 3 — Trip planning | Itinerary schema, validators, edits, saving in Hive, attraction details, and Visit List integration | Create a trip, modify one day, save it, and reopen it |
 | Week 4 — Verification and handoff | Quality, auth, and error tests; quota tuning; setup documentation; demo | Meet acceptance criteria and deliver a runnable implementation |
+| *Week 4 status* | *Done: app-wide daily cap (`AI_GLOBAL_DAILY_LIMIT`, 503 `capacity_reached`), usage logs with latency and tokens and no user content, Firestore emulator tests for quota and request cache (7), the 30-scenario set with an automatic runner and report (`npm run eval`), saved-trip and new-conversation widget tests, API/setup/demo docs. Tests: 80 backend + 7 emulator, 94 Flutter. Waiting on a Gemini key and Blaze: running the evaluation (27/30 target), choosing the model and limits from its latency/token numbers, deployment, and a device demo.* | |
 
 ## 11. Testing and Acceptance Criteria
 
@@ -278,12 +279,12 @@ During implementation, run `flutter analyze`, `flutter test`, and `npm test` in 
 
 ## 13. Delivery Checklist
 
-- [ ] API documentation, schemas, and request/response examples.
-- [ ] Cloud Functions backend with a replaceable provider and no secrets in Git.
-- [ ] Chat interface integrated into the app.
-- [ ] Trip creation, editing, saving, and reopening on the device.
-- [ ] Links to attraction details and Visit List integration.
-- [ ] Clear data sources and verification statuses.
-- [ ] Tests and a scenario evaluation report.
-- [ ] README for local setup, Firebase configuration, and model configuration.
-- [ ] Demo: incomplete request → collect preferences → itinerary → edit → save → open a place.
+- [x] API documentation, schemas, and request/response examples (`functions/README.md`, fixtures).
+- [x] Cloud Functions backend with a replaceable provider and no secrets in Git.
+- [x] Chat interface integrated into the app.
+- [ ] Trip creation, editing, saving, and reopening on the device (covered by widget tests; not yet run on a device against the deployed backend).
+- [x] Links to attraction details and Visit List integration.
+- [x] Clear data sources and verification statuses.
+- [ ] Tests and a scenario evaluation report (tests done; the report needs one `npm run eval` with a real key).
+- [x] README for local setup, Firebase configuration, and model configuration.
+- [ ] Demo: incomplete request → collect preferences → itinerary → edit → save → open a place (script in `README.md`; needs the deployed backend).

@@ -148,11 +148,28 @@ function interpret(output: ModelOutput, request: ChatRequest): Outcome | { error
   };
 }
 
-async function generateOutcome(request: ChatRequest, provider: LlmProvider, system: string): Promise<Outcome> {
+/** Filled in during a request for logging; never contains conversation text. */
+export interface ChatMetrics {
+  attempts: number;
+  inputTokens: number;
+  outputTokens: number;
+}
+
+export const newMetrics = (): ChatMetrics => ({ attempts: 0, inputTokens: 0, outputTokens: 0 });
+
+async function generateOutcome(
+  request: ChatRequest,
+  provider: LlmProvider,
+  system: string,
+  metrics: ChatMetrics,
+): Promise<Outcome> {
   const messages = buildMessages(request);
   let lastProblem = '';
   for (let attempt = 0; attempt < 2; attempt++) {
     const result = await provider.generate({ system, messages, json: true });
+    metrics.attempts += 1;
+    metrics.inputTokens += result.usage?.inputTokens ?? 0;
+    metrics.outputTokens += result.usage?.outputTokens ?? 0;
     let problems: string[];
     try {
       const parsed = modelOutputSchema.safeParse(extractJson(result.text));
@@ -176,10 +193,15 @@ async function generateOutcome(request: ChatRequest, provider: LlmProvider, syst
   throw new ProviderError('invalid_output', `Model output failed validation: ${lastProblem}`);
 }
 
-export async function handleChat(request: ChatRequest, provider: LlmProvider, now: Date = new Date()): Promise<ChatResponse> {
+export async function handleChat(
+  request: ChatRequest,
+  provider: LlmProvider,
+  now: Date = new Date(),
+  metrics: ChatMetrics = newMetrics(),
+): Promise<ChatResponse> {
   // Earlier preferences are shown to the model so it only reports changes.
   const system = buildSystemPrompt(request, request.context.preferences, now.toISOString().slice(0, 10));
-  const outcome = await generateOutcome(request, provider, system);
+  const outcome = await generateOutcome(request, provider, system, metrics);
   const { output, action, trip } = outcome;
 
   // The model was told not to plan with missing fields; if it skipped the question, ask deterministically.

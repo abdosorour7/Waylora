@@ -1,6 +1,6 @@
 # Waylora AI backend (Cloud Functions)
 
-One HTTPS function, `ai`, serving `POST /v1/chat`. See `../implementation_plan.md` for the contract and design.
+One HTTPS function, `ai`, serving `POST /v1/chat` for the in-app trip assistant (Cairo and Giza). The model (Gemini) only proposes text, preferences and which places to visit; this server validates everything, builds the itinerary, and computes travel and costs. The design and decisions are in `../implementation_plan.md`.
 
 ## Setup
 
@@ -9,20 +9,38 @@ Requires Node.js 22+ (the repo's portable copy lives in `.tooling/node`, which i
 ```powershell
 cd functions
 npm install
-npm test          # unit + HTTP tests with a fake model, no network
+npm test          # unit + HTTP tests with a fake model, no network or Java needed
+npm run typecheck
 npm run build     # compiles to lib/
 ```
 
+| Command | What it does | Needs |
+|---|---|---|
+| `npm test` | All tests with a fake model | nothing |
+| `npm run test:emulator` | Quota and request-cache tests against the Firestore emulator (transactions, concurrency, TTL field) | Java 21+, Firebase CLI |
+| `npm run eval` | 30 live scenarios against the real model; writes `eval-results/<time>.md` | `AI_API_KEY`, `AI_MODEL` |
+
+On Windows, if the emulator fails with `UnixDomainSockets.connect ... Invalid argument`, set `$env:JAVA_TOOL_OPTIONS="-Djdk.net.unixdomain.tmpdir=D:/jt"` (any short path) and retry. The test emulator uses port 8181 (`firebase.test.json`), so it doesn't clash with the app's emulator on 8080.
+
 ## Configuration
 
-| Name | Kind | Notes |
-|---|---|---|
-| `AI_PROVIDER` | param | `gemini` (default) or `fake` for keyless demos |
-| `AI_MODEL` | param | Gemini model name; no default on purpose |
-| `AI_DAILY_LIMIT` | param | Model requests per user per UTC day (default 50) |
-| `AI_API_KEY` | secret | `firebase functions:secrets:set AI_API_KEY` |
+| Name | Kind | Default | Notes |
+|---|---|---|---|
+| `AI_PROVIDER` | param | `gemini` | `fake` for keyless demos (echoes messages) |
+| `AI_MODEL` | param | none | Gemini model name; chosen after the evaluation |
+| `AI_DAILY_LIMIT` | param | 50 | Model requests per user per UTC day |
+| `AI_GLOBAL_DAILY_LIMIT` | param | 2000 | Model requests for the whole app per UTC day; a hard cost ceiling |
+| `AI_API_KEY` | secret | | `firebase functions:secrets:set AI_API_KEY` |
 
-Copy `.env.example` to `.env` for params. For the emulator, put the key in `functions/.secret.local`. Never commit either file.
+Copy `.env.example` to `.env` for params. For the functions emulator, put the key in `functions/.secret.local`. Never commit either file.
+
+Firestore (server-only; the app's security rules deny clients by default because no rule matches these collections):
+
+| Collection | Purpose |
+|---|---|
+| `ai_quota/{uid}` | `{ day, count }` per user |
+| `ai_usage/global` | `{ day, count }` for the whole app |
+| `ai_request_cache/{uid}_{requestId}` | Idempotency: a repeated `requestId` returns the stored answer without another model call. TTL field `expiresAtTs` (24 h) |
 
 ## Deploy (backend owner)
 
@@ -30,20 +48,83 @@ Copy `.env.example` to `.env` for params. For the emulator, put the key in `func
 2. Set the secret and params above.
 3. Add a Firestore TTL policy on `ai_request_cache.expiresAtTs`.
 4. `firebase deploy --only functions:ai`
+5. Put the function URL in the app's `env.json` as `AI_CHAT_BASE_URL` (see the root README).
 
 The function runs in `europe-west1`, the closest region to Egypt, with at most 5 instances.
 
-## Calling it
+## API
 
 ```http
 POST https://europe-west1-<project>.cloudfunctions.net/ai/v1/chat
 Authorization: Bearer <Firebase ID token>
 Content-Type: application/json
-
-{ "requestId": "<uuid>", "locale": "ar", "message": "عايز أزور الأهرامات" }
 ```
 
-Errors always look like `{ "error": { "code", "message", "retryAfterSeconds?" } }`; the app should localize by `code`.
+Request (only `requestId`, `locale` and `message` are required):
+
+```json
+{
+  "requestId": "a UUID, reused when retrying the same message",
+  "locale": "ar",
+  "message": "عايز خطة يومين في القاهرة",
+  "context": {
+    "summary": "the summary the server returned last time, or null",
+    "recentMessages": [{ "role": "user", "text": "…" }, { "role": "assistant", "text": "…" }],
+    "preferences": { "destination": "cairo", "durationDays": 2 },
+    "tripDraft": null
+  }
+}
+```
+
+The server keeps no conversation: the app sends `context` each time (≤ 12 recent messages, summary ≤ 1,000 characters, draft ≤ 40,000 characters and must match the trip schema). Everything in `context` is treated as untrusted data, never as instructions.
+
+Response:
+
+```json
+{
+  "requestId": "…",
+  "reply": "text shown to the user",
+  "action": "answer | ask_preferences | trip_created | trip_updated | out_of_scope",
+  "missingFields": ["travelers", "budget"],
+  "preferences": { "destination": "cairo", "durationDays": 2 },
+  "summary": "…",
+  "tripDraft": null,
+  "tripChange": null,
+  "sources": [{ "placeId": "egyptian_museum", "url": "…" }]
+}
+```
+
+After an edit, `tripChange` is `{ "changedDays": [2], "reason": "…" }`. Complete examples generated from this code: `../test/features/ai_chat/fixtures/` (asking for preferences, a new trip, an edited trip). Schemas: `src/schemas/chat.ts` and `src/schemas/trip.ts`.
+
+A trip is only planned once `destination`, `durationDays`, `travelers`, `visitorType`, `budget`, `currency` and `budgetScope` are known. Costs the dataset doesn't know are `null` (never 0), and `costSummary.fitsBudget` is `null` whenever an answer would be a guess.
+
+### Errors
+
+Always `{ "error": { "code", "message", "retryAfterSeconds?" } }`, with a `Retry-After` header when there is a wait. The app localizes by `code`.
+
+| Status | Code | When |
+|---|---|---|
+| 400 | `bad_request` | Body is not JSON |
+| 401 | `unauthenticated` / `invalid_token` | Missing, expired or revoked Firebase token (the app refreshes once and retries) |
+| 404 | `not_found` | Unknown path |
+| 409 | `request_in_progress` | The same `requestId` is still being answered |
+| 413 | `payload_too_large` | Body over the size limit |
+| 422 | `invalid_request` | Fails validation (field details in the message) |
+| 429 | `quota_exceeded` | The user's daily limit; retry after UTC midnight |
+| 503 | `capacity_reached` | The app-wide daily limit |
+| 503 | `model_rate_limited` / `model_unavailable` | Gemini busy, timed out or down |
+| 503 | `model_invalid_output` | The model failed the JSON contract twice |
+| 500 | `internal` | Anything else (including missing configuration) |
+
+A retry with the same `requestId` after a failure calls the model again; after a success it returns the stored answer without another call or quota charge.
+
+## Logging
+
+Each answered request logs `chat.completed` with `requestId`, `action`, `latencyMs`, `attempts` (2 means one repair) and token counts. Logs never contain message text, preferences or the user id; a test checks this. Use these numbers to tune the daily limits.
+
+## Evaluation
+
+`src/eval/scenarios.json` has 30 Arabic and English conversations: place questions, incomplete requests, complete trips, insufficient budgets, day edits, reduced walking, unknown data, unrelated requests and instruction-override attempts (one with a tampered `context`). `npm run eval` runs them against the configured model, carries context forward like the app, checks each reply automatically, and writes a report with rubric columns for a reviewer. `$env:EVAL_ONLY="qa-01,edit-02"` runs a subset. The plan's target is 27 of 30.
 
 ## Contract fixtures
 

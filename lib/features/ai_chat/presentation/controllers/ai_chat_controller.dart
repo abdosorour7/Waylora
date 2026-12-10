@@ -221,6 +221,8 @@ String errorMessageFor(AiChatApiException error) {
     'invalid_token' => 'Your session has expired. Please sign in again.',
     'quota_exceeded' =>
       "You've reached today's message limit. Try again${inTime()}.",
+    'capacity_reached' =>
+      'The assistant is resting after a busy day. Try again${inTime()}.',
     'model_rate_limited' || 'model_unavailable' =>
       'The assistant is busy right now. Try again${inTime().isEmpty ? ' in a moment' : inTime()}.',
     'model_invalid_output' =>

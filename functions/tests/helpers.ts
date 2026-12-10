@@ -13,10 +13,13 @@ export async function fakeVerify(token: string) {
   return { uid: token.slice('token-'.length) };
 }
 
-export function setup(overrides: Partial<AppDeps> & { provider?: LlmProvider; dailyLimit?: number } = {}) {
+export function setup(overrides: Partial<AppDeps> & { provider?: LlmProvider; dailyLimit?: number; globalLimit?: number } = {}) {
   const provider = overrides.provider ?? new FakeProvider();
   const cache = (overrides.cache as InMemoryRequestCache | undefined) ?? new InMemoryRequestCache();
-  const quota = overrides.quota ?? new InMemoryQuotaStore(overrides.dailyLimit ?? 50);
+  const quota = overrides.quota ?? new InMemoryQuotaStore({
+      perUser: overrides.dailyLimit ?? 50,
+      global: overrides.globalLimit ?? 10_000,
+    });
   let clock = NOW;
   const app = createApp({
     verifyIdToken: fakeVerify,

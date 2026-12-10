@@ -3,7 +3,7 @@ import { sendError } from './http/errors.js';
 import { requireAuth, type AuthedLocals, type VerifyIdToken } from './middleware/auth.js';
 import { ProviderError, type LlmProvider } from './providers/llmProvider.js';
 import { chatRequestSchema } from './schemas/chat.js';
-import { handleChat } from './services/chatService.js';
+import { handleChat, newMetrics } from './services/chatService.js';
 import type { QuotaStore } from './services/quota.js';
 import type { RequestCache } from './services/requestCache.js';
 
@@ -53,16 +53,31 @@ export function createApp(deps: AppDeps) {
       });
     }
 
+    const started = Date.now();
+    const metrics = newMetrics();
     try {
       const quota = await deps.quota.consume(uid, now());
       if (!quota.allowed) {
         await deps.cache.release(uid, requestId);
+        if (quota.blockedBy === 'global') {
+          log.error('chat.global_cap_reached', { requestId });
+          return sendError(res, 503, 'capacity_reached', 'The assistant has reached its limit for today.', {
+            retryAfterSeconds: quota.retryAfterSeconds,
+          });
+        }
         return sendError(res, 429, 'quota_exceeded', 'You have reached today\'s message limit.', {
           retryAfterSeconds: quota.retryAfterSeconds,
         });
       }
 
-      const response = await handleChat(request, deps.getProvider(), now());
+      const response = await handleChat(request, deps.getProvider(), now(), metrics);
+      // Usage for quota tuning and cost tracking; no user id or message text.
+      log.info('chat.completed', {
+        requestId,
+        action: response.action,
+        latencyMs: Date.now() - started,
+        ...metrics,
+      });
       try {
         await deps.cache.complete(uid, requestId, response, now());
       } catch (error) {
@@ -72,6 +87,7 @@ export function createApp(deps: AppDeps) {
       return res.status(200).json(response);
     } catch (error) {
       await deps.cache.release(uid, requestId).catch(() => {});
+      log.info('chat.failed_usage', { requestId, latencyMs: Date.now() - started, ...metrics });
       return sendProviderFailure(res, error, requestId, log);
     }
   });

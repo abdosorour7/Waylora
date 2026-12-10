@@ -208,6 +208,37 @@ describe('quota', () => {
     expect((await post(app, body(), 'token-bob')).status).toBe(200);
   });
 
+  it('stops everyone with 503 capacity_reached once the app-wide cap is hit', async () => {
+    const { app, provider } = setup({ dailyLimit: 10, globalLimit: 2 });
+    expect((await post(app, body(), 'token-alice')).status).toBe(200);
+    expect((await post(app, body(), 'token-bob')).status).toBe(200);
+    const res = await post(app, body(), 'token-alice');
+    expect(res.status).toBe(503);
+    expect(res.body.error.code).toBe('capacity_reached');
+    expect(Number(res.headers['retry-after'])).toBeGreaterThan(0);
+    expect((provider as FakeProvider).calls).toHaveLength(2);
+  });
+
+  it('logs usage without the message text or user id', async () => {
+    const lines: Array<[string, Record<string, unknown> | undefined]> = [];
+    const provider = new FakeProvider(() => ({
+      ...json({ reply: 'ok' }),
+      usage: { inputTokens: 120, outputTokens: 30 },
+    }));
+    const { app } = setup({
+      provider,
+      logger: { info: (m, d) => lines.push([m, d]), error: (m, d) => lines.push([m, d]) },
+    });
+    const payload = body({ message: 'secret plans for my trip' });
+    expect((await post(app, payload)).status).toBe(200);
+    const done = lines.find(([m]) => m === 'chat.completed')?.[1];
+    expect(done).toMatchObject({ attempts: 1, inputTokens: 120, outputTokens: 30 });
+    expect(typeof done?.latencyMs).toBe('number');
+    const dump = JSON.stringify(lines);
+    expect(dump).not.toContain('secret plans');
+    expect(dump).not.toContain('alice');
+  });
+
   it('resets on the next UTC day', async () => {
     const { app, setNow } = setup({ dailyLimit: 1 });
     expect((await post(app, body())).status).toBe(200);

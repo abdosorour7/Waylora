@@ -1,48 +1,63 @@
-import type { Firestore } from 'firebase-admin/firestore';
+import type { DocumentData, Firestore } from 'firebase-admin/firestore';
+
+export interface QuotaLimits {
+  /** Model requests per user per UTC day. */
+  perUser: number;
+  /** Model requests for the whole app per UTC day (protects the provider bill). */
+  global: number;
+}
 
 export interface QuotaDecision {
   allowed: boolean;
-  remaining: number;
-  /** Seconds until the counter resets (next UTC midnight). */
+  /** Which limit blocked the request, when it was blocked. */
+  blockedBy: 'user' | 'global' | null;
+  /** Seconds until the counters reset (next UTC midnight). */
   retryAfterSeconds: number;
 }
 
 export interface QuotaStore {
-  /** Counts one model request for `uid`, unless the daily limit is already reached. */
+  /** Counts one model request for `uid`, unless a daily limit is already reached. */
   consume(uid: string, now: Date): Promise<QuotaDecision>;
 }
 
 const utcDay = (now: Date) => now.toISOString().slice(0, 10);
 
-function secondsToUtcMidnight(now: Date): number {
+export function secondsToUtcMidnight(now: Date): number {
   const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
   return Math.max(1, Math.ceil((next - now.getTime()) / 1000));
 }
 
-function decide(count: number, limit: number, now: Date): QuotaDecision {
-  return {
-    allowed: count < limit,
-    remaining: Math.max(0, limit - count - 1),
-    retryAfterSeconds: secondsToUtcMidnight(now),
-  };
+function decide(userCount: number, globalCount: number, limits: QuotaLimits, now: Date): QuotaDecision {
+  const blockedBy = globalCount >= limits.global ? 'global' : userCount >= limits.perUser ? 'user' : null;
+  return { allowed: blockedBy === null, blockedBy, retryAfterSeconds: secondsToUtcMidnight(now) };
 }
 
-/** `ai_quota/{uid}` = { day, count }. Client access is denied by Firestore rules. */
+/**
+ * `ai_quota/{uid}` and `ai_usage/global` = { day, count }, updated in one
+ * transaction so neither counter can be exceeded under concurrent requests.
+ * Client access to both collections is denied by Firestore rules.
+ */
 export class FirestoreQuotaStore implements QuotaStore {
   constructor(
     private readonly db: Firestore,
-    private readonly dailyLimit: number,
+    private readonly limits: QuotaLimits,
   ) {}
 
   consume(uid: string, now: Date): Promise<QuotaDecision> {
-    const ref = this.db.collection('ai_quota').doc(uid);
+    const userRef = this.db.collection('ai_quota').doc(uid);
+    const globalRef = this.db.collection('ai_usage').doc('global');
     const day = utcDay(now);
     return this.db.runTransaction(async (tx) => {
-      const snap = await tx.get(ref);
-      const data = snap.data();
-      const count = data?.day === day ? Number(data.count ?? 0) : 0;
-      const decision = decide(count, this.dailyLimit, now);
-      if (decision.allowed) tx.set(ref, { day, count: count + 1, updatedAt: now });
+      const [userSnap, globalSnap] = await tx.getAll(userRef, globalRef);
+      const count = (data: DocumentData | undefined) =>
+        data?.day === day ? Number(data.count ?? 0) : 0;
+      const userCount = count(userSnap.data());
+      const globalCount = count(globalSnap.data());
+      const decision = decide(userCount, globalCount, this.limits, now);
+      if (decision.allowed) {
+        tx.set(userRef, { day, count: userCount + 1, updatedAt: now });
+        tx.set(globalRef, { day, count: globalCount + 1, updatedAt: now });
+      }
       return decision;
     });
   }
@@ -50,15 +65,20 @@ export class FirestoreQuotaStore implements QuotaStore {
 
 export class InMemoryQuotaStore implements QuotaStore {
   private readonly counts = new Map<string, { day: string; count: number }>();
+  private global = { day: '', count: 0 };
 
-  constructor(private readonly dailyLimit: number) {}
+  constructor(private readonly limits: QuotaLimits) {}
 
   async consume(uid: string, now: Date): Promise<QuotaDecision> {
     const day = utcDay(now);
     const entry = this.counts.get(uid);
-    const count = entry?.day === day ? entry.count : 0;
-    const decision = decide(count, this.dailyLimit, now);
-    if (decision.allowed) this.counts.set(uid, { day, count: count + 1 });
+    const userCount = entry?.day === day ? entry.count : 0;
+    const globalCount = this.global.day === day ? this.global.count : 0;
+    const decision = decide(userCount, globalCount, this.limits, now);
+    if (decision.allowed) {
+      this.counts.set(uid, { day, count: userCount + 1 });
+      this.global = { day, count: globalCount + 1 };
+    }
     return decision;
   }
 }
