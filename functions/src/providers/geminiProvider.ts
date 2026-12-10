@@ -36,7 +36,8 @@ export class GeminiProvider implements LlmProvider {
         config: {
           systemInstruction: request.system,
           temperature: 0.4,
-          maxOutputTokens: this.options.maxOutputTokens ?? 1024,
+          maxOutputTokens: this.options.maxOutputTokens ?? 4096,
+          ...(request.json ? { responseMimeType: 'application/json' } : {}),
           abortSignal: AbortSignal.timeout(this.timeoutMs),
         },
       });

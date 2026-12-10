@@ -44,3 +44,11 @@ Content-Type: application/json
 ```
 
 Errors always look like `{ "error": { "code", "message", "retryAfterSeconds?" } }`; the app should localize by `code`.
+
+## Contract fixtures
+
+`test/features/ai_chat/fixtures/*.json` (repo root) are real responses produced by this code and parsed by the Flutter tests. After changing the response shape, regenerate them:
+
+```powershell
+$env:UPDATE_FIXTURES=1; npm test; Remove-Item Env:UPDATE_FIXTURES
+```

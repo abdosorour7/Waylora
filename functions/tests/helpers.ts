@@ -32,3 +32,19 @@ export function setup(overrides: Partial<AppDeps> & { provider?: LlmProvider; da
 export function body(extra: Record<string, unknown> = {}) {
   return { requestId: randomUUID(), locale: 'en', message: 'What can I see in Cairo?', ...extra };
 }
+
+/** A model result in the JSON contract; defaults to a plain answer. */
+export function json(output: Record<string, unknown>) {
+  return { text: JSON.stringify({ intent: 'answer', preferenceUpdates: {}, summary: null, ...output }) };
+}
+
+/** Preferences complete enough to price a trip. */
+export const COMPLETE_PREFS = {
+  destination: 'cairo',
+  durationDays: 2,
+  travelers: 2,
+  visitorType: 'foreigner',
+  budget: 5000,
+  currency: 'EGP',
+  budgetScope: 'group',
+} as const;

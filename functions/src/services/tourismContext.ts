@@ -72,7 +72,7 @@ export function formatPlacesForPrompt(places: Place[]): string {
   return places
     .map((p) =>
       [
-        `- id=${p.id} | ${p.name} / ${p.nameAr} | ${p.area} | ${p.category} | ${p.indoor ? 'indoor' : 'outdoor'}`,
+        `- id=${p.id} | ${p.name} / ${p.nameAr} | ${p.area} @${p.lat},${p.lng} | ${p.category} | ${p.indoor ? 'indoor' : 'outdoor'}`,
         `  ${p.description}`,
         `  ${describeTicket(p.ticket)}; opening hours: ${p.openingHours.value ?? 'UNKNOWN'} (${p.openingHours.status})`,
       ].join('\n'),

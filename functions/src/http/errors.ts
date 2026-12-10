@@ -10,6 +10,7 @@ export type ErrorCode =
   | 'quota_exceeded'
   | 'model_rate_limited'
   | 'model_unavailable'
+  | 'model_invalid_output'
   | 'not_found'
   | 'internal';
 

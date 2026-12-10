@@ -4,7 +4,7 @@ import { FakeProvider } from '../src/providers/fakeProvider.js';
 import { ProviderError } from '../src/providers/llmProvider.js';
 import type { RequestCache } from '../src/services/requestCache.js';
 import { InMemoryRequestCache } from '../src/services/requestCache.js';
-import { body, setup } from './helpers.js';
+import { body, json, setup } from './helpers.js';
 
 const post = (app: ReturnType<typeof setup>['app'], payload: unknown, token: string | null = 'token-alice') => {
   const r = request(app).post('/v1/chat');
@@ -104,7 +104,7 @@ describe('chat', () => {
   });
 
   it('lists places named in the reply as sources, in English or Arabic', async () => {
-    const provider = new FakeProvider(() => ({ text: 'Visit the Pyramids of Giza, then خان الخليلي.' }));
+    const provider = new FakeProvider(() => json({ reply: 'Visit the Pyramids of Giza, then خان الخليلي.' }));
     const { app } = setup({ provider });
     const res = await post(app, body());
     expect(res.body.sources).toEqual([
@@ -222,7 +222,7 @@ describe('provider failures', () => {
     let fail = true;
     const provider = new FakeProvider(() => {
       if (fail) throw new ProviderError('rate_limited', 'limit', 42);
-      return { text: 'ok' };
+      return json({ reply: 'ok' });
     });
     const { app } = setup({ provider });
     const payload = body();

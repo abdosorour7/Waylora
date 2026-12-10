@@ -1,28 +1,43 @@
 import { z } from 'zod';
+import { tripPlanSchema, type TripPlan } from './trip.js';
 
 export const LIMITS = {
   messageChars: 2_000,
   recentMessages: 12,
-  summaryChars: 2_000,
-  tripDraftChars: 20_000,
+  summaryChars: 1_000,
+  tripDraftChars: 40_000,
 } as const;
 
-export const tripPreferencesSchema = z
-  .object({
-    destination: z.enum(['cairo', 'giza']),
-    durationDays: z.int().min(1).max(14),
-    startDate: z.iso.date(),
-    travelers: z.int().min(1).max(20),
-    budget: z.number().positive().max(10_000_000),
-    currency: z.string().regex(/^[A-Z]{3}$/),
-    budgetScope: z.enum(['per_person', 'group']),
-    interests: z.array(z.string().trim().min(1).max(40)).max(10),
-    pace: z.enum(['relaxed', 'moderate', 'packed']),
-  })
-  .partial()
-  .strict();
+/** One schema per field so a single bad value from the model can be dropped on its own. */
+export const preferenceFields = {
+  destination: z.enum(['cairo', 'giza']),
+  durationDays: z.int().min(1).max(14),
+  startDate: z.iso.date(),
+  travelers: z.int().min(1).max(20),
+  visitorType: z.enum(['foreigner', 'egyptian']),
+  budget: z.number().positive().max(10_000_000),
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  budgetScope: z.enum(['per_person', 'group']),
+  interests: z.array(z.string().trim().min(1).max(40)).max(10),
+  pace: z.enum(['relaxed', 'moderate', 'packed']),
+  limitWalking: z.boolean(),
+} as const;
+
+export const tripPreferencesSchema = z.object(preferenceFields).partial().strict();
 
 export type TripPreferences = z.infer<typeof tripPreferencesSchema>;
+export type PreferenceField = keyof typeof preferenceFields;
+
+/** Needed before an itinerary can be priced honestly. */
+export const REQUIRED_FOR_TRIP = [
+  'destination',
+  'durationDays',
+  'travelers',
+  'visitorType',
+  'budget',
+  'currency',
+  'budgetScope',
+] as const satisfies readonly PreferenceField[];
 
 const chatTurnSchema = z.object({
   role: z.enum(['user', 'assistant']),
@@ -39,12 +54,12 @@ export const chatRequestSchema = z
         summary: z.string().trim().max(LIMITS.summaryChars).nullable().default(null),
         recentMessages: z.array(chatTurnSchema).max(LIMITS.recentMessages).default([]),
         preferences: tripPreferencesSchema.default({}),
-        // Trip drafts get a full schema in Week 3; until then only size is bounded.
         tripDraft: z
           .unknown()
-          .refine((v) => v === undefined || v === null || JSON.stringify(v).length <= LIMITS.tripDraftChars, {
+          .refine((v) => v == null || JSON.stringify(v).length <= LIMITS.tripDraftChars, {
             message: `tripDraft exceeds ${LIMITS.tripDraftChars} characters`,
           })
+          .pipe(tripPlanSchema.nullable())
           .nullable()
           .default(null),
       })
@@ -62,13 +77,19 @@ export interface SourceRef {
   url: string | null;
 }
 
+export interface TripChange {
+  changedDays: number[];
+  reason: string | null;
+}
+
 export interface ChatResponse {
   requestId: string;
   reply: string;
   action: ChatAction;
-  missingFields: string[];
+  missingFields: PreferenceField[];
   preferences: TripPreferences;
   summary: string | null;
-  tripDraft: unknown;
+  tripDraft: TripPlan | null;
+  tripChange: TripChange | null;
   sources: SourceRef[];
 }

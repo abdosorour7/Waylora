@@ -4,6 +4,8 @@ import 'dart:async';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
 import 'package:waylora/features/map/data/repositories/spatial_repository.dart';
+import 'package:waylora/features/ai_chat/presentation/ai_chat_routes.dart';
+import 'package:waylora/features/ai_chat/presentation/bindings/ai_chat_binding.dart';
 import 'package:waylora/features/map/presentation/map_routes.dart';
 import 'package:waylora/dev/firestore_emulator.dart';
 import 'package:waylora/features/attraction_details/presentation/attraction_details_routes.dart';
@@ -129,7 +131,10 @@ class _MyAppState extends State<MyApp> {
       theme: AppTheme.lightTheme,
       themeMode: ThemeMode.light,
       home: LoginScreen(),
-      initialBinding: VisitListBinding(),
+      initialBinding: BindingsBuilder(() {
+        VisitListBinding().dependencies();
+        AiChatBinding().dependencies();
+      }),
       getPages: [
         GetPage(
           name: '/home',
@@ -137,6 +142,7 @@ class _MyAppState extends State<MyApp> {
             onAttractionTap: AttractionDetailsRoutes.open,
             onNavTap: _onHomeNavTap,
             onProfileTap: ProfileRoutes.open,
+            onAssistantTap: AiChatRoutes.open,
           ),
           binding: AttractionsBinding(),
         ),
@@ -144,6 +150,7 @@ class _MyAppState extends State<MyApp> {
         ...VisitListRoutes.pages,
         ...MapRoutes.pages,
         ...ProfileRoutes.pages,
+        ...AiChatRoutes.pages,
       ],
     );
   }

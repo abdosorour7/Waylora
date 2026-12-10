@@ -161,11 +161,15 @@ Example response:
 }
 ```
 
-Supported `action` values: `answer`, `ask_preferences`, `trip_created`, `trip_updated`, and `out_of_scope`.
+Supported `action` values: `answer`, `ask_preferences`, `trip_created`, `trip_updated`, and `out_of_scope`. The response also carries `tripChange` (`{ changedDays, reason }`) after an edit, otherwise `null`.
 
-The structured itinerary includes `id`, `version`, `destination`, `dates` or `durationDays`, `travelers`, `budget`, `days`, `costSummary`, `assumptions`, and `sources`. Each activity includes `placeId`, `startTime`, `durationMinutes`, `travelMinutes`, `estimatedCost`, `currency`, and `verificationStatus`.
+Required before a trip is planned: `destination`, `durationDays`, `travelers`, `visitorType` (`foreigner` or `egyptian`, because ticket prices differ about tenfold), `budget`, `currency`, `budgetScope`. Optional: `startDate`, `interests`, `pace`, `limitWalking`.
 
-Limits (initial values, tune after measuring): `message` ≤ 2,000 characters; `recentMessages` ≤ 12 items of ≤ 2,000 characters each; `summary` ≤ 2,000 characters.
+The structured itinerary includes `id`, `version`, `destination`, `durationDays`, `startDate`, `travelers`, `visitorType`, `budget`, `days`, `costSummary`, `assumptions`, and `sources`. Each activity includes `placeId`, `startTime`, `durationMinutes`, `note`, `travelMinutes`, `travelMode`, `distanceKm`, `estimatedCost`, `currency`, and `verificationStatus`. The exact shape is `functions/src/schemas/trip.ts`; real examples live in `test/features/ai_chat/fixtures/`.
+
+How a trip is built: the model proposes only places, start times and durations (as JSON). The server checks place ids, day count and duplicates, recalculates travel between stops (straight-line distance × 1.3; walk under 1 km unless `limitWalking`), moves overlapping stops later, rejects days ending after 22:00, and computes every cost. Edits replace only the days the model returns, so other days cannot change by accident. Invalid output gets one repair attempt with the errors listed; a second failure returns `503 model_invalid_output`.
+
+Limits (initial values, tune after measuring): `message` ≤ 2,000 characters; `recentMessages` ≤ 12 items of ≤ 2,000 characters each; `summary` ≤ 1,000 characters; `tripDraft` ≤ 40,000 characters and must match the trip schema.
 
 `requestId` prevents duplicate model calls on retries: the server caches the response for 24 hours under `(uid, requestId)`. Trip edits send the current `tripDraft`, and the response increments its `version`; because only one device holds the draft, no server-side version conflict check is needed. Handle `400`, `401`, `413`, `422`, `429`, and `503` with understandable messages and retry timing where available.
 
@@ -173,7 +177,7 @@ Limits (initial values, tune after measuring): `message` ≤ 2,000 characters; `
 
 ```text
 lib/features/ai_chat/
-  data/models/                # ChatMessage, ChatSession, TripPreferences, TripPlan (Hive types)
+  data/models/                # ChatMessage, ChatSession, TripPreferences, TripPlan (stored as JSON strings)
   data/datasources/           # AI backend HTTP client, Hive local store
   data/repositories/          # ChatRepository, TripRepository
   presentation/bindings/      # AIChatBinding
@@ -197,7 +201,7 @@ functions/
 test/features/ai_chat/
 ```
 
-Register routes in `lib/main.dart` and add a clear chat entry point consistent with existing navigation. Reuse `AppTheme`, GetX, and Dio. Keep data parsing separate from widgets. Use a Hive type ID range that does not collide with existing types (`AttractionModel` uses 0).
+Register routes in `lib/main.dart` and add a clear chat entry point consistent with existing navigation. Reuse `AppTheme`, GetX, and Dio. Keep data parsing separate from widgets. Chat data is stored in Hive as JSON strings (boxes `ai_chat_meta`, `ai_chat_messages`, `ai_saved_trips`), so no type adapters or code generation are needed.
 
 ## 9. Storage and Access Control
 
@@ -231,6 +235,7 @@ Initial estimate: four working weeks, subject to experience and data availabilit
 |---|---|---|
 | Week 1 — Foundation | Functions project, auth middleware, request validation, quota, requestId cache, Gemini adapter, Cairo/Giza dataset, Arabic evaluation set | An authenticated request returns a model response without exposing the key; unauthenticated requests get `401` |
 | *Week 1 status* | *Done: functions project, auth, validation, quota, requestId cache, Gemini adapter, dataset (6 places, checked against the app's data by tests), 36 passing tests. Remaining: Arabic evaluation set, a live Gemini check with a real key, Blaze + deployment.* | |
+| *Weeks 2–3 status* | *Done: structured JSON output with one repair, preference merging and missing-field questions, server-side itinerary building and pricing, day edits, Flutter chat/trip/saved-trips screens, Hive storage wiped on sign-out or account change, details and Visit List links, Home entry button. Tests: 71 backend, 40 Flutter. Not yet checked on a device or against the live model.* | |
 | Week 2 — Conversation and integration | Flutter chat, GetX controller, Hive persistence, preference collection, answer sources | A multi-turn conversation asks for missing details and retains previous information |
 | Week 3 — Trip planning | Itinerary schema, validators, edits, saving in Hive, attraction details, and Visit List integration | Create a trip, modify one day, save it, and reopen it |
 | Week 4 — Verification and handoff | Quality, auth, and error tests; quota tuning; setup documentation; demo | Meet acceptance criteria and deliver a runnable implementation |
@@ -269,6 +274,7 @@ During implementation, run `flutter analyze`, `flutter test`, and `npm test` in 
 - Data owner: Cairo/Giza place list, prices and opening hours with sources, and permission to use the data.
 - Flutter/UI owner: chat entry point, conversation and itinerary card designs, and RTL support.
 - Still open: the exact daily quota per user, and the Gemini model name after the Week 1 evaluation.
+- Contract fixtures: `UPDATE_FIXTURES=1 npm test` in `functions/` regenerates `test/features/ai_chat/fixtures/`; the backend test fails if they drift from the server's real output, and the Flutter tests parse them.
 
 ## 13. Delivery Checklist
 

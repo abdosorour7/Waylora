@@ -62,7 +62,7 @@ export function createApp(deps: AppDeps) {
         });
       }
 
-      const response = await handleChat(request, deps.getProvider());
+      const response = await handleChat(request, deps.getProvider(), now());
       try {
         await deps.cache.complete(uid, requestId, response, now());
       } catch (error) {
@@ -103,6 +103,10 @@ function sendProviderFailure(res: Response, error: unknown, requestId: string, l
       case 'empty_response':
         return sendError(res, 503, 'model_unavailable', 'The assistant is unavailable. Try again.', {
           retryAfterSeconds: 10,
+        });
+      case 'invalid_output':
+        return sendError(res, 503, 'model_invalid_output', 'The assistant could not build a valid answer. Try rephrasing.', {
+          retryAfterSeconds: 0,
         });
       case 'misconfigured':
         return sendError(res, 500, 'internal', 'Something went wrong. Try again.');

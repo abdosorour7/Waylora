@@ -8,6 +8,8 @@ export interface LlmMessage {
 export interface LlmRequest {
   system: string;
   messages: LlmMessage[];
+  /** Ask the provider for a single JSON object. */
+  json?: boolean;
 }
 
 export interface LlmUsage {
@@ -30,6 +32,7 @@ export type ProviderErrorKind =
   | 'unavailable'
   | 'timeout'
   | 'empty_response'
+  | 'invalid_output'
   | 'misconfigured';
 
 /** A provider failure translated into something the API layer can map to HTTP. */
