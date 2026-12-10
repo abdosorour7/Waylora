@@ -1,4 +1,13 @@
 {
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "ai",
+      "runtime": "nodejs22",
+      "ignore": ["node_modules", "tests", ".env.example", "*.log"],
+      "predeploy": ["npm --prefix \"$RESOURCE_DIR\" run build"]
+    }
+  ],
   "hosting": {
     "public": "public",
     "ignore": [
