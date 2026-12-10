@@ -4,7 +4,7 @@
       "source": "functions",
       "codebase": "ai",
       "runtime": "nodejs22",
-      "ignore": ["node_modules", "tests", "src/eval", "lib/eval", "eval-results", "firebase.test.json", ".env.example", "*.log"],
+      "ignore": ["node_modules", "tests", "src/eval", "lib/eval", "eval-results", "firebase.test.json", ".env.example", "*.log", "api", "public", "vercel.json", ".vercelignore"],
       "predeploy": ["npm --prefix \"$RESOURCE_DIR\" run build"]
     }
   ],

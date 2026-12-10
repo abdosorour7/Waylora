@@ -5,6 +5,7 @@ import { ProviderError, type LlmProvider } from './providers/llmProvider.js';
 import { chatRequestSchema } from './schemas/chat.js';
 import { handleChat, newMetrics } from './services/chatService.js';
 import type { QuotaStore } from './services/quota.js';
+import type { PlaceSource } from './services/geoapifyPlaces.js';
 import type { RequestCache } from './services/requestCache.js';
 
 export interface Logger {
@@ -18,6 +19,8 @@ export interface AppDeps {
   getProvider: () => LlmProvider;
   quota: QuotaStore;
   cache: RequestCache;
+  /** Extra places from the map database; curated places only when absent. */
+  placeSource?: PlaceSource;
   now?: () => Date;
   logger?: Logger;
 }
@@ -70,7 +73,8 @@ export function createApp(deps: AppDeps) {
         });
       }
 
-      const response = await handleChat(request, deps.getProvider(), now(), metrics);
+      const mapPlaces = deps.placeSource ? await deps.placeSource.places() : [];
+      const response = await handleChat(request, deps.getProvider(), now(), metrics, mapPlaces);
       // Usage for quota tuning and cost tracking; no user id or message text.
       log.info('chat.completed', {
         requestId,

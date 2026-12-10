@@ -51,6 +51,17 @@ export const costSummarySchema = z.object({
   fitsBudget: z.boolean().nullable(),
 });
 
+/** Display data for every place in a trip, so the app can show map-database places too. */
+export const placeRefSchema = z.object({
+  placeId: z.string().regex(/^[a-z0-9_]+$/),
+  name: z.string().trim().min(1).max(80),
+  nameAr: z.string().trim().min(1).max(80),
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+  category: z.string().max(40),
+  geoapifyId: z.string().max(300).nullable(),
+});
+
 export const tripPlanSchema = z.object({
   id: z.uuid(),
   version: z.int().min(1),
@@ -68,8 +79,11 @@ export const tripPlanSchema = z.object({
   costSummary: costSummarySchema,
   assumptions: z.array(z.string()),
   sources: z.array(z.object({ placeId: z.string(), url: z.string().nullable() })),
+  /** Older drafts saved before this field have none. */
+  places: z.array(placeRefSchema).max(70).default([]),
 });
 
+export type PlaceRef = z.infer<typeof placeRefSchema>;
 export type Activity = z.infer<typeof activitySchema>;
 export type TripDay = z.infer<typeof tripDaySchema>;
 export type CostSummary = z.infer<typeof costSummarySchema>;

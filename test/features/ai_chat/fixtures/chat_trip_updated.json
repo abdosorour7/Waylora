@@ -141,6 +141,53 @@
         "placeId": "citadel_of_saladin",
         "url": null
       }
+    ],
+    "places": [
+      {
+        "placeId": "egyptian_museum",
+        "name": "The Egyptian Museum",
+        "nameAr": "المتحف المصري",
+        "lat": 30.0478,
+        "lng": 31.2336,
+        "category": "Museums",
+        "geoapifyId": null
+      },
+      {
+        "placeId": "khan_el_khalili",
+        "name": "Khan el-Khalili Bazaar",
+        "nameAr": "خان الخليلي",
+        "lat": 30.0477,
+        "lng": 31.2623,
+        "category": "Market",
+        "geoapifyId": null
+      },
+      {
+        "placeId": "al_azhar_park",
+        "name": "Al-Azhar Park",
+        "nameAr": "حديقة الأزهر",
+        "lat": 30.0406,
+        "lng": 31.2647,
+        "category": "Nature",
+        "geoapifyId": null
+      },
+      {
+        "placeId": "giza_pyramids",
+        "name": "Pyramids of Giza",
+        "nameAr": "أهرامات الجيزة",
+        "lat": 29.9792,
+        "lng": 31.1342,
+        "category": "History",
+        "geoapifyId": null
+      },
+      {
+        "placeId": "citadel_of_saladin",
+        "name": "Citadel of Saladin",
+        "nameAr": "قلعة صلاح الدين",
+        "lat": 30.0299,
+        "lng": 31.2611,
+        "category": "History",
+        "geoapifyId": null
+      }
     ]
   },
   "tripChange": {

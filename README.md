@@ -14,12 +14,12 @@ flutter run --dart-define-from-file=env.json
 ```json
 {
   "GEOAPIFY_API_KEY": "",
-  "AI_CHAT_BASE_URL": "https://europe-west1-<project>.cloudfunctions.net/ai"
+  "AI_CHAT_BASE_URL": "https://waylora-ai.vercel.app"
 }
 ```
 
 - Without `GEOAPIFY_API_KEY` the attractions screens use built-in Cairo mock data.
-- Without `AI_CHAT_BASE_URL` the assistant screen opens but says it isn't configured.
+- `AI_CHAT_BASE_URL` is the deployed backend (Vercel, see `functions/README.md`). Without it the assistant screen opens but says it isn't configured.
 - Add `--dart-define=USE_FIRESTORE_EMULATOR=true` to use the local Firestore emulator (`firebase emulators:start --config firebase_emulator/firebase.json`).
 
 ## Trip assistant

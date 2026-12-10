@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { TripPreferences } from '../schemas/chat.js';
-import type { Activity, CostSummary, PlannedDay, TripDay, TripPlan } from '../schemas/trip.js';
-import { getPlace, type Place } from './tourismContext.js';
+import type { Activity, CostSummary, PlaceRef, PlannedDay, TripDay, TripPlan } from '../schemas/trip.js';
+import { curatedCatalog, type Place, type PlaceCatalog } from './tourismContext.js';
 
 /** Planning constants. Every number here is an estimate and is labelled as one to the user. */
 export const PLANNING = {
@@ -73,6 +73,7 @@ export function buildTrip(
   planned: PlannedDay[],
   inputs: TripInputs,
   previous?: Pick<TripPlan, 'id' | 'version'> | null,
+  catalog: PlaceCatalog = curatedCatalog,
 ): BuildResult {
   const errors: string[] = [];
   const sortedDays = [...planned].sort((a, b) => a.day - b.day);
@@ -86,7 +87,7 @@ export function buildTrip(
   const seen = new Set<string>();
   for (const day of sortedDays) {
     for (const a of day.activities) {
-      if (!getPlace(a.placeId)) errors.push(`day ${day.day}: unknown placeId "${a.placeId}"`);
+      if (!catalog.get(a.placeId)) errors.push(`day ${day.day}: unknown placeId "${a.placeId}"`);
       else if (seen.has(a.placeId)) errors.push(`day ${day.day}: "${a.placeId}" is already used on another day or stop`);
       seen.add(a.placeId);
     }
@@ -102,7 +103,7 @@ export function buildTrip(
 
     const ordered = [...day.activities].sort((a, b) => toMinutes(a.startTime) - toMinutes(b.startTime));
     for (const a of ordered) {
-      const place = getPlace(a.placeId)!;
+      const place = catalog.get(a.placeId)!;
       let travelMinutes = 0;
       let travelMode: Activity['travelMode'] = null;
       let km: number | null = null;
@@ -142,7 +143,7 @@ export function buildTrip(
   if (errors.length) return { ok: false, errors };
 
   const costSummary = summarizeCosts(days, inputs);
-  const placesUsed = [...seen].map((id) => getPlace(id)!);
+  const placesUsed = [...seen].map((id) => catalog.get(id)!);
 
   return {
     ok: true,
@@ -159,6 +160,7 @@ export function buildTrip(
       costSummary,
       assumptions: assumptionsFor(inputs, placesUsed, costSummary),
       sources: placesUsed.map((p) => ({ placeId: p.id, url: p.ticket.source })),
+      places: placesUsed.map(placeRef),
     },
   };
 }
@@ -194,6 +196,11 @@ export function summarizeCosts(days: TripDay[], inputs: TripInputs): CostSummary
   };
 }
 
+/** What the app needs to show a place it may not have in its own list. */
+export function placeRef(p: Place): PlaceRef {
+  return { placeId: p.id, name: p.name, nameAr: p.nameAr, lat: p.lat, lng: p.lng, category: p.category, geoapifyId: p.geoapifyId };
+}
+
 function assumptionsFor(inputs: TripInputs, places: Place[], costs: CostSummary): string[] {
   const list = [
     `Ticket prices are adult ${inputs.visitorType === 'foreigner' ? 'foreigner' : 'Egyptian'} prices; student and child discounts are not applied.`,
@@ -203,7 +210,7 @@ function assumptionsFor(inputs: TripInputs, places: Place[], costs: CostSummary)
   const unknownHours = places.filter((p) => p.openingHours.status === 'unknown').map((p) => p.name);
   if (unknownHours.length) list.push(`Opening hours are not confirmed for: ${unknownHours.join(', ')}.`);
   if (costs.unknownCostPlaceIds.length) {
-    const names = costs.unknownCostPlaceIds.map((id) => getPlace(id)?.name ?? id);
+    const names = costs.unknownCostPlaceIds.map((id) => places.find((p) => p.id === id)?.name ?? id);
     list.push(`Ticket prices are unknown for: ${names.join(', ')}; they are not in the total.`);
   }
   if (costs.budgetForGroup === null) {

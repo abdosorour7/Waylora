@@ -1,0 +1,122 @@
+{
+  "requestId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  "reply": "A day in Islamic Cairo. The Bab Zuweila ticket price is not confirmed.",
+  "action": "trip_created",
+  "missingFields": [],
+  "preferences": {
+    "destination": "cairo",
+    "durationDays": 1,
+    "travelers": 2,
+    "visitorType": "foreigner",
+    "budget": 5000,
+    "currency": "EGP",
+    "budgetScope": "group"
+  },
+  "summary": "One-day Islamic Cairo plan.",
+  "tripDraft": {
+    "id": "11111111-2222-4333-8444-555555555555",
+    "version": 1,
+    "destination": "cairo",
+    "durationDays": 1,
+    "startDate": null,
+    "travelers": 2,
+    "visitorType": "foreigner",
+    "budget": {
+      "amount": 5000,
+      "currency": "EGP",
+      "scope": "group"
+    },
+    "days": [
+      {
+        "day": 1,
+        "activities": [
+          {
+            "placeId": "khan_el_khalili",
+            "startTime": "10:00",
+            "durationMinutes": 120,
+            "note": null,
+            "travelMinutes": 0,
+            "travelMode": null,
+            "distanceKm": null,
+            "estimatedCost": 0,
+            "currency": "EGP",
+            "verificationStatus": "estimated"
+          },
+          {
+            "placeId": "g_103e4821e2",
+            "startTime": "12:30",
+            "durationMinutes": 60,
+            "note": null,
+            "travelMinutes": 15,
+            "travelMode": "walk",
+            "distanceKm": 0.68,
+            "estimatedCost": null,
+            "currency": "EGP",
+            "verificationStatus": "unknown"
+          }
+        ],
+        "transportCost": 0
+      }
+    ],
+    "costSummary": {
+      "currency": "EGP",
+      "tickets": 0,
+      "transport": 0,
+      "knownTotal": 0,
+      "perPerson": 0,
+      "unknownCostPlaceIds": [
+        "g_103e4821e2"
+      ],
+      "budgetForGroup": 5000,
+      "fitsBudget": null
+    },
+    "assumptions": [
+      "Ticket prices are adult foreigner prices; student and child discounts are not applied.",
+      "Travel times and ride-hailing costs are estimates from straight-line distance, not road routes.",
+      "Getting to the first stop of each day, meals, and accommodation are not included.",
+      "Opening hours are not confirmed for: Khan el-Khalili Bazaar, Bab Zuweila.",
+      "Ticket prices are unknown for: Bab Zuweila; they are not in the total."
+    ],
+    "sources": [
+      {
+        "placeId": "khan_el_khalili",
+        "url": null
+      },
+      {
+        "placeId": "g_103e4821e2",
+        "url": null
+      }
+    ],
+    "places": [
+      {
+        "placeId": "khan_el_khalili",
+        "name": "Khan el-Khalili Bazaar",
+        "nameAr": "خان الخليلي",
+        "lat": 30.0477,
+        "lng": 31.2623,
+        "category": "Market",
+        "geoapifyId": null
+      },
+      {
+        "placeId": "g_103e4821e2",
+        "name": "Bab Zuweila",
+        "nameAr": "باب زويلة",
+        "lat": 30.04291,
+        "lng": 31.25787,
+        "category": "History",
+        "geoapifyId": "51f0ad4f3a1c4c3f40598c7a6a6e6c0c3e40f00103f9014d2b1c0a00000000"
+      }
+    ]
+  },
+  "tripChange": null,
+  "sources": [
+    {
+      "placeId": "g_103e4821e2",
+      "url": null
+    },
+    {
+      "placeId": "khan_el_khalili",
+      "url": null
+    }
+  ]
+}

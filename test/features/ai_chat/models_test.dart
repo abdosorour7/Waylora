@@ -120,6 +120,35 @@ void main() {
     expect(catalog.nameOf('unknown_place'), 'Unknown Place');
   });
 
+  test('PlaceCatalog shows map-database places from a trip', () {
+    final trip = TripPlan.fromJson(
+      fixture('chat_trip_with_map_place.json')['tripDraft']
+          as Map<String, dynamic>,
+    );
+    final map = trip.places.singleWhere((p) => p.geoapifyId != null);
+    final catalog = PlaceCatalog();
+    expect(catalog.find(map.placeId), isNull);
+
+    catalog.remember(trip.places);
+    final place = catalog.find(map.placeId)!;
+    expect(place.name, 'Bab Zuweila');
+    expect(
+      place.id,
+      map.geoapifyId,
+      reason: 'details and Visit List use the Geoapify id',
+    );
+    expect(catalog.attractionIdOf(map.placeId), map.geoapifyId);
+    expect(catalog.attractionIdOf('khan_el_khalili'), 'khan_el_khalili');
+    expect(trip.costSummary.unknownCostPlaceIds, [map.placeId]);
+  });
+
+  test('TripPlan without places (saved before the field) still parses', () {
+    final json = Map<String, dynamic>.of(
+      fixture('chat_trip_created.json')['tripDraft'] as Map<String, dynamic>,
+    )..remove('places');
+    expect(TripPlan.fromJson(json).places, isEmpty);
+  });
+
   test('uuidV4 produces valid version 4 UUIDs', () {
     final pattern = RegExp(
       r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',

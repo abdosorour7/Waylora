@@ -51,6 +51,16 @@ class AiChatController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Map-database places arrive inside trips; keep them resolvable by id.
+    ever<ChatSession>(
+      session,
+      (s) => places.remember(s.tripDraft?.places ?? const []),
+    );
+    ever<List<TripPlan>>(savedTrips, (trips) {
+      for (final t in trips) {
+        places.remember(t.places);
+      }
+    });
     _subscription = _userChanges.listen(
       (uid) => _queue = _queue.then((_) => _switchUser(uid)),
     );
@@ -170,12 +180,13 @@ class AiChatController extends GetxController {
     savedTrips.assignAll(_trips.loadAll());
   }
 
-  bool isPlaceInVisitList(String placeId) => _isInVisitList(placeId);
+  bool isPlaceInVisitList(String placeId) =>
+      _isInVisitList(places.attractionIdOf(placeId));
 
   /// Adds one place from a trip to the Visit List (an explicit user action).
   bool addPlaceToVisitList(String placeId) {
     final place = places.find(placeId);
-    if (place == null || _isInVisitList(placeId)) return false;
+    if (place == null || _isInVisitList(place.id)) return false;
     final added = _addToVisitList(place);
     if (added) _notify('Added to My List'.tr);
     return added;
@@ -186,7 +197,9 @@ class AiChatController extends GetxController {
     var count = 0;
     for (final id in trip.placeIds) {
       final place = places.find(id);
-      if (place != null && !_isInVisitList(id) && _addToVisitList(place)) {
+      if (place != null &&
+          !_isInVisitList(place.id) &&
+          _addToVisitList(place)) {
         count++;
       }
     }

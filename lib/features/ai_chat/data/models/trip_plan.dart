@@ -17,6 +17,7 @@ class TripPlan {
     required this.costSummary,
     required this.assumptions,
     required this.sources,
+    required this.places,
   });
 
   /// Throws [FormatException] when the map is not a trip plan.
@@ -44,6 +45,11 @@ class TripPlan {
           for (final s in json['sources'] as List)
             SourceRef.fromJson(s as Map<String, dynamic>),
         ],
+        // Trips saved before the server sent places have none.
+        places: [
+          for (final p in json['places'] as List? ?? const [])
+            TripPlace.fromJson(p as Map<String, dynamic>),
+        ],
       );
     } on TypeError catch (e) {
       throw FormatException('Invalid trip plan: $e');
@@ -63,6 +69,10 @@ class TripPlan {
   final CostSummary costSummary;
   final List<String> assumptions;
   final List<SourceRef> sources;
+
+  /// Display data for each place, including map-database places the app's
+  /// own list may not have.
+  final List<TripPlace> places;
 
   Map<String, dynamic> toJson() => _json;
 
@@ -210,4 +220,37 @@ class SourceRef {
   final String? url;
 
   Map<String, dynamic> toJson() => {'placeId': placeId, 'url': url};
+}
+
+/// One place of a trip as the server describes it (`places` in the API).
+class TripPlace {
+  const TripPlace({
+    required this.placeId,
+    required this.name,
+    required this.nameAr,
+    required this.lat,
+    required this.lng,
+    required this.category,
+    this.geoapifyId,
+  });
+
+  factory TripPlace.fromJson(Map<String, dynamic> json) => TripPlace(
+    placeId: json['placeId'] as String,
+    name: json['name'] as String,
+    nameAr: json['nameAr'] as String,
+    lat: (json['lat'] as num).toDouble(),
+    lng: (json['lng'] as num).toDouble(),
+    category: json['category'] as String,
+    geoapifyId: json['geoapifyId'] as String?,
+  );
+
+  final String placeId;
+  final String name;
+  final String nameAr;
+  final double lat;
+  final double lng;
+  final String category;
+
+  /// Set for places from the map database (Geoapify); their prices are unknown.
+  final String? geoapifyId;
 }

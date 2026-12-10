@@ -16,6 +16,8 @@ const placeSchema = z.object({
   lat: z.number(),
   lng: z.number(),
   indoor: z.boolean(),
+  /** Geoapify place_id for places from the map database; null for the curated dataset. */
+  geoapifyId: z.string().nullable().default(null),
   ticket: z.object({
     currency: z.string(),
     free: z.boolean().optional(),
@@ -41,6 +43,7 @@ const datasetSchema = z.object({
 });
 
 export type Place = z.infer<typeof placeSchema>;
+export const parsePlace = (value: unknown): Place => placeSchema.parse(value);
 
 /** Validated at module load so a bad edit to the JSON fails tests and deploys, not users. */
 export const dataset = datasetSchema.parse(rawDataset);
@@ -52,10 +55,32 @@ export function getPlace(id: string): Place | undefined {
   return byId.get(id);
 }
 
-/** All pilot places fit in the prompt; selection by relevance comes when the dataset grows. */
+/** The curated places (verified or estimated prices). */
 export function selectPlaces(): Place[] {
   return dataset.places;
 }
+
+/**
+ * The places one request can use. `promptPlaces` are shown to the model (curated
+ * first, then map-database places); `lookupOnly` are places of the device's trip
+ * draft that are no longer in that list, kept so unchanged days still validate.
+ */
+export class PlaceCatalog {
+  private readonly byId = new Map<string, Place>();
+
+  constructor(
+    readonly promptPlaces: Place[],
+    lookupOnly: Place[] = [],
+  ) {
+    for (const p of [...lookupOnly, ...promptPlaces]) this.byId.set(p.id, p);
+  }
+
+  get(id: string): Place | undefined {
+    return this.byId.get(id);
+  }
+}
+
+export const curatedCatalog = new PlaceCatalog(dataset.places);
 
 function describeTicket(t: Place['ticket']): string {
   if (t.status === 'unknown') return 'ticket price: UNKNOWN';
@@ -73,6 +98,10 @@ function describeTicket(t: Place['ticket']): string {
 export function formatPlacesForPrompt(places: Place[]): string {
   return places
     .map((p) =>
+      p.geoapifyId
+        ? // Map-database places: one line, no description, price unknown.
+          `- id=${p.id} | ${p.name}${p.nameAr !== p.name ? ` / ${p.nameAr}` : ''} | ${p.area} @${p.lat},${p.lng} | ${p.category} | ${p.indoor ? 'indoor' : 'outdoor'} | ticket price: UNKNOWN; opening hours: ${p.openingHours.value ?? 'UNKNOWN'}`
+        :
       [
         `- id=${p.id} | ${p.name} / ${p.nameAr} | ${p.area} @${p.lat},${p.lng} | ${p.category} | ${p.indoor ? 'indoor' : 'outdoor'}`,
         `  ${p.description}`,

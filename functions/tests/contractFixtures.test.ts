@@ -4,6 +4,7 @@ import { FakeProvider } from '../src/providers/fakeProvider.js';
 import type { ChatResponse } from '../src/schemas/chat.js';
 import { chatRequestSchema } from '../src/schemas/chat.js';
 import { handleChat } from '../src/services/chatService.js';
+import { toPlace } from '../src/services/geoapifyPlaces.js';
 import { COMPLETE_PREFS, json, NOW } from './helpers.js';
 
 /**
@@ -34,14 +35,32 @@ const itinerary = {
   ],
 };
 
-async function respond(output: Record<string, unknown>, body: Record<string, unknown>): Promise<ChatResponse> {
+/** A map-database place, as the server builds it from a Geoapify result. */
+export const MAP_PLACE = toPlace(
+  {
+    place_id: '51f0ad4f3a1c4c3f40598c7a6a6e6c0c3e40f00103f9014d2b1c0a00000000',
+    name: 'Bab Zuweila',
+    lat: 30.04291,
+    lon: 31.25787,
+    categories: ['tourism.sights', 'heritage'],
+    formatted: 'Bab Zuweila, Al Darb Al Ahmar, Cairo, Egypt',
+    datasource: { raw: { 'name:en': 'Bab Zuweila', 'name:ar': 'باب زويلة' } },
+  },
+  'cairo',
+)!;
+
+async function respond(
+  output: Record<string, unknown>,
+  body: Record<string, unknown>,
+  mapPlaces = [MAP_PLACE],
+): Promise<ChatResponse> {
   const request = chatRequestSchema.parse({
     requestId: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
     locale: 'en',
     message: 'fixture',
     ...body,
   });
-  const response = await handleChat(request, new FakeProvider(() => json(output)), NOW);
+  const response = await handleChat(request, new FakeProvider(() => json(output)), NOW, undefined, mapPlaces);
   if (response.tripDraft) response.tripDraft.id = FIXED_TRIP_ID;
   return response;
 }
@@ -77,8 +96,28 @@ async function fixtures(): Promise<Record<string, ChatResponse>> {
     },
     { context: { preferences: COMPLETE_PREFS, tripDraft: tripCreated.tripDraft } },
   );
+  const tripWithMapPlace = await respond(
+    {
+      intent: 'plan_trip',
+      reply: 'A day in Islamic Cairo. The Bab Zuweila ticket price is not confirmed.',
+      itinerary: {
+        days: [
+          {
+            day: 1,
+            activities: [
+              { placeId: 'khan_el_khalili', startTime: '10:00', durationMinutes: 120 },
+              { placeId: MAP_PLACE.id, startTime: '12:30', durationMinutes: 60 },
+            ],
+          },
+        ],
+      },
+      summary: 'One-day Islamic Cairo plan.',
+    },
+    { context: { preferences: { ...COMPLETE_PREFS, durationDays: 1 } } },
+  );
   return {
     'chat_ask_preferences.json': askPreferences,
+    'chat_trip_with_map_place.json': tripWithMapPlace,
     'chat_trip_created.json': tripCreated,
     'chat_trip_updated.json': tripUpdated,
   };

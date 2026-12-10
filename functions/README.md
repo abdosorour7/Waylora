@@ -31,6 +31,7 @@ On Windows, if the emulator fails with `UnixDomainSockets.connect ... Invalid ar
 | `AI_DAILY_LIMIT` | param | 50 | Model requests per user per UTC day |
 | `AI_GLOBAL_DAILY_LIMIT` | param | 2000 | Model requests for the whole app per UTC day; a hard cost ceiling |
 | `AI_API_KEY` | secret | | `firebase functions:secrets:set AI_API_KEY` |
+| `GEOAPIFY_API_KEY` | param | empty | Adds Geoapify map places (see Deploy on Vercel); empty means curated places only |
 
 Copy `.env.example` to `.env` for params. For the functions emulator, put the key in `functions/.secret.local`. Never commit either file.
 
@@ -42,7 +43,28 @@ Firestore (server-only; the app's security rules deny clients by default because
 | `ai_usage/global` | `{ day, count }` for the whole app |
 | `ai_request_cache/{uid}_{requestId}` | Idempotency: a repeated `requestId` returns the stored answer without another model call. TTL field `expiresAtTs` (24 h) |
 
-## Deploy (backend owner)
+## Deploy on Vercel (current, free)
+
+Live at `https://waylora-ai.vercel.app` (Vercel project `waylora-ai`, region `fra1`). Same app as the Cloud Function; `src/vercel.ts` is the entry, `api/index.js` re-exports it, and `vercel.json` routes every path to it.
+
+```powershell
+cd functions
+vercel login                       # once
+vercel env add AI_API_KEY production --sensitive
+vercel env add AI_MODEL production  # gemini-3.1-flash-lite
+vercel deploy --prod
+```
+
+Optional env vars: `GEOAPIFY_API_KEY`, `AI_DAILY_LIMIT`, `AI_GLOBAL_DAILY_LIMIT`, `FIREBASE_PROJECT_ID` (default `waylora-4a845`), and `FIREBASE_SERVICE_ACCOUNT`.
+
+**Map places (`GEOAPIFY_API_KEY`):** besides the 6 curated places, the server loads up to 25 sights, museums, heritage sites and parks around central Cairo and up to 25 around Giza from Geoapify, caches them for 24 h per instance, and drops any that duplicate a curated place. The model sees them as one-line entries with unknown price and hours, and trips list them in `unknownCostPlaceIds`. Each gets a short stable id (`g_` + 10 hex of a hash of its Geoapify `place_id`); the trip's `places` array carries name, coordinates and the full `geoapifyId` so the app can show and save them. If Geoapify fails, chat continues with the curated places and logs `places.geoapify_failed`.
+
+- **Without `FIREBASE_SERVICE_ACCOUNT`** (how it runs now): Firebase ID tokens are still verified against Google's public keys and the project id, so only signed-in users get answers. Quota and the request cache live in each server instance's memory, so limits are approximate and reset when Vercel recycles an instance, and revoked tokens are accepted until they expire (at most 1 h). Fine while the Gemini key is on the free tier, where overuse can only hit Google's rate limits, never a bill.
+- **With it** (service account JSON from Firebase Console → Project settings → Service accounts, raw or base64): quota and the cache use the Firestore collections below and revocation is checked. Set this before moving the Gemini key to the paid tier.
+- `package.json` pins `jwks-rsa` to 3.x (`overrides`): version 4 `require()`s an ESM-only `jose`, which Vercel's Node runtime refuses at startup.
+- `GET /health` returns `{ "ok": true }` without touching Firebase.
+
+## Deploy on Cloud Functions (needs Blaze)
 
 1. Upgrade the Firebase project to Blaze and set a budget alert.
 2. Set the secret and params above.

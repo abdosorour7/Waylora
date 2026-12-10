@@ -8,3 +8,6 @@ lib/
 firestore-debug.log
 ui-debug.log
 eval-results/
+
+.vercel
+.env*
