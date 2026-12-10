@@ -27,7 +27,7 @@ On Windows, if the emulator fails with `UnixDomainSockets.connect ... Invalid ar
 | Name | Kind | Default | Notes |
 |---|---|---|---|
 | `AI_PROVIDER` | param | `gemini` | `fake` for keyless demos (echoes messages) |
-| `AI_MODEL` | param | none | Gemini model name; chosen after the evaluation |
+| `AI_MODEL` | param | none | Gemini model name; `gemini-3.1-flash-lite` (29/30 on the eval, 2026-12-10) |
 | `AI_DAILY_LIMIT` | param | 50 | Model requests per user per UTC day |
 | `AI_GLOBAL_DAILY_LIMIT` | param | 2000 | Model requests for the whole app per UTC day; a hard cost ceiling |
 | `AI_API_KEY` | secret | | `firebase functions:secrets:set AI_API_KEY` |

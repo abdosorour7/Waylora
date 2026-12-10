@@ -7,6 +7,8 @@ const placeSchema = z.object({
   id: z.string().regex(/^[a-z0-9_]+$/),
   name: z.string().min(1),
   nameAr: z.string().min(1),
+  /** Other common spellings, used to spot places mentioned in a reply. */
+  aliases: z.array(z.string().min(2)).default([]),
   area: z.enum(['cairo', 'giza']),
   category: z.string(),
   description: z.string(),
@@ -82,9 +84,18 @@ export function formatPlacesForPrompt(places: Place[]): string {
 
 /** Places whose English or Arabic name appears in a reply, for the `sources` list. */
 export function placesMentionedIn(text: string, places: Place[]): Place[] {
-  const lower = text.toLowerCase();
-  return places.filter((p) => {
-    const english = p.name.toLowerCase().replace(/^the /, '');
-    return lower.includes(english) || text.includes(p.nameAr);
-  });
+  const normalized = normalize(text);
+  return places.filter((p) =>
+    [p.name.replace(/^the /i, ''), p.nameAr, ...p.aliases].some((name) => normalized.includes(normalize(name))),
+  );
+}
+
+/** Lower case, hyphens as spaces, and common Arabic letter variants folded. */
+function normalize(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[-‐–]/g, ' ')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/\s+/g, ' ');
 }

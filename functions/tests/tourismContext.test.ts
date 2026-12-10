@@ -1,6 +1,24 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { dataset, formatPlacesForPrompt, getPlace } from '../src/services/tourismContext.js';
+import { dataset, formatPlacesForPrompt, getPlace, placesMentionedIn } from '../src/services/tourismContext.js';
+
+describe('placesMentionedIn', () => {
+  const ids = (text: string) => placesMentionedIn(text, dataset.places).map((p) => p.id);
+
+  it('finds places by alias, not only by their full name', () => {
+    expect(ids('The standard Giza Pyramids ticket does not include entry.')).toEqual(['giza_pyramids']);
+    expect(ids('Khan al-Khalili is busy at night')).toEqual(['khan_el_khalili']);
+  });
+
+  it('finds Arabic names with attached prefixes and letter variants', () => {
+    expect(ids('بالنسبة للمتحف المصري بالتحرير')).toEqual(['egyptian_museum']);
+    expect(ids('زيارة الاهرامات الصبح')).toEqual(['giza_pyramids']);
+  });
+
+  it('finds nothing in unrelated text', () => {
+    expect(ids('What is the weather like in December?')).toEqual([]);
+  });
+});
 
 const repo = new URL('../../', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, repo), 'utf8');

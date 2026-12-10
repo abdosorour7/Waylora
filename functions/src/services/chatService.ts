@@ -31,8 +31,14 @@ interests (string[]), pace ("relaxed"|"moderate"|"packed"), limitWalking (boolea
 
 const PLANNING_RULES = `Planning rules:
 - intent "plan_trip": the user wants a new itinerary (or one rebuilt from scratch, e.g. a different number of days).
-  Return "itinerary" ONLY if every required field is known after this message: ${REQUIRED_FOR_TRIP.join(', ')}.
-  Otherwise set "itinerary": null and ask for the missing ones in ONE short question.
+  Required fields: ${REQUIRED_FOR_TRIP.join(', ')}.
+  If every required field is known after this message (from Known preferences plus this message), you MUST return
+  the full "itinerary" now. Do not ask anything first: startDate, interests, pace and limitWalking are optional;
+  when they are unknown use sensible defaults (moderate pace, popular places) and mention that the user can adjust them.
+  Only if a required field is still missing: set "itinerary": null and ask for the missing ones in ONE short question.
+- Never guess a required field: if the user did not name the city (Cairo or Giza), leave destination out and ask.
+- Read numbers and words carefully: "2 foreign adults" means travelers 2 and visitorType "foreigner";
+  "per person"/"للفرد" means budgetScope "per_person"; "for all"/"للكل"/"total" means "group"; "جنيه"/"pounds" means EGP.
 - intent "edit_trip": the user changes an existing trip (replace a place, reduce walking, move things).
   Return only the changed days in "changedDays", each complete, and explain in "changeReason". Do not touch other days.
 - Use only placeId values from PLACES, each place at most once in the whole trip. 1-4 stops per day.
@@ -165,6 +171,8 @@ async function generateOutcome(
 ): Promise<Outcome> {
   const messages = buildMessages(request);
   let lastProblem = '';
+  // A repair attempt often omits the preferences it reported the first time; keep them.
+  let carriedUpdates: Record<string, unknown> = {};
   for (let attempt = 0; attempt < 2; attempt++) {
     const result = await provider.generate({ system, messages, json: true });
     metrics.attempts += 1;
@@ -174,7 +182,8 @@ async function generateOutcome(
     try {
       const parsed = modelOutputSchema.safeParse(extractJson(result.text));
       if (parsed.success) {
-        const outcome = interpret(parsed.data, request);
+        carriedUpdates = { ...carriedUpdates, ...parsed.data.preferenceUpdates };
+        const outcome = interpret({ ...parsed.data, preferenceUpdates: carriedUpdates }, request);
         if (!('errors' in outcome)) return outcome;
         problems = outcome.errors;
       } else {
@@ -187,7 +196,7 @@ async function generateOutcome(
     // One repair attempt: show the model its output and what was wrong with it.
     messages.push(
       { role: 'assistant', text: result.text.slice(0, 8_000) },
-      { role: 'user', text: `Your previous output was rejected: ${lastProblem}. Return the corrected JSON object only.` },
+      { role: 'user', text: `Your previous output was rejected: ${lastProblem}. Return the corrected JSON object only, keeping every preference from the user's message.` },
     );
   }
   throw new ProviderError('invalid_output', `Model output failed validation: ${lastProblem}`);

@@ -137,6 +137,28 @@ describe('trip creation', () => {
     expect(provider.calls[1].messages.at(-1)?.text).toMatch(/unknown placeId "eiffel_tower"/);
   });
 
+  it('keeps the preferences from the first attempt when the repair omits them', async () => {
+    const provider = scripted(
+      // All required details given, but the model asks about pace instead of planning.
+      json({ intent: 'plan_trip', reply: 'Which pace?', preferenceUpdates: COMPLETE_PREFS, itinerary: null }),
+      json({ intent: 'plan_trip', reply: 'Here is your plan.', itinerary }),
+    );
+    const { app } = setup({ provider });
+    const res = await send(app, body({ message: 'Plan 2 days in Cairo for 2 foreigners, 4000 EGP per person' }));
+    expect(res.body.action).toBe('trip_created');
+    expect(res.body.reply).toBe('Here is your plan.');
+    expect(res.body.preferences).toMatchObject(COMPLETE_PREFS);
+    expect(provider.calls[1].messages.at(-1)?.text).toMatch(/must include "itinerary"/);
+  });
+
+  it('tells the model optional details must not block a plan', async () => {
+    const provider = scripted(json({ reply: 'hi' }));
+    const { app } = setup({ provider });
+    await send(app, body());
+    expect(provider.calls[0].system).toMatch(/MUST return\s+the full "itinerary" now/);
+    expect(provider.calls[0].system).toContain('startDate, interests, pace and limitWalking are optional');
+  });
+
   it('repairs malformed JSON', async () => {
     const provider = scripted({ text: 'Sure! Here you go' }, json({ reply: 'Recovered' }));
     const { app } = setup({ provider });
