@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:waylora/features/attractions/core/data/datascources/weather_remote_datasource.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
 import 'package:waylora/features/attractions/core/data/repositories/attractions_repository.dart';
 
@@ -8,8 +11,9 @@ enum AttractionSortBy { distance, rating }
 
 class AttractionsController extends GetxController {
   final AttractionsRepository _repository;
+  final WeatherRemoteDataSource _weatherDataSource;
 
-  AttractionsController(this._repository);
+  AttractionsController(this._repository, this._weatherDataSource);
 
   static const List<String> categories = [
     'All',
@@ -24,6 +28,7 @@ class AttractionsController extends GetxController {
   // Raw data
   final RxList<AttractionModel> allAttractions = <AttractionModel>[].obs;
   final RxList<AttractionModel> searchResults = <AttractionModel>[].obs;
+  final Rxn<WeatherInfo> currentWeather = Rxn<WeatherInfo>();
 
   // UI & Filter State
   final RxBool isLoading = false.obs;
@@ -47,6 +52,7 @@ class AttractionsController extends GetxController {
       time: const Duration(milliseconds: 350),
     );
     loadInitialAttractions();
+    unawaited(loadWeather());
   }
 
   @override
@@ -57,7 +63,15 @@ class AttractionsController extends GetxController {
     super.onClose();
   }
 
+  Future<void> loadWeather() async {
+    final weather = await _weatherDataSource.fetchCurrentWeather();
+    if (weather != null) {
+      currentWeather.value = weather;
+    }
+  }
+
   Future<void> loadInitialAttractions() async {
+    unawaited(loadWeather());
     try {
       isLoading.value = true;
       errorMessage.value = '';

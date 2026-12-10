@@ -1,8 +1,8 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
+import 'package:waylora/features/attractions/core/presentation/widgets/attraction_image.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
 
@@ -51,7 +51,11 @@ class DetailsHeroHeader extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                _HeroImage(attraction: attraction),
+                AttractionImage(
+                  imageUrl: attraction.imageUrl,
+                  category: attraction.category,
+                  iconSize: 64,
+                ),
                 const _ScrimGradient(),
                 // Solid bar that fades in while collapsing.
                 Opacity(
@@ -110,52 +114,6 @@ class DetailsHeroHeader extends StatelessWidget {
         },
       ),
     );
-  }
-}
-
-class _HeroImage extends StatelessWidget {
-  const _HeroImage({required this.attraction});
-
-  final AttractionModel attraction;
-
-  @override
-  Widget build(BuildContext context) {
-    final fallback = Container(
-      color: AttractionsColors.primaryContainer,
-      alignment: Alignment.center,
-      child: Icon(
-        _iconForCategory(attraction.category),
-        size: 64,
-        color: AttractionsColors.onPrimaryContainer.withValues(alpha: 0.6),
-      ),
-    );
-
-    if (attraction.imageUrl.isEmpty) return fallback;
-
-    return CachedNetworkImage(
-      imageUrl: attraction.imageUrl,
-      fit: BoxFit.cover,
-      placeholder: (_, _) =>
-          const ColoredBox(color: AttractionsColors.surfaceContainerLow),
-      errorWidget: (_, _, _) => fallback,
-    );
-  }
-
-  static IconData _iconForCategory(String category) {
-    switch (category) {
-      case 'Museums':
-        return Icons.museum_outlined;
-      case 'Food':
-        return Icons.restaurant_outlined;
-      case 'Nature':
-        return Icons.park_outlined;
-      case 'Religious Sites':
-        return Icons.mosque_outlined;
-      case 'Shopping':
-        return Icons.shopping_bag_outlined;
-      default:
-        return Icons.account_balance_outlined;
-    }
   }
 }
 

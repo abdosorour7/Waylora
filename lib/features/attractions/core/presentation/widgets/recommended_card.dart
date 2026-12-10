@@ -1,6 +1,6 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
+import 'package:waylora/features/attractions/core/presentation/widgets/attraction_image.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
 
@@ -36,20 +36,11 @@ class RecommendedCard extends StatelessWidget {
                     SizedBox(
                       height: 140,
                       width: double.infinity,
-                      child: CachedNetworkImage(
+                      child: AttractionImage(
                         imageUrl: attraction.imageUrl,
-                        fit: BoxFit.cover,
+                        category: attraction.category,
+                        iconSize: 44,
                         memCacheWidth: 560,
-                        placeholder: (_, __) => Container(
-                          color: AttractionsColors.surfaceContainerLow,
-                        ),
-                        errorWidget: (_, __, ___) => Container(
-                          color: AttractionsColors.surfaceContainerLow,
-                          child: const Icon(
-                            Icons.image_not_supported_outlined,
-                            color: AttractionsColors.outline,
-                          ),
-                        ),
                       ),
                     ),
                     Positioned(
