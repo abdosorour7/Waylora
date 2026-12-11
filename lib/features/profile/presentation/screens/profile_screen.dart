@@ -4,6 +4,9 @@ import 'package:waylora/features/profile/presentation/controllers/profile_contro
 import 'package:waylora/features/profile/presentation/widgets/account_section.dart';
 import 'package:waylora/features/profile/presentation/widgets/logout_button.dart';
 import 'package:waylora/theme/app_theme.dart';
+import 'package:waylora/features/attractions/core/presentation/widgets/waylora_bottom_nav.dart';
+import 'package:waylora/features/map/presentation/map_routes.dart';
+import 'package:waylora/features/visit_list/presentation/visit_list_routes.dart';
 
 import '../widgets/profile_header.dart';
 
@@ -21,6 +24,19 @@ class ProfileScreen extends GetView<ProfileController> {
         leading: IconButton(
             onPressed: Get.back,
             icon: const Icon(Icons.arrow_back)),
+      ),
+
+      bottomNavigationBar: WayloraBottomNav(
+        currentIndex: 4,
+        onTap: (index) {
+          if (index == 0) {
+            Get.offNamed('/home');
+          } else if (index == 1) {
+            MapRoutes.open();
+          } else if (index == 2) {
+            VisitListRoutes.open();
+          }
+        },
       ),
       // body: Obx(() {
       //   if (controller.isLoading.value) {

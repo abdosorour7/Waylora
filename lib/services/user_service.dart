@@ -53,21 +53,26 @@ class UserService {
     return doc.data();
   }
 
-  Future<void> updateUserProfile ({
+  Future<void> updateUserProfile({
     required String uid,
     required String firstName,
     required String lastName,
-    String? photoUrl
-}) async {
+    String? photoUrl,
+  }) async {
+    final userDoc = _firestore.collection('users').doc(uid);
+
     final updates = <String, dynamic>{
       'firstName': firstName,
-      'lastName': lastName
+      'lastName': lastName,
     };
 
     if (photoUrl != null) {
       updates['photoUrl'] = photoUrl;
     }
 
-    await _firestore.collection('users').doc(uid).update(updates);
+    await userDoc.set(
+      updates,
+      SetOptions(merge: true),
+    );
   }
 }

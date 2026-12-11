@@ -65,12 +65,17 @@ class LoginController extends GetxController {
 
       Get.offAllNamed('/home');
     } catch (e) {
+      final error = e.toString().toLowerCase();
+
+      if (error.contains('network-request-failed') ||
+          error.contains('internet') ||
+          error.contains('network')) {
+        return;
+      }
+
       Get.snackbar(
         'Login Failed',
         e.toString().replaceFirst('Exception: ', ''),
-        backgroundColor: AppColors.error,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
       );
     } finally {
       isLoading.value = false;
@@ -95,21 +100,16 @@ class LoginController extends GetxController {
     } catch (e) {
       final error = e.toString().toLowerCase();
 
-      if (error.contains('canceled') || error.contains('cancelled')) {
-        Get.snackbar(
-          'Sign-In Cancelled',
-          'You cancelled the Google sign-in process.',
-          snackPosition: SnackPosition.BOTTOM,
-        );
-      } else {
-        Get.snackbar(
-          'Google Sign-In Failed',
-          'Something went wrong. Please try again.',
-          backgroundColor: AppColors.error,
-          colorText: Colors.white,
-          snackPosition: SnackPosition.BOTTOM,
-        );
+      if (error.contains('network-request-failed') ||
+          error.contains('internet') ||
+          error.contains('network')) {
+        return;
       }
+
+      Get.snackbar(
+        'Login Failed',
+        e.toString().replaceFirst('Exception: ', ''),
+      );
     } finally {
       isGoogleLoading.value = false;
     }
@@ -131,12 +131,17 @@ class LoginController extends GetxController {
 
       Get.offAllNamed('/home');
     } catch (e) {
+      final error = e.toString().toLowerCase();
+
+      if (error.contains('network-request-failed') ||
+          error.contains('internet') ||
+          error.contains('network')) {
+        return;
+      }
+
       Get.snackbar(
-        'Guest Login Failed',
-        'Something went wrong. Please try again.',
-        backgroundColor: AppColors.error,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
+        'Login Failed',
+        e.toString().replaceFirst('Exception: ', ''),
       );
     } finally {
       isGuestLoading.value = false;

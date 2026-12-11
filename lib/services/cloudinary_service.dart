@@ -4,7 +4,7 @@ import 'package:image_picker/image_picker.dart';
 class CloudinaryService {
   final Dio _dio = Dio();
 
-  static const String _cloudName = 'kyji63hj';
+  static const String _cloudName = 'kyij63hj';
   static const String _uploadPreset = 'waylora_profile';
 
   Future<String> uploadProfileImage(XFile image) async {
@@ -28,13 +28,13 @@ class CloudinaryService {
         'folder': 'waylora/profiles',
         'file': await MultipartFile.fromFile(
           image.path,
-          filename: image.name
+          filename: image.name,
         ),
       });
 
       final response = await _dio.post(
-          'https://api.cloudinary.com/v1_1/$_cloudName/image/upload',
-        data: formData
+        'https://api.cloudinary.com/v1_1/$_cloudName/image/upload',
+        data: formData,
       );
 
       final imageUrl = response.data['secure_url'];

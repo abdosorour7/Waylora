@@ -105,10 +105,15 @@ class HomeScreen extends GetView<AttractionsController> {
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverToBoxAdapter(
-                  child: WeatherBanner(
-                    temperatureCelsius: 38,
-                    onTap: () => _openDiscovery(indoorPreset: true),
-                  ),
+                  child: Obx(() {
+                    final weather = controller.currentWeather.value;
+                    return WeatherBanner(
+                      weather: weather,
+                      onTap: () => _openDiscovery(
+                        indoorPreset: weather?.suggestIndoor ?? true,
+                      ),
+                    );
+                  }),
                 ),
               ),
               const SliverToBoxAdapter(child: SizedBox(height: 20)),
