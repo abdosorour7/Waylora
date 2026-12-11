@@ -126,12 +126,17 @@ class RegisterController extends GetxController {
       // );
 
     } catch (e) {
+      final error = e.toString().toLowerCase();
+
+      if (error.contains('network-request-failed') ||
+          error.contains('internet') ||
+          error.contains('network')) {
+        return;
+      }
+
       Get.snackbar(
-        'Registration Failed',
+        'Login Failed',
         e.toString().replaceFirst('Exception: ', ''),
-        backgroundColor: AppColors.error,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
       );
     } finally {
       isLoading.value = false;

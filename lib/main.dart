@@ -1,6 +1,6 @@
 import 'dart:async';
 
-
+import 'package:waylora/services/network_service.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
 import 'package:waylora/features/map/data/repositories/spatial_repository.dart';
@@ -34,6 +34,8 @@ Future<void> main() async {
   final spatialRepository = SpatialRepository();
   await spatialRepository.init();
   Get.put<SpatialRepository>(spatialRepository, permanent: true);
+
+  Get.put(NetworkService(), permanent: true);
 
   runApp(const MyApp());
 }
@@ -153,6 +155,8 @@ class _MyAppState extends State<MyApp> {
 void _onHomeNavTap(int index) {
   const mapTab = 1;
   const myListTab = 2;
+  const profileTab = 4;
   if (index == mapTab) MapRoutes.open();
   if (index == myListTab) VisitListRoutes.open();
+  if (index == profileTab) ProfileRoutes.open();
 }

@@ -15,6 +15,7 @@ import 'package:waylora/features/visit_list/presentation/widgets/visit_list_sort
 import 'package:waylora/features/visit_list/presentation/widgets/visit_list_tab_switcher.dart';
 import 'package:waylora/features/visit_list/presentation/widgets/visit_list_tile.dart';
 import 'package:waylora/features/visit_list/presentation/widgets/visit_progress_card.dart';
+import 'package:waylora/features/profile/profile_routes.dart';
 
 import '../../../map/presentation/map_routes.dart';
 
@@ -237,6 +238,8 @@ class MyVisitListScreen extends GetView<VisitListController> {
       Get.until((route) => route.settings.name == _homeRoute);
     } else if (index == 1) {
       MapRoutes.open();
+    } else if (index == 4) {
+      ProfileRoutes.open();
     }
   }
 }

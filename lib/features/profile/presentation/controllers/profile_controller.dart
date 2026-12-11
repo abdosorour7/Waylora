@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:waylora/services/auth_service.dart';
 import 'package:waylora/services/cloudinary_service.dart';
 import 'package:waylora/services/user_service.dart';
+import 'package:waylora/services/network_service.dart';
 
 import '../../../../screens/auth/login_screen.dart';
 
@@ -12,6 +13,7 @@ class ProfileController extends GetxController{
   final AuthService _authService = AuthService();
   final UserService _userService = UserService();
   final CloudinaryService _cloudinaryService = CloudinaryService();
+  final NetworkService _networkService = Get.find<NetworkService>();
 
   final ImagePicker _imagePicker = ImagePicker();
 
@@ -36,27 +38,55 @@ class ProfileController extends GetxController{
     try {
       isLoading.value = true;
 
+      // Reset old data first
+      firstName.value = '';
+      lastName.value = '';
+      email.value = '';
+      photoUrl.value = '';
+
       final user = FirebaseAuth.instance.currentUser;
 
-      if(user == null ) return;
+      if (user == null) {
+        isGuest.value = false;
+        return;
+      }
 
-      email.value = user.email ?? '';
       isGuest.value = user.isAnonymous;
 
-      photoUrl.value = user.photoURL ?? '';
+      // Guest account
+      if (user.isAnonymous) {
+        firstName.value = 'Guest';
+        return;
+      }
 
-      if(user.isAnonymous) return;
+      // Normal authenticated account
+      email.value = user.email ?? '';
+      photoUrl.value = user.photoURL ?? '';
 
       final profile = await _userService.getUserProfile(user.uid);
 
-      if(profile == null) return;
+      if (profile == null) {
+        // Fallback if Firestore profile doesn't exist
+        final displayName = user.displayName?.trim() ?? '';
+
+        if (displayName.isNotEmpty) {
+          final parts = displayName.split(RegExp(r'\s+'));
+          firstName.value = parts.first;
+          if (parts.length > 1) {
+            lastName.value = parts.skip(1).join(' ');
+          }
+        }
+
+        return;
+      }
 
       firstName.value = profile['firstName'] ?? '';
       lastName.value = profile['lastName'] ?? '';
-      email.value = profile['email'] ?? '';
+      email.value = profile['email'] ?? user.email ?? '';
       photoUrl.value = profile['photoUrl'] ?? user.photoURL ?? '';
+
     } catch (e) {
-      Get.snackbar('error', 'Failed to load profile');
+      Get.snackbar('Error', 'Failed to load profile.');
     } finally {
       isLoading.value = false;
     }
@@ -69,6 +99,10 @@ class ProfileController extends GetxController{
     final user = FirebaseAuth.instance.currentUser;
 
     if(user == null || isGuest.value) {
+      return false;
+    }
+
+    if (!await _networkService.checkConnection()) {
       return false;
     }
 
@@ -100,7 +134,15 @@ class ProfileController extends GetxController{
 
       return true;
     } catch (e) {
-      Get.snackbar('Error', 'Failed to update profile.');
+      if (_networkService.isNetworkError(e)) {
+        _networkService.showNoInternetMessage();
+      } else {
+        Get.snackbar(
+          'Error',
+          'Failed to update profile.',
+        );
+      }
+
       return false;
     } finally {
       isSaving.value = false;
@@ -111,6 +153,10 @@ class ProfileController extends GetxController{
     final user = FirebaseAuth.instance.currentUser;
 
     if (user == null || isGuest.value) return;
+
+    if (!await _networkService.checkConnection()) {
+      return;
+    }
 
     try {
       final image = await _imagePicker.pickImage(
@@ -134,12 +180,58 @@ class ProfileController extends GetxController{
       
       Get.snackbar('Success', 'Profile picture updated.');
     } catch (e) {
-      Get.snackbar('Error', 'Failed to upload profile picture.');
+      if (_networkService.isNetworkError(e)) {
+        _networkService.showNoInternetMessage();
+      } else {
+        Get.snackbar(
+          'Upload Error',
+          e.toString(),
+          duration: const Duration(seconds: 6),
+        );
+      }
     } finally {
       isUploadingImage.value = false;
     }
   }
 
+  Future<void> removeProfileImage() async {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if(user == null || isGuest.value) return;
+
+    if (!await _networkService.checkConnection()) {
+      return;
+    }
+
+    if(photoUrl.value.isEmpty) {
+      Get.snackbar('No photo', 'There is no profile picture to remove.');
+      return;
+    }
+
+    try {
+      isUploadingImage.value = true;
+
+      await _userService.updateUserProfile(
+          uid: user.uid,
+          firstName: firstName.value,
+          lastName: lastName.value,
+          photoUrl: ''
+      );
+      photoUrl.value = '';
+
+      Get.snackbar(
+        'Success',
+        'Profile picture removed successfully.',
+      );
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Failed to remove profile picture.',
+      );
+    } finally {
+      isUploadingImage.value = false;
+    }
+  }
 
   Future<void> logout() async {
     try {
@@ -149,12 +241,16 @@ class ProfileController extends GetxController{
 
       Get.offAll(() => LoginScreen());
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Failed to log out. Please try again.',
-      );
+      if (_networkService.isNetworkError(e)) {
+        _networkService.showNoInternetMessage();
+      } else {
+        Get.snackbar(
+          'Error',
+          'Failed to remove profile picture.',
+        );
+      }
     } finally {
-      isSaving.value = false;
+      isUploadingImage.value = false;
     }
   }
 

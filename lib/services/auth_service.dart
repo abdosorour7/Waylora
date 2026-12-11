@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+import 'package:waylora/services/network_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -6,6 +8,7 @@ import 'user_service.dart';
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final UserService _userService = UserService();
+  final NetworkService _networkService = Get.find<NetworkService>();
   final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
 
   late final Future<void> _googleSignInInitialization = _googleSignIn
@@ -23,6 +26,7 @@ class AuthService {
     required String password,
   }) async {
     try {
+      await _requireInternet();
       UserCredential credential = await _auth.createUserWithEmailAndPassword(
         email: email,
         password: password,
@@ -78,6 +82,7 @@ class AuthService {
 
   // Resend Email Verification
   Future<void> resendEmailVerification() async {
+    await _requireInternet();
     User? user = _auth.currentUser;
 
     if (user != null && !user.emailVerified) {
@@ -87,6 +92,7 @@ class AuthService {
 
   // Check Email Verification
   Future<bool> checkEmailVerification() async {
+    await _requireInternet();
     User? user = _auth.currentUser;
 
     if (user == null) {
@@ -103,6 +109,7 @@ class AuthService {
     required String password,
   }) async {
     try {
+      await _requireInternet();
       UserCredential credential = await _auth.signInWithEmailAndPassword(
         email: email,
         password: password,
@@ -135,6 +142,9 @@ class AuthService {
         case 'too-many-requests':
           throw Exception('Too many attempts. Please try again later.');
 
+        case 'network-request-failed':
+          throw Exception('Please check your internet connection.');
+
         default:
           rethrow;
       }
@@ -144,6 +154,7 @@ class AuthService {
   // Google Sign-in
   Future<UserCredential> signInWithGoogle() async {
     try {
+      await _requireInternet();
       await _googleSignInInitialization;
 
       final GoogleSignInAccount googleUser = await _googleSignIn.authenticate();
@@ -176,12 +187,14 @@ class AuthService {
 
   // Guest Sign-in
   Future<UserCredential> signInAsGuest() async {
+    await _requireInternet();
     return await _auth.signInAnonymously();
   }
 
   // Reset password
   Future<void> resetPassword({required String email}) async {
     try {
+      await _requireInternet();
       final actionCodeSettings = ActionCodeSettings(
         url: 'https://waylora-4a845.web.app/reset-success',
         handleCodeInApp: false,
@@ -221,5 +234,16 @@ class AuthService {
     await _googleSignInInitialization;
     await _googleSignIn.signOut();
     await _auth.signOut();
+  }
+
+  Future<void> _requireInternet() async {
+    final connected = await _networkService.checkConnection();
+
+    if (!connected) {
+      throw FirebaseAuthException(
+        code: 'network-request-failed',
+        message: 'Please check your internet connection.',
+      );
+    }
   }
 }
