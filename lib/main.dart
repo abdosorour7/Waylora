@@ -4,6 +4,8 @@ import 'package:waylora/services/network_service.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
 import 'package:waylora/features/map/data/repositories/spatial_repository.dart';
+import 'package:waylora/features/ai_chat/presentation/ai_chat_routes.dart';
+import 'package:waylora/features/ai_chat/presentation/bindings/ai_chat_binding.dart';
 import 'package:waylora/features/map/presentation/map_routes.dart';
 import 'package:waylora/dev/firestore_emulator.dart';
 import 'package:waylora/features/attraction_details/presentation/attraction_details_routes.dart';
@@ -132,7 +134,10 @@ class _MyAppState extends State<MyApp> {
       theme: AppTheme.lightTheme,
       themeMode: ThemeMode.light,
       home: LoginScreen(),
-      initialBinding: VisitListBinding(),
+      initialBinding: BindingsBuilder(() {
+        VisitListBinding().dependencies();
+        AiChatBinding().dependencies();
+      }),
       getPages: [
         GetPage(
           name: '/home',
@@ -147,7 +152,7 @@ class _MyAppState extends State<MyApp> {
         ...VisitListRoutes.pages,
         ...MapRoutes.pages,
         ...ProfileRoutes.pages,
-        // TODO(ai-chat): Register ...AiChatRoutes.pages here once merged.
+        ...AiChatRoutes.pages,
       ],
     );
   }
@@ -157,14 +162,6 @@ class _MyAppState extends State<MyApp> {
 void _onHomeNavTap(int index) {
   if (index == WayloraBottomNav.mapIndex) MapRoutes.open();
   if (index == WayloraBottomNav.myListIndex) VisitListRoutes.open();
-  if (index == WayloraBottomNav.aiChatIndex) {
-    // TODO(ai-chat): Replace with AiChatRoutes.open() once the AI Chat screen is merged.
-    Get.snackbar(
-      'AI Chat',
-      'Coming soon!',
-      snackPosition: SnackPosition.BOTTOM,
-      margin: const EdgeInsets.all(16),
-    );
-  }
+  if (index == WayloraBottomNav.aiChatIndex) AiChatRoutes.open();
   if (index == WayloraBottomNav.profileIndex) ProfileRoutes.open();
 }

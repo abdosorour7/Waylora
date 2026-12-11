@@ -1,0 +1,230 @@
+{
+  "requestId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  "reply": "I replaced the Coptic Museum with the Citadel.",
+  "action": "trip_updated",
+  "missingFields": [],
+  "preferences": {
+    "destination": "cairo",
+    "durationDays": 2,
+    "travelers": 2,
+    "visitorType": "foreigner",
+    "budget": 5000,
+    "currency": "EGP",
+    "budgetScope": "group"
+  },
+  "summary": null,
+  "tripDraft": {
+    "id": "11111111-2222-4333-8444-555555555555",
+    "version": 2,
+    "destination": "cairo",
+    "durationDays": 2,
+    "startDate": null,
+    "travelers": 2,
+    "visitorType": "foreigner",
+    "budget": {
+      "amount": 5000,
+      "currency": "EGP",
+      "scope": "group"
+    },
+    "days": [
+      {
+        "day": 1,
+        "activities": [
+          {
+            "placeId": "egyptian_museum",
+            "startTime": "09:00",
+            "durationMinutes": 180,
+            "note": "Start early to avoid crowds.",
+            "travelMinutes": 0,
+            "travelMode": null,
+            "distanceKm": null,
+            "estimatedCost": 1100,
+            "currency": "EGP",
+            "verificationStatus": "verified"
+          },
+          {
+            "placeId": "khan_el_khalili",
+            "startTime": "13:00",
+            "durationMinutes": 120,
+            "note": null,
+            "travelMinutes": 25,
+            "travelMode": "car",
+            "distanceKm": 2.76,
+            "estimatedCost": 0,
+            "currency": "EGP",
+            "verificationStatus": "estimated"
+          },
+          {
+            "placeId": "al_azhar_park",
+            "startTime": "15:30",
+            "durationMinutes": 90,
+            "note": null,
+            "travelMinutes": 15,
+            "travelMode": "walk",
+            "distanceKm": 0.82,
+            "estimatedCost": null,
+            "currency": "EGP",
+            "verificationStatus": "unknown"
+          }
+        ],
+        "transportCost": 56
+      },
+      {
+        "day": 2,
+        "activities": [
+          {
+            "placeId": "giza_pyramids",
+            "startTime": "08:30",
+            "durationMinutes": 240,
+            "note": null,
+            "travelMinutes": 0,
+            "travelMode": null,
+            "distanceKm": null,
+            "estimatedCost": 1400,
+            "currency": "EGP",
+            "verificationStatus": "verified"
+          },
+          {
+            "placeId": "citadel_of_saladin",
+            "startTime": "14:30",
+            "durationMinutes": 120,
+            "note": null,
+            "travelMinutes": 65,
+            "travelMode": "car",
+            "distanceKm": 13.46,
+            "estimatedCost": null,
+            "currency": "EGP",
+            "verificationStatus": "unknown"
+          }
+        ],
+        "transportCost": 195
+      }
+    ],
+    "costSummary": {
+      "currency": "EGP",
+      "tickets": 2500,
+      "transport": 251,
+      "knownTotal": 2751,
+      "perPerson": 1376,
+      "unknownCostPlaceIds": [
+        "al_azhar_park",
+        "citadel_of_saladin"
+      ],
+      "budgetForGroup": 5000,
+      "fitsBudget": null
+    },
+    "assumptions": [
+      "Ticket prices are adult foreigner prices; student and child discounts are not applied.",
+      "Travel times and ride-hailing costs are estimates from straight-line distance, not road routes.",
+      "Getting to the first stop of each day, meals, and accommodation are not included.",
+      "Opening hours are not confirmed for: The Egyptian Museum, Khan el-Khalili Bazaar, Al-Azhar Park, Pyramids of Giza, Citadel of Saladin.",
+      "Ticket prices are unknown for: Al-Azhar Park, Citadel of Saladin; they are not in the total."
+    ],
+    "sources": [
+      {
+        "placeId": "egyptian_museum",
+        "url": "https://egymonuments.gov.eg/en/museums/egyptian-museum"
+      },
+      {
+        "placeId": "khan_el_khalili",
+        "url": null
+      },
+      {
+        "placeId": "al_azhar_park",
+        "url": null
+      },
+      {
+        "placeId": "giza_pyramids",
+        "url": "https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau"
+      },
+      {
+        "placeId": "citadel_of_saladin",
+        "url": null
+      }
+    ],
+    "places": [
+      {
+        "placeId": "egyptian_museum",
+        "name": "The Egyptian Museum",
+        "nameAr": "المتحف المصري",
+        "lat": 30.0478,
+        "lng": 31.2336,
+        "category": "Museums",
+        "externalId": null,
+        "externalSource": null
+      },
+      {
+        "placeId": "khan_el_khalili",
+        "name": "Khan el-Khalili Bazaar",
+        "nameAr": "خان الخليلي",
+        "lat": 30.0477,
+        "lng": 31.2623,
+        "category": "Market",
+        "externalId": null,
+        "externalSource": null
+      },
+      {
+        "placeId": "al_azhar_park",
+        "name": "Al-Azhar Park",
+        "nameAr": "حديقة الأزهر",
+        "lat": 30.0406,
+        "lng": 31.2647,
+        "category": "Nature",
+        "externalId": null,
+        "externalSource": null
+      },
+      {
+        "placeId": "giza_pyramids",
+        "name": "Pyramids of Giza",
+        "nameAr": "أهرامات الجيزة",
+        "lat": 29.9792,
+        "lng": 31.1342,
+        "category": "History",
+        "externalId": null,
+        "externalSource": null
+      },
+      {
+        "placeId": "citadel_of_saladin",
+        "name": "Citadel of Saladin",
+        "nameAr": "قلعة صلاح الدين",
+        "lat": 30.0299,
+        "lng": 31.2611,
+        "category": "History",
+        "externalId": null,
+        "externalSource": null
+      }
+    ]
+  },
+  "tripChange": {
+    "changedDays": [
+      2
+    ],
+    "reason": "You asked to swap the museum for a view."
+  },
+  "sources": [
+    {
+      "placeId": "coptic_museum",
+      "url": null
+    },
+    {
+      "placeId": "egyptian_museum",
+      "url": "https://egymonuments.gov.eg/en/museums/egyptian-museum"
+    },
+    {
+      "placeId": "khan_el_khalili",
+      "url": null
+    },
+    {
+      "placeId": "al_azhar_park",
+      "url": null
+    },
+    {
+      "placeId": "giza_pyramids",
+      "url": "https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau"
+    },
+    {
+      "placeId": "citadel_of_saladin",
+      "url": null
+    }
+  ]
+}

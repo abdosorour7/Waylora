@@ -1,0 +1,10 @@
+# Never upload local secrets or results.
+.env
+.env.*
+.secret.local
+*.log
+eval-results/
+node_modules/
+lib/
+tests/
+firebase.test.json
