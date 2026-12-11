@@ -39,7 +39,7 @@ class EmailVerificationScreen extends StatelessWidget {
                 const SizedBox(height: AppSpacing.section,),
 
                 Text(
-                  'Verify Your Email',
+                  'auth_verify_title'.tr,
                   style: AppTextStyles.headlineLarge,
                   textAlign: TextAlign.center,
                 ),
@@ -47,7 +47,7 @@ class EmailVerificationScreen extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md,),
 
                 Text(
-                  'We have sent a verification link to your email address.',
+                  'auth_verify_sent'.tr,
                   style: AppTextStyles.bodyMedium.copyWith(
                       color: AppColors.textSecondary
                   ),
@@ -83,7 +83,7 @@ class EmailVerificationScreen extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xl,),
 
                 Text(
-                  'Please check your inbox and click the verification link to activate your account.',
+                  'auth_verify_check_inbox'.tr,
                   style: AppTextStyles.bodyMedium.copyWith(
                       color: AppColors.textSecondary),
                   textAlign: TextAlign.center,
@@ -106,39 +106,40 @@ class EmailVerificationScreen extends StatelessWidget {
                             strokeWidth: 2,
                             color: AppColors.onPrimary,
                           ),
-                        ) : const Text("I've Verified My Email"),
+                        ) : Text('auth_verify_done_btn'.tr),
                       ),
                     )),
 
                 const SizedBox(height: AppSpacing.md,),
 
                 Obx(() => SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      onPressed: controller.isResending.value ||
-                      controller.secondsRemaining.value > 0
-                          ? null
-                          : controller.resendVerificationEmail,
-                      child: controller.isResending.value ? const SizedBox(
-                        height: 22,
-                        width: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                        ),
-                      ) :  Text(
-                          controller.secondsRemaining.value > 0 ?
-                          'Resend Email (${controller.secondsRemaining.value}s)': 'Resend Email'),
-                    ),
-                  )
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: controller.isResending.value ||
+                        controller.secondsRemaining.value > 0
+                        ? null
+                        : controller.resendVerificationEmail,
+                    child: controller.isResending.value ? const SizedBox(
+                      height: 22,
+                      width: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                      ),
+                    ) :  Text(
+                        controller.secondsRemaining.value > 0 ?
+                        'auth_resend_email_timer'.trParams(
+                            {'n': '${controller.secondsRemaining.value}'}) : 'auth_resend_email'.tr),
+                  ),
+                )
                 ),
 
                 const SizedBox(height: AppSpacing.xl,),
 
-                Text("Didn't receive the email? Check your spam folder.",
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.textSecondary
-                ),
-                textAlign: TextAlign.center,
+                Text('auth_verify_spam_hint'.tr,
+                  style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.textSecondary
+                  ),
+                  textAlign: TextAlign.center,
                 )
               ],
             ),

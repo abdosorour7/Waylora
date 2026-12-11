@@ -30,10 +30,10 @@ class AttractionDetailsController extends GetxController {
     TicketPricesLocalDataSource? ticketPrices,
     DateTime Function()? clock,
   }) : _initialAttraction = attraction,
-       _visitList = visitList ?? Get.find<VisitListController>(),
-       _placeDetails = placeDetails ?? Get.find<PlaceDetailsRepository>(),
-       _ticketPrices = ticketPrices ?? Get.find<TicketPricesLocalDataSource>(),
-       _clock = clock ?? DateTime.now;
+        _visitList = visitList ?? Get.find<VisitListController>(),
+        _placeDetails = placeDetails ?? Get.find<PlaceDetailsRepository>(),
+        _ticketPrices = ticketPrices ?? Get.find<TicketPricesLocalDataSource>(),
+        _clock = clock ?? DateTime.now;
 
   final AttractionModel? _initialAttraction;
   final VisitListController _visitList;
@@ -67,7 +67,7 @@ class AttractionDetailsController extends GetxController {
       _loadTicketPrices();
       _clockTimer = Timer.periodic(
         const Duration(minutes: 1),
-        (_) => now.value = _clock(),
+            (_) => now.value = _clock(),
       );
     }
   }
@@ -115,7 +115,7 @@ class AttractionDetailsController extends GetxController {
     final source = ticketPrices.value?.source;
     final uri = source == null ? null : Uri.tryParse(source);
     if (uri == null) return;
-    await _launch(uri, failureMessage: 'Could not open the link'.tr);
+    await _launch(uri, failureMessage: 'details_link_error'.tr);
   }
 
   /// Phone from the place details; `null` when not published.
@@ -131,7 +131,7 @@ class AttractionDetailsController extends GetxController {
     final dialable = number.replaceAll(RegExp(r'[^0-9+]'), '');
     await _launch(
       Uri(scheme: 'tel', path: dialable),
-      failureMessage: 'Calling is not available on this device'.tr,
+      failureMessage: 'details_call_unavailable'.tr,
     );
   }
 
@@ -140,7 +140,7 @@ class AttractionDetailsController extends GetxController {
     if (url == null) return;
     final uri = Uri.tryParse(url.contains('://') ? url : 'https://$url');
     if (uri == null) return;
-    await _launch(uri, failureMessage: 'Could not open the link'.tr);
+    await _launch(uri, failureMessage: 'details_link_error'.tr);
   }
 
   /// Weekly schedule when the hours were published in a format we read.
@@ -169,20 +169,20 @@ class AttractionDetailsController extends GetxController {
       final removed = _visitList.remove(place.id);
       if (removed == null) return;
       showAppSnackbar(
-        'Removed from My List'.tr,
-        actionLabel: 'Undo'.tr,
+        'details_removed_from_list'.tr,
+        actionLabel: 'details_undo'.tr,
         onAction: () => _visitList.restore(removed),
       );
       return;
     }
 
     if (!_visitList.add(place)) {
-      showAppSnackbar('Sign in to save places to your list'.tr);
+      showAppSnackbar('details_sign_in_to_save'.tr);
       return;
     }
     showAppSnackbar(
-      'Added to My List'.tr,
-      actionLabel: 'View'.tr,
+      'details_added_to_list'.tr,
+      actionLabel: 'details_view'.tr,
       onAction: VisitListRoutes.open,
     );
   }
@@ -191,7 +191,7 @@ class AttractionDetailsController extends GetxController {
     final place = attraction;
     if (place == null) return;
     await Clipboard.setData(ClipboardData(text: place.address));
-    showAppSnackbar('Address copied'.tr);
+    showAppSnackbar('details_address_copied'.tr);
   }
 
   /// Opens the system share sheet with the place name, address and a maps
@@ -205,7 +205,7 @@ class AttractionDetailsController extends GetxController {
         ShareParams(text: shareText(place), subject: place.name),
       );
     } catch (_) {
-      showAppSnackbar('Could not open sharing on this device'.tr);
+      showAppSnackbar('details_share_error'.tr);
     }
   }
 

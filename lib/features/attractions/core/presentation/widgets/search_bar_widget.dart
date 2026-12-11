@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
 
 class SearchBarWidget extends StatelessWidget {
   final TextEditingController? controller;
-  final String hintText;
+  final String? hintText;
   final bool readOnly;
   final bool autofocus;
   final VoidCallback? onTap;
@@ -15,7 +16,7 @@ class SearchBarWidget extends StatelessWidget {
   const SearchBarWidget({
     super.key,
     this.controller,
-    this.hintText = 'Search museums, bazaars, parks...',
+    this.hintText,
     this.readOnly = false,
     this.autofocus = false,
     this.onTap,
@@ -35,7 +36,7 @@ class SearchBarWidget extends StatelessWidget {
       style: AttractionsTextStyles.bodyMd,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
-        hintText: hintText,
+        hintText: hintText ?? 'home_search_hint'.tr,
         hintStyle: AttractionsTextStyles.bodyMd.copyWith(
           color: AttractionsColors.outline,
         ),
@@ -52,13 +53,13 @@ class SearchBarWidget extends StatelessWidget {
         ),
         suffixIcon: showClearButton
             ? IconButton(
-                onPressed: onClear,
-                icon: const Icon(
-                  Icons.close_rounded,
-                  size: 18,
-                  color: AttractionsColors.onSurfaceVariant,
-                ),
-              )
+          onPressed: onClear,
+          icon: const Icon(
+            Icons.close_rounded,
+            size: 18,
+            color: AttractionsColors.onSurfaceVariant,
+          ),
+        )
             : null,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(999),

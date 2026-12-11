@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
@@ -98,7 +99,7 @@ class NearbyAttractionTile extends StatelessWidget {
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
-                              'Indoor',
+                              'home_indoor'.tr,
                               style: AttractionsTextStyles.labelSm.copyWith(
                                 color: AttractionsColors.onPrimaryContainer,
                               ),
@@ -151,7 +152,7 @@ class _StatusBadge extends StatelessWidget {
           ),
           const SizedBox(width: 5),
           Text(
-            isOpenNow ? 'Open now' : 'Closed',
+            isOpenNow ? 'home_open_now'.tr : 'home_closed'.tr,
             style: AttractionsTextStyles.labelSm.copyWith(color: fgColor),
           ),
         ],

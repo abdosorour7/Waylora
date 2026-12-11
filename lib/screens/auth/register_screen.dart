@@ -32,11 +32,11 @@ class RegisterScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
 
-                Text('Create Account', style: AppTextStyles.headlineLarge),
+                Text('auth_create_account'.tr, style: AppTextStyles.headlineLarge),
                 const SizedBox(height: AppSpacing.sm),
 
                 Text(
-                  'Create an account to start exploring the world.',
+                  'auth_register_subtitle'.tr,
                   style: AppTextStyles.bodyMedium.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -51,9 +51,9 @@ class RegisterScreen extends StatelessWidget {
                         controller: controller.firstNameController,
                         keyboardType: TextInputType.name,
                         textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(
-                          labelText: 'First Name',
-                          prefixIcon: Icon(Icons.person_outline),
+                        decoration: InputDecoration(
+                          labelText: 'auth_first_name'.tr,
+                          prefixIcon: const Icon(Icons.person_outline),
                         ),
                         validator: controller.validateFirstName,
                       ),
@@ -66,9 +66,9 @@ class RegisterScreen extends StatelessWidget {
                         controller: controller.lastNameController,
                         keyboardType: TextInputType.name,
                         textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(
-                          labelText: 'Last Name',
-                          prefixIcon: Icon(Icons.person_outline),
+                        decoration: InputDecoration(
+                          labelText: 'auth_last_name'.tr,
+                          prefixIcon: const Icon(Icons.person_outline),
                         ),
                         validator: controller.validateLastName,
                       ),
@@ -82,9 +82,9 @@ class RegisterScreen extends StatelessWidget {
                   controller: controller.emailController,
                   keyboardType: TextInputType.emailAddress,
                   autofillHints: const [AutofillHints.email],
-                  decoration: const InputDecoration(
-                    labelText: 'Email Address',
-                    prefixIcon: Icon(Icons.email_outlined),
+                  decoration: InputDecoration(
+                    labelText: 'auth_email_label'.tr,
+                    prefixIcon: const Icon(Icons.email_outlined),
                   ),
                   validator: controller.validateEmail,
                 ),
@@ -97,7 +97,7 @@ class RegisterScreen extends StatelessWidget {
                     obscureText: !controller.isPasswordVisible.value,
                     autofillHints: const [AutofillHints.newPassword],
                     decoration: InputDecoration(
-                      labelText: 'Password',
+                      labelText: 'auth_password_label'.tr,
                       prefixIcon: const Icon(Icons.lock_outline),
                       suffixIcon:
                       IconButton(
@@ -120,19 +120,19 @@ class RegisterScreen extends StatelessWidget {
                     controller: controller.confirmPasswordController,
                     obscureText: !controller.isConfirmPasswordVisible.value,
                     decoration: InputDecoration(
-                      labelText: 'Confirm Password',
+                      labelText: 'auth_confirm_password'.tr,
                       prefixIcon: const Icon(Icons.lock_outline),
                       suffixIcon:
-                            IconButton(
-                              onPressed: controller
-                                  .toggleConfirmPasswordVisibility,
-                              icon: Icon(
-                                controller.isConfirmPasswordVisible.value
-                                    ? Icons.visibility_off_outlined
-                                    : Icons.visibility_outlined,
-                              ),
-                            ),
+                      IconButton(
+                        onPressed: controller
+                            .toggleConfirmPasswordVisibility,
+                        icon: Icon(
+                          controller.isConfirmPasswordVisible.value
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
                       ),
+                    ),
                     validator: controller.validateConfirmPassword,
                   );
                 }),
@@ -156,7 +156,7 @@ class RegisterScreen extends StatelessWidget {
                               color: AppColors.onPrimary,
                             ),
                           )
-                              : const Text('Create Account'),
+                              : Text('auth_create_account'.tr),
                         ),
                       ),
                 ),
@@ -169,14 +169,14 @@ class RegisterScreen extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        'Already have an account?',
+                        'auth_have_account'.tr,
                         style: AppTextStyles.bodyMedium,
                       ),
                       TextButton(
                         onPressed: () {
                           Get.off(() => LoginScreen());
                         },
-                        child: const Text('Login'),
+                        child: Text('auth_login_btn'.tr),
                       ),
                     ],
                   ),

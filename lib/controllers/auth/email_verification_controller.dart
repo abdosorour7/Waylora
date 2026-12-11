@@ -27,11 +27,11 @@ class EmailVerificationController extends GetxController{
       await _authService.resendEmailVerification();
 
       Get.snackbar(
-        'Email Sent',
-        'A new verification email has been sent.',
-        backgroundColor: AppColors.success,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM
+          'auth_email_sent_title'.tr,
+          'auth_verify_resent_msg'.tr,
+          backgroundColor: AppColors.success,
+          colorText: Colors.white,
+          snackPosition: SnackPosition.BOTTOM
       );
     } catch (e) {
       final error = e.toString();
@@ -39,17 +39,17 @@ class EmailVerificationController extends GetxController{
       String message;
 
       if (error.contains('too-many-requests')) {
-        message = 'Too many requests. Please wait a while before trying again.';
+        message = 'auth_too_many_requests_wait'.tr;
       } else {
-        message = 'Unable to send the verification email. Please try again later';
+        message = 'auth_verify_send_failed_msg'.tr;
       }
 
       Get.snackbar(
-          'Unable to Send Email',
+          'auth_verify_send_failed_title'.tr,
           message,
-        backgroundColor: AppColors.error,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM
+          backgroundColor: AppColors.error,
+          colorText: Colors.white,
+          snackPosition: SnackPosition.BOTTOM
       );
     } finally {
       isResending.value = false;
@@ -63,13 +63,13 @@ class EmailVerificationController extends GetxController{
 
     _cooldownTimer = Timer.periodic(
       const Duration(seconds: 1),
-        (timer) {
+          (timer) {
         if (secondsRemaining.value > 0) {
           secondsRemaining.value --;
         }else {
           timer.cancel();
         }
-        },
+      },
     );
   }
 
@@ -81,9 +81,9 @@ class EmailVerificationController extends GetxController{
 
       if (!isVerified) {
         Get.snackbar(
-          'Not Verified Yet',
-          'Please verify your email before continuing.',
-          snackPosition: SnackPosition.BOTTOM
+            'auth_not_verified_title'.tr,
+            'auth_not_verified_msg'.tr,
+            snackPosition: SnackPosition.BOTTOM
         );
         return;
       }
@@ -91,21 +91,21 @@ class EmailVerificationController extends GetxController{
       await _authService.logout();
 
       Get.snackbar(
-        'Email Verified',
-        'Your email is verified. Please log in.',
-        backgroundColor: AppColors.success,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM
+          'auth_email_verified_title'.tr,
+          'auth_email_verified_msg'.tr,
+          backgroundColor: AppColors.success,
+          colorText: Colors.white,
+          snackPosition: SnackPosition.BOTTOM
       );
 
       Get.off(() => LoginScreen());
     } catch (e) {
       Get.snackbar(
-        'Verification Error',
-        e.toString().replaceFirst('Exception: ', ''),
-        backgroundColor: AppColors.error,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM
+          'auth_verification_error_title'.tr,
+          e.toString().replaceFirst('Exception: ', ''),
+          backgroundColor: AppColors.error,
+          colorText: Colors.white,
+          snackPosition: SnackPosition.BOTTOM
       );
     } finally {
       isLoading.value = false;

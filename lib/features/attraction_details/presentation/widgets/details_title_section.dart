@@ -66,7 +66,7 @@ class DetailsTitleSection extends StatelessWidget {
               icon: attraction.isIndoor
                   ? Icons.roofing_outlined
                   : Icons.wb_sunny_outlined,
-              label: attraction.isIndoor ? 'Indoor'.tr : 'Outdoor'.tr,
+              label: attraction.isIndoor ? 'details_indoor'.tr : 'details_outdoor'.tr,
             ),
           ],
         ),
@@ -140,7 +140,7 @@ class _StatusChip extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Text(
-          isOpen ? 'Open now'.tr : 'Closed'.tr,
+          isOpen ? 'details_open_now'.tr : 'details_closed'.tr,
           style: AttractionsTextStyles.labelMd.copyWith(color: foreground),
         ),
       ],

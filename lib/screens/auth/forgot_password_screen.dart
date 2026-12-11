@@ -16,7 +16,7 @@ class ForgotPasswordScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.background,
         elevation: 0,
-        title: const Text('Forgot Password'),
+        title: Text('auth_forgot_title'.tr),
       ),
       body: SafeArea(
           child: SingleChildScrollView(
@@ -37,15 +37,14 @@ class ForgotPasswordScreen extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xl,),
 
                   Text(
-                    'Reset Your Password',
+                    'auth_reset_title'.tr,
                     style: AppTextStyles.headlineLarge,
                   ),
 
                   const SizedBox(height: AppSpacing.md,),
 
                   Text(
-                    'Enter the email address associated with your account. '
-                        'We will send you a link to reset your password. ',
+                    'auth_reset_desc'.tr,
                     style: AppTextStyles.bodyMedium,
                   ),
                   const SizedBox(height: AppSpacing.xl,),
@@ -54,30 +53,30 @@ class ForgotPasswordScreen extends StatelessWidget {
                     controller: controller.emailController,
                     keyboardType: TextInputType.emailAddress,
                     validator: controller.validateEmail,
-                    decoration: const InputDecoration(
-                      labelText: 'Email Address',
-                      hintText: 'Enter your email',
-                      prefixIcon: Icon(Icons.email_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'auth_email_label'.tr,
+                      hintText: 'auth_email_hint'.tr,
+                      prefixIcon: const Icon(Icons.email_outlined),
                     ),
                   ),
 
                   const SizedBox(height: AppSpacing.xl,),
 
                   Obx(() => SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: controller.isLoading.value
-                            ? null : controller.resetPassword,
-                        child: controller.isLoading.value
-                            ? const SizedBox(
-                          height: 22,
-                          width: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                          ),
-                        ) : const Text('Send Reset Link'),
-                      ),
-                    ))
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: controller.isLoading.value
+                          ? null : controller.resetPassword,
+                      child: controller.isLoading.value
+                          ? const SizedBox(
+                        height: 22,
+                        width: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                        ),
+                      ) : Text('auth_send_reset_link'.tr),
+                    ),
+                  ))
                 ],
               ),
             ),

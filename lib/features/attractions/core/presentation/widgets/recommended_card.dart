@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
@@ -9,6 +10,11 @@ class RecommendedCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   const RecommendedCard({super.key, required this.attraction, this.onTap});
+
+  String _categoryLabel(String category) {
+    final translated = 'category_$category'.tr;
+    return translated == 'category_$category' ? category : translated;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,9 +58,9 @@ class RecommendedCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Positioned(
+                    PositionedDirectional(
                       top: 10,
-                      left: 10,
+                      start: 10,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
@@ -66,7 +72,7 @@ class RecommendedCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
-                          attraction.category,
+                          _categoryLabel(attraction.category),
                           style: AttractionsTextStyles.labelSm.copyWith(
                             color: AttractionsColors.primary,
                           ),
@@ -91,7 +97,9 @@ class RecommendedCard extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            '${attraction.formattedDistance} away',
+                            'home_distance_away'.trParams({
+                              'distance': attraction.formattedDistance,
+                            }),
                             style: AttractionsTextStyles.bodySm,
                           ),
                           Row(

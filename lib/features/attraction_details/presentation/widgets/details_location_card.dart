@@ -29,10 +29,10 @@ class DetailsLocationCard extends StatelessWidget {
     final rows = <Widget>[
       _InfoRow(
         icon: Icons.location_on_outlined,
-        title: 'Address'.tr,
+        title: 'details_address'.tr,
         value: attraction.address,
         trailing: IconButton(
-          tooltip: 'Copy address'.tr,
+          tooltip: 'details_copy_address'.tr,
           onPressed: onCopyAddress,
           icon: const Icon(
             Icons.copy_rounded,
@@ -43,29 +43,29 @@ class DetailsLocationCard extends StatelessWidget {
       ),
       _InfoRow(
         icon: Icons.near_me_outlined,
-        title: 'Distance'.tr,
+        title: 'details_distance'.tr,
         value: '${attraction.formattedDistance} ${'from you'.tr}',
       ),
       if (phone case final number?)
         _InfoRow(
           icon: Icons.call_outlined,
-          title: 'Phone'.tr,
+          title: 'details_phone'.tr,
           // Phone numbers read left-to-right in every locale.
           value: number,
           valueDirection: TextDirection.ltr,
           onTap: onCall,
-          trailing: _TrailingIcon(Icons.call_rounded, tooltip: 'Call'.tr),
+          trailing: _TrailingIcon(Icons.call_rounded, tooltip: 'details_call'.tr),
         ),
       if (website case final url?)
         _InfoRow(
           icon: Icons.language_rounded,
-          title: 'Website'.tr,
+          title: 'details_website'.tr,
           value: displayHost(url),
           valueDirection: TextDirection.ltr,
           onTap: onOpenWebsite,
           trailing: _TrailingIcon(
             Icons.open_in_new_rounded,
-            tooltip: 'Open website'.tr,
+            tooltip: 'details_open_website'.tr,
           ),
         ),
     ];

@@ -25,6 +25,17 @@ class MapScreen extends GetView<MapController> {
     'Food',
   ];
 
+  // Display labels only; the English values above stay the logic values.
+  static const Map<String, String> _categoryKeys = {
+    'All': 'map_cat_all',
+    'History': 'map_cat_history',
+    'Museums': 'map_cat_museums',
+    'Religious Sites': 'map_cat_religious',
+    'Nature': 'map_cat_nature',
+    'Shopping': 'map_cat_shopping',
+    'Food': 'map_cat_food',
+  };
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -198,14 +209,14 @@ class MapScreen extends GetView<MapController> {
               child: TextField(
                 onChanged: controller.updateSearch,
                 decoration: InputDecoration(
-                  hintText: 'Search cached Cairo & Giza sites...',
+                  hintText: 'map_search_hint'.tr,
                   prefixIcon: const Icon(
                     Icons.search_rounded,
                     color: AppColors.primary,
                   ),
                   suffixIcon: Obx(
                         () => IconButton(
-                      tooltip: 'Toggle geofence rings',
+                      tooltip: 'map_toggle_geofence'.tr,
                       icon: Icon(
                         controller.showGeofences.value
                             ? Icons.radar_rounded
@@ -237,7 +248,7 @@ class MapScreen extends GetView<MapController> {
                     final cat = _categories[index];
                     final selected = activeCat == cat;
                     return ChoiceChip(
-                      label: Text(cat),
+                      label: Text((_categoryKeys[cat] ?? cat).tr),
                       selected: selected,
                       onSelected: (_) => controller.selectCategory(cat),
                       selectedColor: AppColors.primary,
@@ -266,8 +277,8 @@ class MapScreen extends GetView<MapController> {
   Widget _buildRecenterButton() {
     return Obx(() {
       final hasSelection = controller.selectedAttraction.value != null;
-      return Positioned(
-        right: 16,
+      return PositionedDirectional(
+        end: 16,
         bottom: hasSelection ? 235 : 24,
         child: FloatingActionButton.small(
           heroTag: 'recenter_map_fab',
@@ -294,18 +305,20 @@ class MapScreen extends GetView<MapController> {
       final String statusLine;
       final Color statusColor;
       if (isRouting) {
-        statusLine = '${site.category} • Calculating route...';
+        statusLine = '${site.category} • ${'map_calculating'.tr}';
         statusColor = AppColors.primary;
       } else if (route != null) {
         statusLine =
         '${site.category} • ${route.formattedDistance} (${route.formattedDuration})'
-            '${route.isOfflineFallback ? ' • Direct' : ''}';
+            '${route.isOfflineFallback ? ' • ${'map_direct'.tr}' : ''}';
         statusColor =
         route.isOfflineFallback ? AppColors.warning : AppColors.primary;
       } else if (liveDist != null) {
         final formatted = liveDist < 1000
-            ? '${liveDist.round()} m away'
-            : '${(liveDist / 1000).toStringAsFixed(1)} km away';
+            ? 'map_away_m'.trParams({'n': '${liveDist.round()}'})
+            : 'map_away_km'.trParams(
+          {'n': (liveDist / 1000).toStringAsFixed(1)},
+        );
         statusLine = '${site.category} • $formatted';
         statusColor = AppColors.textSecondary;
       } else {
@@ -313,9 +326,9 @@ class MapScreen extends GetView<MapController> {
         statusColor = AppColors.textSecondary;
       }
 
-      return Positioned(
-        left: 16,
-        right: 16,
+      return PositionedDirectional(
+        start: 16,
+        end: 16,
         bottom: 16,
         child: Material(
           elevation: 6,
@@ -384,7 +397,7 @@ class MapScreen extends GetView<MapController> {
                             children: [
                               _ModeChip(
                                 icon: Icons.directions_walk_rounded,
-                                label: 'Walk',
+                                label: 'map_walk'.tr,
                                 selected: controller.travelMode.value ==
                                     TravelMode.foot,
                                 onTap: () =>
@@ -393,7 +406,7 @@ class MapScreen extends GetView<MapController> {
                               const SizedBox(width: 8),
                               _ModeChip(
                                 icon: Icons.directions_car_rounded,
-                                label: 'Drive',
+                                label: 'map_drive'.tr,
                                 selected: controller.travelMode.value ==
                                     TravelMode.driving,
                                 onTap: () => controller
@@ -437,7 +450,7 @@ class MapScreen extends GetView<MapController> {
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                         ),
                         onPressed: () => AttractionDetailsRoutes.open(site),
-                        child: const Text('Details'),
+                        child: Text('map_details'.tr),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -461,7 +474,7 @@ class MapScreen extends GetView<MapController> {
                           ),
                         )
                             : const Icon(Icons.directions_rounded, size: 18),
-                        label: const Text('Route'),
+                        label: Text('map_route'.tr),
                       ),
                     ),
                   ],

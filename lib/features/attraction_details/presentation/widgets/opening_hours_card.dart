@@ -33,12 +33,12 @@ class OpeningHoursCard extends StatelessWidget {
       PlaceDetailsStatus.loading => const _LoadingContent(),
       PlaceDetailsStatus.error => _MessageContent(
         icon: Icons.cloud_off_rounded,
-        message: "Couldn't load opening hours".tr,
-        action: TextButton(onPressed: onRetry, child: Text('Retry'.tr)),
+        message: 'details_hours_load_error'.tr,
+        action: TextButton(onPressed: onRetry, child: Text('details_retry'.tr)),
       ),
       PlaceDetailsStatus.unavailable => _MessageContent(
         icon: Icons.schedule_rounded,
-        message: 'Opening hours are not available for this place.'.tr,
+        message: 'details_hours_unavailable'.tr,
       ),
       PlaceDetailsStatus.loaded when parsed != null => _ScheduleContent(
         hours: parsed,
@@ -87,7 +87,7 @@ class _ScheduleContentState extends State<_ScheduleContent> {
         Semantics(
           button: true,
           expanded: _expanded,
-          hint: _expanded ? 'Hide weekly hours'.tr : 'Show weekly hours'.tr,
+          hint: _expanded ? 'details_hours_hide_weekly'.tr : 'details_hours_show_weekly'.tr,
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
             onTap: () => setState(() => _expanded = !_expanded),
@@ -166,33 +166,33 @@ class _StatusSummary {
   const _StatusSummary(this.title, this.subtitle, this.color);
 
   factory _StatusSummary.of(
-    BuildContext context,
-    OpeningHours hours,
-    DateTime now,
-  ) {
+      BuildContext context,
+      OpeningHours hours,
+      DateTime now,
+      ) {
     final status = hours.statusAt(now);
     final next = status.nextChange;
 
     if (status.isOpen) {
       if (next == null) {
         return _StatusSummary(
-          'Open 24 hours'.tr,
+          'details_open_24_hours'.tr,
           null,
           AttractionsColors.success,
         );
       }
       final closingSoon = next.difference(now) <= _closingSoon;
       return _StatusSummary(
-        closingSoon ? 'Closes soon'.tr : 'Open now'.tr,
-        'Closes at @time'.trParams({'time': _formatTime(context, next)}),
+        closingSoon ? 'details_closes_soon'.tr : 'details_open_now'.tr,
+        'details_closes_at'.trParams({'time': _formatTime(context, next)}),
         closingSoon ? AttractionsColors.warning : AttractionsColors.success,
       );
     }
 
     return _StatusSummary(
-      'Closed'.tr,
+      'details_closed'.tr,
       next == null
-          ? 'No upcoming opening hours'.tr
+          ? 'details_no_upcoming_hours'.tr
           : _opensLabel(context, now, next),
       AttractionsColors.error,
     );
@@ -211,9 +211,9 @@ class _StatusSummary {
     final days = DateTime(at.year, at.month, at.day).difference(today).inDays;
 
     return switch (days) {
-      0 => 'Opens at @time'.trParams({'time': time}),
-      1 => 'Opens tomorrow at @time'.trParams({'time': time}),
-      _ => 'Opens @day at @time'.trParams({
+      0 => 'details_opens_at'.trParams({'time': time}),
+      1 => 'details_opens_tomorrow_at'.trParams({'time': time}),
+      _ => 'details_opens_day_at'.trParams({
         'day': _weekdayName(at.weekday),
         'time': time,
       }),
@@ -237,13 +237,13 @@ class _DayRow extends StatelessWidget {
     final closed = ranges.isEmpty;
     final allDay =
         ranges.length == 1 &&
-        ranges.first.startMinute == 0 &&
-        ranges.first.endMinute >= TimeRange.minutesPerDay;
+            ranges.first.startMinute == 0 &&
+            ranges.first.endMinute >= TimeRange.minutesPerDay;
 
     final hoursText = closed
-        ? 'Closed'.tr
+        ? 'details_closed'.tr
         : allDay
-        ? 'Open 24 hours'.tr
+        ? 'details_open_24_hours'.tr
         : ranges.map((r) => _formatRange(context, r)).join('\n');
 
     final weight = isToday ? FontWeight.w700 : FontWeight.w400;
@@ -260,7 +260,7 @@ class _DayRow extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              isToday ? '$dayName · ${'Today'.tr}' : dayName,
+              isToday ? '$dayName · ${'details_today'.tr}' : dayName,
               style: AttractionsTextStyles.bodyMd.copyWith(
                 fontWeight: weight,
                 color: AttractionsColors.onSurface,
@@ -319,7 +319,7 @@ class _RawContent extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'As published'.tr,
+                  'details_as_published'.tr,
                   style: AttractionsTextStyles.labelMd.copyWith(
                     color: AttractionsColors.onSurfaceVariant,
                   ),
@@ -390,7 +390,7 @@ class _LoadingContent extends StatelessWidget {
     );
 
     return Semantics(
-      label: 'Loading opening hours'.tr,
+      label: 'details_loading_hours'.tr,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(

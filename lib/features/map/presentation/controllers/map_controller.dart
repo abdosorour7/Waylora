@@ -236,7 +236,7 @@ class MapController extends GetxController {
       }
 
       if (origin == null) {
-        showAppSnackbar('Enable GPS location to calculate a route');
+        showAppSnackbar('map_enable_gps'.tr);
         return;
       }
 
@@ -274,16 +274,16 @@ class MapController extends GetxController {
     if (visitList.isSaved(attraction.id)) {
       visitList.remove(attraction.id);
       _notificationService.resetSessionFor(attraction.id);
-      showAppSnackbar('Removed from My Visit List');
+      showAppSnackbar('map_removed'.tr);
     } else if (visitList.add(attraction)) {
       _notificationService.resetSessionFor(attraction.id);
-      showAppSnackbar('Saved to My Visit List');
+      showAppSnackbar('map_saved'.tr);
       final currentLoc = userLocation.value;
       if (currentLoc != null) {
         unawaited(_evaluateProximity(currentLoc));
       }
     } else {
-      showAppSnackbar('Sign in to save places to your list');
+      showAppSnackbar('map_signin_to_save'.tr);
     }
   }
 

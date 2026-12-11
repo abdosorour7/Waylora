@@ -1,10 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
 
 class HomeHeader extends StatelessWidget {
-  final String location;
+  final String? location;
   final String? userName;
   final bool hasUnreadNotifications;
   final VoidCallback? onNotificationTap;
@@ -12,7 +13,7 @@ class HomeHeader extends StatelessWidget {
 
   const HomeHeader({
     super.key,
-    this.location = 'Cairo, Egypt',
+    this.location,
     this.userName,
     this.hasUnreadNotifications = true,
     this.onNotificationTap,
@@ -21,9 +22,9 @@ class HomeHeader extends StatelessWidget {
 
   String _timeGreeting() {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
+    if (hour < 12) return 'home_good_morning';
+    if (hour < 17) return 'home_good_afternoon';
+    return 'home_good_evening';
   }
 
   String _resolveDisplayName() {
@@ -33,7 +34,7 @@ class HomeHeader extends StatelessWidget {
 
     final user = FirebaseAuth.instance.currentUser;
     if (user == null || user.isAnonymous) {
-      return 'Guest';
+      return 'home_guest'.tr;
     }
 
     final displayName = user.displayName?.trim();
@@ -49,12 +50,12 @@ class HomeHeader extends StatelessWidget {
       }
     }
 
-    return 'Explorer';
+    return 'home_explorer'.tr;
   }
 
   @override
   Widget build(BuildContext context) {
-    final greeting = '${_timeGreeting()}, ${_resolveDisplayName()}';
+    final greeting = _timeGreeting().trParams({'name': _resolveDisplayName()});
 
     return Row(
       children: [
@@ -63,7 +64,7 @@ class HomeHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                location,
+                location ?? 'home_default_location'.tr,
                 style: AttractionsTextStyles.bodySm,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -100,9 +101,9 @@ class HomeHeader extends StatelessWidget {
               ),
             ),
             if (hasUnreadNotifications)
-              Positioned(
+              PositionedDirectional(
                 top: 8,
-                right: 10,
+                end: 10,
                 child: Container(
                   width: 8,
                   height: 8,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
 
@@ -49,14 +50,14 @@ class WeatherBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "It's $temperatureCelsius°C today",
+                      'home_weather_today'.trParams({'temp': '$temperatureCelsius'}),
                       style: AttractionsTextStyles.titleSm.copyWith(
                         color: AttractionsColors.onAccentContainer,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Try these cool indoor places nearby',
+                      'home_weather_try_indoor'.tr,
                       style: AttractionsTextStyles.bodySm.copyWith(
                         color: AttractionsColors.onAccentContainer.withValues(
                           alpha: 0.9,

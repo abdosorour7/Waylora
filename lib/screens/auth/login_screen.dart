@@ -33,14 +33,14 @@ class LoginScreen extends StatelessWidget {
                     const SizedBox(height: AppSpacing.sm,),
 
                     Text(
-                      'Welcome Back!',
+                      'auth_welcome_back'.tr,
                       style: AppTextStyles.headlineLarge,
                     ),
 
                     const SizedBox(height: AppSpacing.sm,),
 
                     Text(
-                      'Log in to continue exploring the world.',
+                      'auth_login_subtitle'.tr,
                       style: AppTextStyles.bodyMedium.copyWith(
                           color: AppColors.textSecondary
                       ),
@@ -52,9 +52,9 @@ class LoginScreen extends StatelessWidget {
                       controller: controller.emailController,
                       keyboardType: TextInputType.emailAddress,
                       autofillHints: const [AutofillHints.email],
-                      decoration: const InputDecoration(
-                        labelText: 'Email Address',
-                        prefixIcon: Icon(Icons.email_outlined),
+                      decoration: InputDecoration(
+                        labelText: 'auth_email_label'.tr,
+                        prefixIcon: const Icon(Icons.email_outlined),
                       ),
                       validator: controller.validateEmail,
                     ),
@@ -67,7 +67,7 @@ class LoginScreen extends StatelessWidget {
                           obscureText: !controller.isPasswordVisible.value,
                           autofillHints: const [AutofillHints.password],
                           decoration: InputDecoration(
-                            labelText: 'Password',
+                            labelText: 'auth_password_label'.tr,
                             prefixIcon: const Icon(Icons.lock_outline),
                             suffixIcon: IconButton(
                               onPressed: controller.togglePasswordVisibility,
@@ -84,12 +84,12 @@ class LoginScreen extends StatelessWidget {
                     const SizedBox(height: AppSpacing.sm,),
 
                     Align(
-                      alignment: Alignment.centerRight,
+                      alignment: AlignmentDirectional.centerEnd,
                       child: TextButton(
                         onPressed: () {
                           Get.to(() => ForgotPasswordScreen());
                         },
-                        child: const Text('Forgot Password?'),
+                        child: Text('auth_forgot_password_q'.tr),
                       ),
                     ),
 
@@ -101,7 +101,7 @@ class LoginScreen extends StatelessWidget {
                           child: ElevatedButton(
                               onPressed: controller.isGoogleLoading.value ||
                                   controller.isGuestLoading.value ||
-                              controller.isLoading.value
+                                  controller.isLoading.value
                                   ? null
                                   : controller.login,
                               child: controller.isLoading.value ?
@@ -111,7 +111,7 @@ class LoginScreen extends StatelessWidget {
                                   strokeWidth: 2,
                                   color: AppColors.onPrimary,
                                 ),
-                              ) : const Text('Login')
+                              ) : Text('auth_login_btn'.tr)
                           ),
                         )),
 
@@ -145,9 +145,9 @@ class LoginScreen extends StatelessWidget {
                                 width: 22,
                               ),
                               const SizedBox(width: 12),
-                              const Flexible(
+                              Flexible(
                                 child: Text(
-                                  'Continue with Google',
+                                  'auth_continue_google'.tr,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
@@ -162,18 +162,18 @@ class LoginScreen extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       child: TextButton(
-                          onPressed: controller.isLoading.value ||
-                          controller.isGoogleLoading.value ||
-                          controller.isGuestLoading.value
-                          ? null : controller.signInAsGuest,
-                          child: controller.isGuestLoading.value
-                      ? const SizedBox(
-                            height: 22,
-                            width: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                            ),
-                          ): const Text('Continue as Guest'),
+                        onPressed: controller.isLoading.value ||
+                            controller.isGoogleLoading.value ||
+                            controller.isGuestLoading.value
+                            ? null : controller.signInAsGuest,
+                        child: controller.isGuestLoading.value
+                            ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                          ),
+                        ): Text('auth_continue_guest'.tr),
                       ),
                     ),
 
@@ -184,12 +184,12 @@ class LoginScreen extends StatelessWidget {
                         alignment: WrapAlignment.center,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text("Don't have an account?",
+                          Text('auth_no_account'.tr,
                             style: AppTextStyles.bodyMedium,),
                           TextButton(
                             onPressed: () {
                               Get.off(() => RegisterScreen());
-                            }, child: const Text('Create Account'),
+                            }, child: Text('auth_create_account'.tr),
                           )
                         ],
                       ),

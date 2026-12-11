@@ -30,7 +30,7 @@ class RegisterController extends GetxController {
     if (value == null || value
         .trim()
         .isEmpty) {
-      return 'Please enter your first name.';
+      return 'auth_enter_first_name'.tr;
     }
     return null;
   }
@@ -39,49 +39,49 @@ class RegisterController extends GetxController {
     if (value == null || value
         .trim()
         .isEmpty) {
-      return 'Please enter your last name';
+      return 'auth_enter_last_name'.tr;
     }
     return null;
   }
 
   String? validateEmail(String? value) {
     if(value == null || value.trim().isEmpty) {
-      return 'Please enter your email.';
+      return 'auth_enter_email'.tr;
     }
 
     final emailRegex = RegExp(
-        r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
     );
 
     if(!emailRegex.hasMatch(value.trim())) {
-      return 'Please enter a valid email.';
+      return 'auth_enter_valid_email'.tr;
     }
     return null;
   }
 
   String? validatePassword(String? value) {
     if(value == null || value.isEmpty) {
-      return 'Please enter your password.';
+      return 'auth_enter_password'.tr;
     }
 
     if(value.length < 8) {
-      return 'Password must be at least 8 characters.';
+      return 'auth_pw_min_length'.tr;
     }
 
     if (!RegExp(r'[A-Z]').hasMatch(value)) {
-      return 'Password must contain an uppercase letter.';
+      return 'auth_pw_uppercase'.tr;
     }
 
     if(!RegExp(r'[a-z]').hasMatch(value)) {
-      return 'Password must contain an lowercase letter.';
+      return 'auth_pw_lowercase'.tr;
     }
 
     if (!RegExp(r'[0-9]').hasMatch(value)) {
-      return 'Password must contain a number.' ;
+      return 'auth_pw_number'.tr ;
     }
 
     if (!RegExp(r'[A-Za-z0-9\s]').hasMatch(value)) {
-      return 'Password must contain a special character.';
+      return 'auth_pw_special'.tr;
     }
 
     return null;
@@ -89,11 +89,11 @@ class RegisterController extends GetxController {
 
   String? validateConfirmPassword(String? value) {
     if(value == null || value.isEmpty) {
-      return 'Please confirm your password.';
+      return 'auth_confirm_password_prompt'.tr;
     }
 
     if(value != passwordController.text) {
-      return 'Password does not match.';
+      return 'auth_pw_mismatch'.tr;
     }
 
     return null;
@@ -114,7 +114,7 @@ class RegisterController extends GetxController {
           password: passwordController.text.trim());
 
       Get.off(
-          () => EmailVerificationScreen(),
+            () => EmailVerificationScreen(),
       );
 
       // Get.snackbar(
@@ -127,7 +127,7 @@ class RegisterController extends GetxController {
 
     } catch (e) {
       Get.snackbar(
-        'Registration Failed',
+        'auth_register_failed_title'.tr,
         e.toString().replaceFirst('Exception: ', ''),
         backgroundColor: AppColors.error,
         colorText: Colors.white,

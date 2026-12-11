@@ -26,7 +26,7 @@ class AttractionDetailsScreen extends GetView<AttractionDetailsController> {
     return Scaffold(
       backgroundColor: AttractionsColors.surface,
       bottomNavigationBar: Obx(
-        () => DetailsActionBar(
+            () => DetailsActionBar(
           isSaved: controller.isSaved,
           onToggleSaved: controller.toggleSaved,
           onDirections: controller.openDirections,
@@ -48,16 +48,16 @@ class AttractionDetailsScreen extends GetView<AttractionDetailsController> {
             sliver: SliverList.list(
               children: [
                 Obx(
-                  () => DetailsTitleSection(
+                      () => DetailsTitleSection(
                     attraction: attraction,
                     isOpenNow: controller.isOpenNow,
                   ),
                 ),
                 const SizedBox(height: _sectionSpacing),
                 DetailsSection(
-                  title: 'Opening hours'.tr,
+                  title: 'details_section_hours'.tr,
                   child: Obx(
-                    () => OpeningHoursCard(
+                        () => OpeningHoursCard(
                       status: controller.detailsStatus.value,
                       hours: controller.openingHours,
                       rawHours: controller.details.value?.rawOpeningHours,
@@ -68,9 +68,9 @@ class AttractionDetailsScreen extends GetView<AttractionDetailsController> {
                 ),
                 const SizedBox(height: _sectionSpacing),
                 DetailsSection(
-                  title: 'Ticket prices'.tr,
+                  title: 'details_section_prices'.tr,
                   child: Obx(
-                    () => TicketPricesCard(
+                        () => TicketPricesCard(
                       isLoading: controller.isLoadingPrices.value,
                       prices: controller.ticketPrices.value,
                       hasEntryFee: controller.hasEntryFee,
@@ -80,9 +80,9 @@ class AttractionDetailsScreen extends GetView<AttractionDetailsController> {
                 ),
                 const SizedBox(height: _sectionSpacing),
                 DetailsSection(
-                  title: 'About'.tr,
+                  title: 'details_section_about'.tr,
                   child: Obx(
-                    () => DetailsAboutSection(
+                        () => DetailsAboutSection(
                       description: attraction.description,
                       isExpanded: controller.isDescriptionExpanded.value,
                       onToggle: controller.toggleDescription,
@@ -91,9 +91,9 @@ class AttractionDetailsScreen extends GetView<AttractionDetailsController> {
                 ),
                 const SizedBox(height: _sectionSpacing),
                 DetailsSection(
-                  title: 'Location'.tr,
+                  title: 'details_section_location'.tr,
                   child: Obx(
-                    () => DetailsLocationCard(
+                        () => DetailsLocationCard(
                       attraction: attraction,
                       onCopyAddress: controller.copyAddress,
                       phone: controller.phone,
@@ -134,13 +134,13 @@ class _AttractionNotFound extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Attraction not found'.tr,
+                'details_not_found_title'.tr,
                 style: AttractionsTextStyles.titleMd,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
-                'Go back and pick a place to see its details.'.tr,
+                'details_not_found_body'.tr,
                 style: AttractionsTextStyles.bodyMd.copyWith(
                   color: AttractionsColors.onSurfaceVariant,
                 ),
@@ -152,7 +152,7 @@ class _AttractionNotFound extends StatelessWidget {
                 style: FilledButton.styleFrom(
                   backgroundColor: AttractionsColors.primary,
                 ),
-                child: Text('Go back'.tr),
+                child: Text('details_go_back'.tr),
               ),
             ],
           ),

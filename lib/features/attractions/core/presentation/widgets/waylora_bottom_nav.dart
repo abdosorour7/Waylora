@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
 
@@ -9,22 +10,22 @@ class WayloraBottomNav extends StatelessWidget {
   const WayloraBottomNav({super.key, this.currentIndex = 0, this.onTap});
 
   static const _items = [
-    (icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'Home'),
-    (icon: Icons.map_outlined, activeIcon: Icons.map_rounded, label: 'Map'),
+    (icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'nav_home'),
+    (icon: Icons.map_outlined, activeIcon: Icons.map_rounded, label: 'nav_map'),
     (
-      icon: Icons.checklist_outlined,
-      activeIcon: Icons.checklist_rounded,
-      label: 'My List',
+    icon: Icons.checklist_outlined,
+    activeIcon: Icons.checklist_rounded,
+    label: 'nav_my_list',
     ),
     (
-      icon: Icons.book_outlined,
-      activeIcon: Icons.book_rounded,
-      label: 'Journal',
+    icon: Icons.book_outlined,
+    activeIcon: Icons.book_rounded,
+    label: 'nav_journal',
     ),
     (
-      icon: Icons.person_outline,
-      activeIcon: Icons.person_rounded,
-      label: 'Profile',
+    icon: Icons.person_outline,
+    activeIcon: Icons.person_rounded,
+    label: 'nav_profile',
     ),
   ];
 
@@ -80,7 +81,7 @@ class WayloraBottomNav extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        item.label,
+                        item.label.tr,
                         style: AttractionsTextStyles.labelSm.copyWith(
                           color: isActive
                               ? AttractionsColors.primary

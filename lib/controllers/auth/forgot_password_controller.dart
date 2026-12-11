@@ -14,13 +14,13 @@ class ForgotPasswordController extends GetxController{
 
   String? validateEmail(String? value) {
     if(value == null || value.trim().isEmpty) {
-      return 'Please enter your email.';
+      return 'auth_enter_email'.tr;
     }
-    
+
     final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
     if(!emailRegex.hasMatch(value.trim())) {
-      return 'Please enter a valid email.';
+      return 'auth_enter_valid_email'.tr;
     }
 
     return null;
@@ -38,16 +38,16 @@ class ForgotPasswordController extends GetxController{
           email: emailController.text.trim());
 
       Get.snackbar(
-        'Email Sent',
-        'If an account exists for this email, you can use the password reset link sent to it.',
+        'auth_email_sent_title'.tr,
+        'auth_reset_sent_msg'.tr,
         backgroundColor: AppColors.success,
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (e) {
       Get.snackbar(
-        'Request Failed',
-        'Unable to process your request. Please try again later.',
+        'auth_request_failed_title'.tr,
+        'auth_request_failed_msg'.tr,
         backgroundColor: AppColors.error,
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,

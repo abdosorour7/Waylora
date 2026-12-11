@@ -71,7 +71,7 @@ class AttractionsController extends GetxController {
       searchResults.assignAll(items);
     } catch (e) {
       if (e is DioException && CancelToken.isCancel(e)) return;
-      errorMessage.value = 'Could not load attractions. Pull to refresh.';
+      errorMessage.value = 'home_error_load';
     } finally {
       isLoading.value = false;
     }
@@ -91,7 +91,7 @@ class AttractionsController extends GetxController {
       searchResults.assignAll(items);
     } catch (e) {
       if (e is DioException && CancelToken.isCancel(e)) return;
-      errorMessage.value = 'Search failed. Please try again.';
+      errorMessage.value = 'home_error_search';
     } finally {
       isLoading.value = false;
     }
@@ -161,7 +161,7 @@ class AttractionsController extends GetxController {
     final filtered = source.where((place) {
       final matchesCategory =
           selectedCategory.value == 'All' ||
-          place.category == selectedCategory.value;
+              place.category == selectedCategory.value;
       final matchesOpen = !openNowOnly.value || place.isOpenNow;
       final matchesIndoor = !indoorOnly.value || place.isIndoor;
       return matchesCategory && matchesOpen && matchesIndoor;

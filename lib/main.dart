@@ -16,7 +16,12 @@ import 'package:get/get.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:app_links/app_links.dart';
 import 'package:waylora/screens/auth/login_screen.dart';
-
+import 'package:waylora/services/app_prefs.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'core/localization/app_translations.dart';
+import 'core/localization/locale_controller.dart';
+import 'features/onboarding/presentation/onboarding_routes.dart';
+import 'features/settings/presentation/settings_routes.dart';
 import 'theme/app_theme.dart';
 
 final AppLinks _appLinks = AppLinks();
@@ -34,7 +39,21 @@ Future<void> main() async {
   await spatialRepository.init();
   Get.put<SpatialRepository>(spatialRepository, permanent: true);
 
+  final prefs = await Get.putAsync<AppPrefs>(
+        () => AppPrefs().init(),
+    permanent: true,
+  );
+  Get.put<LocaleController>(LocaleController(prefs), permanent: true);
+
   runApp(const MyApp());
+}
+
+String _initialRoute() {
+  final prefs = Get.find<AppPrefs>();
+  if (!prefs.hasChosenLanguage) return OnboardingRoutes.language;
+  if (!prefs.onboardingDone) return OnboardingRoutes.onboarding;
+  if (!prefs.interestsDone) return OnboardingRoutes.interests;
+  return '/login';
 }
 
 class MyApp extends StatefulWidget {
@@ -127,9 +146,22 @@ class _MyAppState extends State<MyApp> {
       title: 'Waylora',
       theme: AppTheme.lightTheme,
       themeMode: ThemeMode.light,
-      home: LoginScreen(),
+      translations: AppTranslations(),
+      locale: Get.find<LocaleController>().locale.value,
+      fallbackLocale: LocaleController.fallbackLocale,
+      supportedLocales: LocaleController.supportedLocales,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      //home: LoginScreen(),
+      initialRoute: _initialRoute(),
       initialBinding: VisitListBinding(),
       getPages: [
+        GetPage(name: '/login', page: () => LoginScreen()),
+        ...OnboardingRoutes.pages,
+        ...SettingsRoutes.pages,
         GetPage(
           name: '/home',
           page: () => const HomeScreen(

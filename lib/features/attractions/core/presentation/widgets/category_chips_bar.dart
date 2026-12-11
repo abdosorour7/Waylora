@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
 
@@ -77,7 +78,7 @@ class CategoryChipsBar extends StatelessWidget {
                       const SizedBox(width: 6),
                     ],
                     Text(
-                      category,
+                      'category_$category'.tr,
                       style: AttractionsTextStyles.labelMd.copyWith(
                         color: isSelected
                             ? AttractionsColors.onPrimary

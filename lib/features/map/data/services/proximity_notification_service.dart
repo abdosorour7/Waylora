@@ -137,9 +137,11 @@ class ProximityNotificationService {
           content: NotificationContent(
             id: site.id.hashCode & 0x7fffffff,
             channelKey: channelKey,
-            title: 'Nearby attraction',
-            body:
-            "You're ${roundedMeters}m from ${site.name} - tap to see details",
+            title: 'map_notif_title'.tr,
+            body: 'map_notif_body'.trParams({
+              'm': '$roundedMeters',
+              'name': site.name,
+            }),
             largeIcon: hasNetworkImage ? site.imageUrl : null,
             roundedLargeIcon: true,
             notificationLayout: NotificationLayout.Default,
@@ -151,13 +153,13 @@ class ProximityNotificationService {
           actionButtons: [
             NotificationActionButton(
               key: 'SEE_DETAILS',
-              label: 'See details',
+              label: 'map_notif_see_details'.tr,
               actionType: ActionType.Default,
               autoDismissible: false,
             ),
             NotificationActionButton(
               key: 'ASK_GUIDE',
-              label: 'Ask the guide',
+              label: 'map_notif_ask_guide'.tr,
               actionType: ActionType.Default,
               autoDismissible: false,
             ),

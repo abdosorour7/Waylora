@@ -62,7 +62,7 @@ class DetailsAboutSection extends StatelessWidget {
                   foregroundColor: AttractionsColors.primary,
                   textStyle: AttractionsTextStyles.labelLg,
                 ),
-                child: Text(isExpanded ? 'Show less'.tr : 'Read more'.tr),
+                child: Text(isExpanded ? 'details_show_less'.tr : 'details_read_more'.tr),
               ),
           ],
         );
