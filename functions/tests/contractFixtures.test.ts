@@ -4,7 +4,7 @@ import { FakeProvider } from '../src/providers/fakeProvider.js';
 import type { ChatResponse } from '../src/schemas/chat.js';
 import { chatRequestSchema } from '../src/schemas/chat.js';
 import { handleChat } from '../src/services/chatService.js';
-import { toPlace } from '../src/services/geoapifyPlaces.js';
+import { toPlace } from '../src/services/openTripMapPlaces.js';
 import { COMPLETE_PREFS, json, NOW } from './helpers.js';
 
 /**
@@ -37,15 +37,7 @@ const itinerary = {
 
 /** A map-database place, as the server builds it from a Geoapify result. */
 export const MAP_PLACE = toPlace(
-  {
-    place_id: '51f0ad4f3a1c4c3f40598c7a6a6e6c0c3e40f00103f9014d2b1c0a00000000',
-    name: 'Bab Zuweila',
-    lat: 30.04291,
-    lon: 31.25787,
-    categories: ['tourism.sights', 'heritage'],
-    formatted: 'Bab Zuweila, Al Darb Al Ahmar, Cairo, Egypt',
-    datasource: { raw: { 'name:en': 'Bab Zuweila', 'name:ar': 'باب زويلة' } },
-  },
+  { xid: 'W29973707', name: 'Blue Mosque', rate: 7, kinds: 'religion,mosques', point: { lat: 30.03984, lon: 31.25979 } },
   'cairo',
 )!;
 
@@ -99,7 +91,7 @@ async function fixtures(): Promise<Record<string, ChatResponse>> {
   const tripWithMapPlace = await respond(
     {
       intent: 'plan_trip',
-      reply: 'A day in Islamic Cairo. The Bab Zuweila ticket price is not confirmed.',
+      reply: 'A day in Islamic Cairo. The Blue Mosque ticket price is not confirmed.',
       itinerary: {
         days: [
           {

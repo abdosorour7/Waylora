@@ -5,9 +5,9 @@ import 'package:waylora/features/attractions/core/data/models/attraction_model.d
 /// Resolves the assistant's place ids to the app's attractions.
 ///
 /// Curated places use the same slugs as [MockAttractionsDataSource]; a backend
-/// test keeps them in step. Map-database places (Geoapify) come with each trip's
-/// [TripPlan.places] and are added with [remember]; their attraction id is the
-/// Geoapify place id, so details and the Visit List work as for any place.
+/// test keeps them in step. Map-database places (OpenTripMap or Geoapify) come
+/// with each trip's [TripPlan.places] and are added with [remember]; their
+/// attraction id is the map database's own id, like the attractions screens use.
 class PlaceCatalog {
   PlaceCatalog([List<AttractionModel>? places])
     : _byId = {
@@ -41,7 +41,7 @@ class PlaceCatalog {
       _ => 'History',
     };
     return AttractionModel(
-      id: p.geoapifyId ?? p.placeId,
+      id: p.externalId ?? p.placeId,
       name: p.name,
       category: category,
       subtitleCategory: switch (category) {

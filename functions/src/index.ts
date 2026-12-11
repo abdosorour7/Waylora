@@ -10,6 +10,7 @@ const AI_MODEL = defineString('AI_MODEL');
 const AI_DAILY_LIMIT = defineInt('AI_DAILY_LIMIT', { default: 50 });
 const AI_GLOBAL_DAILY_LIMIT = defineInt('AI_GLOBAL_DAILY_LIMIT', { default: 2000 });
 const GEOAPIFY_API_KEY = defineString('GEOAPIFY_API_KEY', { default: '' });
+const OPENTRIPMAP_API_KEY = defineString('OPENTRIPMAP_API_KEY', { default: '' });
 
 initializeApp();
 
@@ -24,6 +25,7 @@ function getApp() {
       perUserDailyLimit: AI_DAILY_LIMIT.value(),
       globalDailyLimit: AI_GLOBAL_DAILY_LIMIT.value(),
       storage: 'firestore',
+      openTripMapApiKey: OPENTRIPMAP_API_KEY.value(),
       geoapifyApiKey: GEOAPIFY_API_KEY.value(),
     }),
     {

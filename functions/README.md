@@ -31,7 +31,8 @@ On Windows, if the emulator fails with `UnixDomainSockets.connect ... Invalid ar
 | `AI_DAILY_LIMIT` | param | 50 | Model requests per user per UTC day |
 | `AI_GLOBAL_DAILY_LIMIT` | param | 2000 | Model requests for the whole app per UTC day; a hard cost ceiling |
 | `AI_API_KEY` | secret | | `firebase functions:secrets:set AI_API_KEY` |
-| `GEOAPIFY_API_KEY` | param | empty | Adds Geoapify map places (see Deploy on Vercel); empty means curated places only |
+| `OPENTRIPMAP_API_KEY` | param | empty | Adds OpenTripMap places (see Deploy on Vercel) |
+| `GEOAPIFY_API_KEY` | param | empty | Fallback map source when OpenTripMap is not set; empty for both means curated places only |
 
 Copy `.env.example` to `.env` for params. For the functions emulator, put the key in `functions/.secret.local`. Never commit either file.
 
@@ -55,9 +56,9 @@ vercel env add AI_MODEL production  # gemini-3.1-flash-lite
 vercel deploy --prod
 ```
 
-Optional env vars: `GEOAPIFY_API_KEY`, `AI_DAILY_LIMIT`, `AI_GLOBAL_DAILY_LIMIT`, `FIREBASE_PROJECT_ID` (default `waylora-4a845`), and `FIREBASE_SERVICE_ACCOUNT`.
+Optional env vars: `OPENTRIPMAP_API_KEY`, `GEOAPIFY_API_KEY`, `AI_DAILY_LIMIT`, `AI_GLOBAL_DAILY_LIMIT`, `FIREBASE_PROJECT_ID` (default `waylora-4a845`), and `FIREBASE_SERVICE_ACCOUNT`.
 
-**Map places (`GEOAPIFY_API_KEY`):** besides the 6 curated places, the server loads up to 25 sights, museums, heritage sites and parks around central Cairo and up to 25 around Giza from Geoapify, caches them for 24 h per instance, and drops any that duplicate a curated place. The model sees them as one-line entries with unknown price and hours, and trips list them in `unknownCostPlaceIds`. Each gets a short stable id (`g_` + 10 hex of a hash of its Geoapify `place_id`); the trip's `places` array carries name, coordinates and the full `geoapifyId` so the app can show and save them. If Geoapify fails, chat continues with the curated places and logs `places.geoapify_failed`.
+**Map places (`OPENTRIPMAP_API_KEY`, else `GEOAPIFY_API_KEY`):** besides the 6 curated places, the server loads up to 30 notable places around central Cairo and 10 around Giza (OpenTripMap `rate=3`, heritage sites first; Geoapify has no ranking and is only a fallback). They are cached 24 h per instance; places a curated place covers (`coversKm`: the Sphinx is inside the Pyramids ticket) and near-duplicate spellings are dropped. The model sees them as one-line entries with unknown price and hours, and trips list them in `unknownCostPlaceIds`. Ids are short and stable (`o_` + the lower-cased OpenTripMap xid, or `g_` + a hash of the Geoapify id); the trip's `places` array carries name, coordinates, `externalId` and `externalSource` so the app can show and save them. If the source fails, chat continues with the curated places and logs `places.source_failed`.
 
 - **Without `FIREBASE_SERVICE_ACCOUNT`** (how it runs now): Firebase ID tokens are still verified against Google's public keys and the project id, so only signed-in users get answers. Quota and the request cache live in each server instance's memory, so limits are approximate and reset when Vercel recycles an instance, and revoked tokens are accepted until they expire (at most 1 h). Fine while the Gemini key is on the free tier, where overuse can only hit Google's rate limits, never a bill.
 - **With it** (service account JSON from Firebase Console → Project settings → Service accounts, raw or base64): quota and the cache use the Firestore collections below and revocation is checked. Set this before moving the Gemini key to the paid tier.

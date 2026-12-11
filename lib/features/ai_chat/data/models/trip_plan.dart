@@ -231,7 +231,8 @@ class TripPlace {
     required this.lat,
     required this.lng,
     required this.category,
-    this.geoapifyId,
+    this.externalId,
+    this.externalSource,
   });
 
   factory TripPlace.fromJson(Map<String, dynamic> json) => TripPlace(
@@ -241,7 +242,8 @@ class TripPlace {
     lat: (json['lat'] as num).toDouble(),
     lng: (json['lng'] as num).toDouble(),
     category: json['category'] as String,
-    geoapifyId: json['geoapifyId'] as String?,
+    externalId: json['externalId'] as String?,
+    externalSource: json['externalSource'] as String?,
   );
 
   final String placeId;
@@ -251,6 +253,10 @@ class TripPlace {
   final double lng;
   final String category;
 
-  /// Set for places from the map database (Geoapify); their prices are unknown.
-  final String? geoapifyId;
+  /// Id in the map database (an OpenTripMap xid or a Geoapify place id) for
+  /// places that are not in the curated list; their prices are unknown.
+  final String? externalId;
+
+  /// `opentripmap` or `geoapify`; null for curated places.
+  final String? externalSource;
 }

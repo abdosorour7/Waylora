@@ -1,6 +1,6 @@
 {
   "requestId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
-  "reply": "A day in Islamic Cairo. The Bab Zuweila ticket price is not confirmed.",
+  "reply": "A day in Islamic Cairo. The Blue Mosque ticket price is not confirmed.",
   "action": "trip_created",
   "missingFields": [],
   "preferences": {
@@ -43,13 +43,13 @@
             "verificationStatus": "estimated"
           },
           {
-            "placeId": "g_103e4821e2",
+            "placeId": "o_w29973707",
             "startTime": "12:30",
             "durationMinutes": 60,
             "note": null,
-            "travelMinutes": 15,
+            "travelMinutes": 20,
             "travelMode": "walk",
-            "distanceKm": 0.68,
+            "distanceKm": 0.91,
             "estimatedCost": null,
             "currency": "EGP",
             "verificationStatus": "unknown"
@@ -65,7 +65,7 @@
       "knownTotal": 0,
       "perPerson": 0,
       "unknownCostPlaceIds": [
-        "g_103e4821e2"
+        "o_w29973707"
       ],
       "budgetForGroup": 5000,
       "fitsBudget": null
@@ -74,8 +74,8 @@
       "Ticket prices are adult foreigner prices; student and child discounts are not applied.",
       "Travel times and ride-hailing costs are estimates from straight-line distance, not road routes.",
       "Getting to the first stop of each day, meals, and accommodation are not included.",
-      "Opening hours are not confirmed for: Khan el-Khalili Bazaar, Bab Zuweila.",
-      "Ticket prices are unknown for: Bab Zuweila; they are not in the total."
+      "Opening hours are not confirmed for: Khan el-Khalili Bazaar, Blue Mosque.",
+      "Ticket prices are unknown for: Blue Mosque; they are not in the total."
     ],
     "sources": [
       {
@@ -83,7 +83,7 @@
         "url": null
       },
       {
-        "placeId": "g_103e4821e2",
+        "placeId": "o_w29973707",
         "url": null
       }
     ],
@@ -95,23 +95,25 @@
         "lat": 30.0477,
         "lng": 31.2623,
         "category": "Market",
-        "geoapifyId": null
+        "externalId": null,
+        "externalSource": null
       },
       {
-        "placeId": "g_103e4821e2",
-        "name": "Bab Zuweila",
-        "nameAr": "باب زويلة",
-        "lat": 30.04291,
-        "lng": 31.25787,
-        "category": "History",
-        "geoapifyId": "51f0ad4f3a1c4c3f40598c7a6a6e6c0c3e40f00103f9014d2b1c0a00000000"
+        "placeId": "o_w29973707",
+        "name": "Blue Mosque",
+        "nameAr": "Blue Mosque",
+        "lat": 30.03984,
+        "lng": 31.25979,
+        "category": "Religious",
+        "externalId": "W29973707",
+        "externalSource": "opentripmap"
       }
     ]
   },
   "tripChange": null,
   "sources": [
     {
-      "placeId": "g_103e4821e2",
+      "placeId": "o_w29973707",
       "url": null
     },
     {

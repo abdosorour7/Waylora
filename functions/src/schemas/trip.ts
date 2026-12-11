@@ -59,7 +59,9 @@ export const placeRefSchema = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
   category: z.string().max(40),
-  geoapifyId: z.string().max(300).nullable(),
+  /** Map-database id (OpenTripMap xid or Geoapify place_id); null for curated places. */
+  externalId: z.string().max(300).nullable(),
+  externalSource: z.enum(['opentripmap', 'geoapify']).nullable(),
 });
 
 export const tripPlanSchema = z.object({

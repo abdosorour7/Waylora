@@ -264,7 +264,7 @@ export function catalogFor(request: ChatRequest, mapPlaces: Place[]): PlaceCatal
   const prompt = [...curatedCatalog.promptPlaces, ...mapPlaces];
   const known = new Set(prompt.map((p) => p.id));
   const fromDraft: Place[] = (request.context.tripDraft?.places ?? [])
-    .filter((r) => !known.has(r.placeId) && r.geoapifyId)
+    .filter((r) => !known.has(r.placeId) && r.externalSource)
     .map((r) => ({
       id: r.placeId,
       name: r.name,
@@ -277,7 +277,9 @@ export function catalogFor(request: ChatRequest, mapPlaces: Place[]): PlaceCatal
       lat: r.lat,
       lng: r.lng,
       indoor: false,
-      geoapifyId: r.geoapifyId,
+      coversKm: 0.3,
+      externalId: r.externalId,
+      externalSource: r.externalSource,
       ticket: { currency: 'EGP', status: 'unknown', source: null, retrievedAt: null },
       openingHours: { value: null, status: 'unknown', source: null, retrievedAt: null },
     }));

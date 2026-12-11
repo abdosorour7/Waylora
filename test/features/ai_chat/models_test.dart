@@ -125,19 +125,19 @@ void main() {
       fixture('chat_trip_with_map_place.json')['tripDraft']
           as Map<String, dynamic>,
     );
-    final map = trip.places.singleWhere((p) => p.geoapifyId != null);
+    final map = trip.places.singleWhere((p) => p.externalId != null);
     final catalog = PlaceCatalog();
     expect(catalog.find(map.placeId), isNull);
 
     catalog.remember(trip.places);
     final place = catalog.find(map.placeId)!;
-    expect(place.name, 'Bab Zuweila');
+    expect(place.name, 'Blue Mosque');
     expect(
       place.id,
-      map.geoapifyId,
-      reason: 'details and Visit List use the Geoapify id',
+      map.externalId,
+      reason: 'details and Visit List use the map database id',
     );
-    expect(catalog.attractionIdOf(map.placeId), map.geoapifyId);
+    expect(catalog.attractionIdOf(map.placeId), map.externalId);
     expect(catalog.attractionIdOf('khan_el_khalili'), 'khan_el_khalili');
     expect(trip.costSummary.unknownCostPlaceIds, [map.placeId]);
   });

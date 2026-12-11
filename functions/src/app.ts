@@ -5,7 +5,7 @@ import { ProviderError, type LlmProvider } from './providers/llmProvider.js';
 import { chatRequestSchema } from './schemas/chat.js';
 import { handleChat, newMetrics } from './services/chatService.js';
 import type { QuotaStore } from './services/quota.js';
-import type { PlaceSource } from './services/geoapifyPlaces.js';
+import type { PlaceSource } from './services/mapPlaces.js';
 import type { RequestCache } from './services/requestCache.js';
 
 export interface Logger {

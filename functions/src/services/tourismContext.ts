@@ -16,8 +16,11 @@ const placeSchema = z.object({
   lat: z.number(),
   lng: z.number(),
   indoor: z.boolean(),
-  /** Geoapify place_id for places from the map database; null for the curated dataset. */
-  geoapifyId: z.string().nullable().default(null),
+  /** Map places closer than this are part of this place (one ticket) and are dropped. */
+  coversKm: z.number().positive().default(0.3),
+  /** Id in the map database a place came from; null for the curated dataset. */
+  externalId: z.string().nullable().default(null),
+  externalSource: z.enum(['opentripmap', 'geoapify']).nullable().default(null),
   ticket: z.object({
     currency: z.string(),
     free: z.boolean().optional(),
@@ -98,7 +101,7 @@ function describeTicket(t: Place['ticket']): string {
 export function formatPlacesForPrompt(places: Place[]): string {
   return places
     .map((p) =>
-      p.geoapifyId
+      p.externalSource
         ? // Map-database places: one line, no description, price unknown.
           `- id=${p.id} | ${p.name}${p.nameAr !== p.name ? ` / ${p.nameAr}` : ''} | ${p.area} @${p.lat},${p.lng} | ${p.category} | ${p.indoor ? 'indoor' : 'outdoor'} | ticket price: UNKNOWN; opening hours: ${p.openingHours.value ?? 'UNKNOWN'}`
         :

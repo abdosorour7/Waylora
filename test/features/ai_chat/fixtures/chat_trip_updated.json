@@ -150,7 +150,8 @@
         "lat": 30.0478,
         "lng": 31.2336,
         "category": "Museums",
-        "geoapifyId": null
+        "externalId": null,
+        "externalSource": null
       },
       {
         "placeId": "khan_el_khalili",
@@ -159,7 +160,8 @@
         "lat": 30.0477,
         "lng": 31.2623,
         "category": "Market",
-        "geoapifyId": null
+        "externalId": null,
+        "externalSource": null
       },
       {
         "placeId": "al_azhar_park",
@@ -168,7 +170,8 @@
         "lat": 30.0406,
         "lng": 31.2647,
         "category": "Nature",
-        "geoapifyId": null
+        "externalId": null,
+        "externalSource": null
       },
       {
         "placeId": "giza_pyramids",
@@ -177,7 +180,8 @@
         "lat": 29.9792,
         "lng": 31.1342,
         "category": "History",
-        "geoapifyId": null
+        "externalId": null,
+        "externalSource": null
       },
       {
         "placeId": "citadel_of_saladin",
@@ -186,7 +190,8 @@
         "lat": 30.0299,
         "lng": 31.2611,
         "category": "History",
-        "geoapifyId": null
+        "externalId": null,
+        "externalSource": null
       }
     ]
   },

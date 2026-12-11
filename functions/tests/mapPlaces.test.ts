@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { FakeProvider } from '../src/providers/fakeProvider.js';
 import { chatRequestSchema } from '../src/schemas/chat.js';
 import { catalogFor, handleChat } from '../src/services/chatService.js';
-import { dedupe, GeoapifyPlaceSource, shortId, toPlace } from '../src/services/geoapifyPlaces.js';
+import { GeoapifyPlaceSource, shortId, toPlace } from '../src/services/geoapifyPlaces.js';
+import { dedupe } from '../src/services/mapPlaces.js';
+import * as otm from '../src/services/openTripMapPlaces.js';
 import { COMPLETE_PREFS, body, json, NOW, setup } from './helpers.js';
 
 const feature = (props: Record<string, unknown>) => ({ properties: props });
@@ -31,7 +33,8 @@ describe('toPlace', () => {
       nameAr: 'باب زويلة',
       area: 'cairo',
       category: 'History',
-      geoapifyId: 'abc123',
+      externalId: 'abc123',
+      externalSource: 'geoapify',
       ticket: { status: 'unknown' },
       openingHours: { value: 'Mo-Su 09:00-17:00', status: 'estimated' },
     });
@@ -53,12 +56,65 @@ describe('toPlace', () => {
 });
 
 describe('dedupe', () => {
+  it('drops map places inside a curated place, like the Sphinx inside the Pyramids ticket', () => {
+    const sphinx = otm.toPlace({ xid: 'N1', name: 'Sphinx Temple', rate: 7, kinds: 'historic', point: { lat: 29.9753, lon: 31.1376 } }, 'giza')!;
+    const gem = otm.toPlace({ xid: 'W652382736', name: 'Grand Egyptian Museum', rate: 7, kinds: 'museums', point: { lat: 29.9946, lon: 31.1199 } }, 'giza')!;
+    expect(dedupe([sphinx, gem]).map((p) => p.name)).toEqual(['Grand Egyptian Museum']);
+  });
+
+  it('treats two spellings a few metres apart as one place', () => {
+    const a = otm.toPlace({ xid: 'W1', name: 'Mosque of Taghribirdi', rate: 3, kinds: 'religion', point: { lat: 30.0368, lon: 31.2552 } }, 'cairo')!;
+    const b = otm.toPlace({ xid: 'W2', name: 'Mosque of Taghribardi', rate: 3, kinds: 'religion', point: { lat: 30.03682, lon: 31.25522 } }, 'cairo')!;
+    expect(dedupe([a, b])).toEqual([a]);
+  });
+
   it('drops map places that are curated places or repeat a name', () => {
     const nearMuseum = toPlace({ ...BAB_ZUWEILA, place_id: 'x1', name: 'Museum of Egyptian Antiquities', datasource: {}, lat: 30.0478, lon: 31.2337 }, 'cairo')!;
     const sameName = toPlace({ ...BAB_ZUWEILA, place_id: 'x2', name: 'Pyramids of Giza', datasource: {}, lat: 29.0, lon: 31.0 }, 'giza')!;
     const bab = toPlace(BAB_ZUWEILA, 'cairo')!;
     const babAgain = toPlace({ ...BAB_ZUWEILA, place_id: 'x3' }, 'cairo')!;
     expect(dedupe([nearMuseum, sameName, bab, babAgain]).map((p) => p.name)).toEqual(['Bab Zuweila']);
+  });
+});
+
+describe('OpenTripMap', () => {
+  it('maps a result to a place with a short id from its xid and unknown price', () => {
+    const place = otm.toPlace(
+      { xid: 'R74081', name: 'Mosque of Ibn Tulun', rate: 7, kinds: 'religion,mosques', point: { lat: 30.02879, lon: 31.24944 } },
+      'cairo',
+    )!;
+    expect(place).toMatchObject({
+      id: 'o_r74081',
+      name: 'Mosque of Ibn Tulun',
+      category: 'Religious',
+      externalId: 'R74081',
+      externalSource: 'opentripmap',
+      ticket: { status: 'unknown' },
+    });
+  });
+
+  it('skips street labels, skyscrapers and unnamed results', () => {
+    const at = { point: { lat: 30.05, lon: 31.24 }, rate: 3 };
+    expect(otm.toPlace({ ...at, xid: 'Q1', name: 'talaat', kinds: 'cultural' }, 'cairo')).toBeNull();
+    expect(otm.toPlace({ ...at, xid: 'Q2', name: 'Belmont Building', kinds: 'skyscrapers,architecture' }, 'cairo')).toBeNull();
+    expect(otm.toPlace({ ...at, xid: 'Q3', name: '', kinds: 'historic' }, 'cairo')).toBeNull();
+  });
+
+  it('ranks heritage sites first and asks for the notable tier only', async () => {
+    const fetchFn = vi.fn(async () =>
+      new Response(
+        JSON.stringify([
+          { xid: 'W1', name: 'Some Church', rate: 3, dist: 100, kinds: 'religion', point: { lat: 30.06, lon: 31.25 } },
+          { xid: 'W2', name: 'Sultan Hassan Mosque', rate: 7, dist: 3000, kinds: 'religion', point: { lat: 30.0322, lon: 31.2565 } },
+        ]),
+        { status: 200 },
+      ),
+    );
+    const places = await new otm.OpenTripMapPlaceSource({ apiKey: 'k', fetchFn }).places();
+    expect(places.map((p) => p.name).slice(0, 2)).toEqual(['Sultan Hassan Mosque', 'Some Church']);
+    const url = new URL(String((fetchFn.mock.calls[0] as unknown[])[0]));
+    expect(url.searchParams.get('rate')).toBe('3');
+    expect(url.searchParams.get('apikey')).toBe('k');
   });
 });
 
@@ -75,7 +131,7 @@ describe('GeoapifyPlaceSource', () => {
 
     const url = new URL(String((fetchFn.mock.calls[0] as unknown[])[0]));
     expect(url.searchParams.get('apiKey')).toBe('k');
-    expect(url.searchParams.get('categories')).toContain('tourism.sights');
+    expect(url.searchParams.get('categories')).toContain('entertainment.museum');
 
     clock = 500;
     await source.places();
@@ -127,7 +183,7 @@ describe('map places in a chat', () => {
     expect(provider.calls[0].system).toContain(`id=${bab.id} | Bab Zuweila / باب زويلة`);
     expect(res.body.tripDraft.costSummary.unknownCostPlaceIds).toEqual([bab.id]);
     expect(res.body.tripDraft.places).toEqual([
-      { placeId: bab.id, name: 'Bab Zuweila', nameAr: 'باب زويلة', lat: bab.lat, lng: bab.lng, category: 'History', geoapifyId: 'abc123' },
+      { placeId: bab.id, name: 'Bab Zuweila', nameAr: 'باب زويلة', lat: bab.lat, lng: bab.lng, category: 'History', externalId: 'abc123', externalSource: 'geoapify' },
     ]);
   });
 

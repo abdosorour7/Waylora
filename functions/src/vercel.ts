@@ -11,7 +11,8 @@ import { buildProductionApp } from './server.js';
  *                             and the request cache are kept in memory (see ServerConfig.storage)
  *   FIREBASE_PROJECT_ID       default waylora-4a845
  *   AI_API_KEY, AI_MODEL, AI_PROVIDER, AI_DAILY_LIMIT, AI_GLOBAL_DAILY_LIMIT
- *   GEOAPIFY_API_KEY          optional; adds map places to the curated ones
+ *   OPENTRIPMAP_API_KEY       optional; adds map places to the curated ones
+ *   GEOAPIFY_API_KEY          optional fallback map source when OpenTripMap is not set
  */
 
 /** Project of the app's Firebase Auth; tokens from any other project are rejected. */
@@ -50,6 +51,7 @@ function getApp() {
       perUserDailyLimit: intEnv('AI_DAILY_LIMIT', 50),
       globalDailyLimit: intEnv('AI_GLOBAL_DAILY_LIMIT', 2000),
       storage: account ? 'firestore' : 'memory',
+      openTripMapApiKey: process.env.OPENTRIPMAP_API_KEY ?? '',
       geoapifyApiKey: process.env.GEOAPIFY_API_KEY ?? '',
     }),
     logger,

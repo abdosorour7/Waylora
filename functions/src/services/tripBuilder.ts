@@ -198,7 +198,7 @@ export function summarizeCosts(days: TripDay[], inputs: TripInputs): CostSummary
 
 /** What the app needs to show a place it may not have in its own list. */
 export function placeRef(p: Place): PlaceRef {
-  return { placeId: p.id, name: p.name, nameAr: p.nameAr, lat: p.lat, lng: p.lng, category: p.category, geoapifyId: p.geoapifyId };
+  return { placeId: p.id, name: p.name, nameAr: p.nameAr, lat: p.lat, lng: p.lng, category: p.category, externalId: p.externalId, externalSource: p.externalSource };
 }
 
 function assumptionsFor(inputs: TripInputs, places: Place[], costs: CostSummary): string[] {

@@ -182,12 +182,12 @@ void main() {
     await h.signIn('alice');
     await h.controller.send('plan');
     final trip = h.controller.tripDraft!;
-    final map = trip.places.singleWhere((p) => p.geoapifyId != null);
+    final map = trip.places.singleWhere((p) => p.externalId != null);
 
-    expect(h.controller.places.nameOf(map.placeId), 'Bab Zuweila');
+    expect(h.controller.places.nameOf(map.placeId), 'Blue Mosque');
     expect(h.controller.isPlaceInVisitList(map.placeId), isFalse);
     expect(h.controller.addPlaceToVisitList(map.placeId), isTrue);
-    expect(h.visitList, contains(map.geoapifyId));
+    expect(h.visitList, contains(map.externalId));
     expect(h.controller.isPlaceInVisitList(map.placeId), isTrue);
   });
 

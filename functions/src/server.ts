@@ -5,6 +5,8 @@ import { FakeProvider } from './providers/fakeProvider.js';
 import { GeminiProvider } from './providers/geminiProvider.js';
 import type { LlmProvider } from './providers/llmProvider.js';
 import { GeoapifyPlaceSource } from './services/geoapifyPlaces.js';
+import type { PlaceSource } from './services/mapPlaces.js';
+import { OpenTripMapPlaceSource } from './services/openTripMapPlaces.js';
 import { FirestoreQuotaStore, InMemoryQuotaStore } from './services/quota.js';
 import { FirestoreRequestCache, InMemoryRequestCache } from './services/requestCache.js';
 
@@ -21,8 +23,21 @@ export interface ServerConfig {
    * which also needs credentials; for a free-tier model key only.
    */
   storage: 'firestore' | 'memory';
-  /** Adds Geoapify places to the curated ones; empty means curated places only. */
+  /** Map places beside the curated ones: OpenTripMap if set, else Geoapify, else none. */
+  openTripMapApiKey: string;
   geoapifyApiKey: string;
+}
+
+function mapPlaceSource(settings: ServerConfig, logger: Logger): PlaceSource | undefined {
+  const onError = (source: string) => (error: unknown) =>
+    logger.error('places.source_failed', { source, error: String(error).slice(0, 200) });
+  if (settings.openTripMapApiKey) {
+    return new OpenTripMapPlaceSource({ apiKey: settings.openTripMapApiKey, onError: onError('opentripmap') });
+  }
+  if (settings.geoapifyApiKey) {
+    return new GeoapifyPlaceSource({ apiKey: settings.geoapifyApiKey, onError: onError('geoapify') });
+  }
+  return undefined;
 }
 
 /**
@@ -46,12 +61,7 @@ export function buildProductionApp(config: () => ServerConfig, logger: Logger) {
     },
     quota: inMemory ? new InMemoryQuotaStore(limits) : new FirestoreQuotaStore(getFirestore(), limits),
     cache: inMemory ? new InMemoryRequestCache() : new FirestoreRequestCache(getFirestore()),
-    placeSource: settings.geoapifyApiKey
-      ? new GeoapifyPlaceSource({
-          apiKey: settings.geoapifyApiKey,
-          onError: (error) => logger.error('places.geoapify_failed', { error: String(error).slice(0, 200) }),
-        })
-      : undefined,
+    placeSource: mapPlaceSource(settings, logger),
     logger,
   });
 }
