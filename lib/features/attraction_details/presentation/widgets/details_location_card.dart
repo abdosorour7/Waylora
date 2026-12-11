@@ -157,7 +157,7 @@ class _InfoRow extends StatelessWidget {
               ],
             ),
           ),
-          ?trailing,
+        if (trailing != null) trailing!,
         ],
       ),
     );

@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 import 'package:latlong2/latlong.dart';
 import '../../constants/places_api_constants.dart';
@@ -91,6 +92,234 @@ class AttractionModel {
     return '${(distanceMeters / 1000).toStringAsFixed(1)} km';
   }
 
+  static String _normalizeForKeywordMatch(String raw) {
+    return raw
+        .toLowerCase()
+        .replaceAll(RegExp(r'[\u064B-\u065F\u0670]'), '')
+        .replaceAll(RegExp(r'[أإآ]'), 'ا')
+        .replaceAll('ة', 'ه')
+        .replaceAll('ى', 'ي');
+  }
+
+  static bool isExplicitMuseumName(String name) {
+    final normalized = _normalizeForKeywordMatch(name);
+    return normalized.contains('museum') || normalized.contains('متحف');
+  }
+
+  /// Matches all Christian denominations & naming conventions in Egypt
+  /// (Coptic Orthodox, Catholic, Protestant/Evangelical, Greek, Armenian,
+  /// Maronite, Anglican, Syriac) in both English and Arabic.
+  static bool isChurchName(String name, {String kinds = ''}) {
+    final normalized = _normalizeForKeywordMatch(name);
+    final normalizedKinds = kinds.toLowerCase();
+
+    const churchKindTokens = [
+      'church',
+      'cathedral',
+      'monastery',
+      'chapel',
+      'christian',
+    ];
+    if (churchKindTokens.any((k) => normalizedKinds.contains(k))) {
+      return true;
+    }
+
+    const churchKeywords = [
+      // English buildings & institutions
+      'church',
+      'cathedral',
+      'monastery',
+      'chapel',
+      'convent',
+      'basilica',
+      'abbey',
+      'priory',
+      'parish',
+      'diocese',
+      'patriarchate',
+      // Christian denominations in Egypt
+      'coptic',
+      'orthodox',
+      'catholic',
+      'protestant',
+      'evangelical',
+      'anglican',
+      'episcopal',
+      'armenian',
+      'greek',
+      'maronite',
+      'melkite',
+      'syriac',
+      'chaldean',
+      'franciscan',
+      'jesuit',
+      'salesian',
+      'dominican',
+      // Christian saint & Marian titles
+      'virgin mary',
+      'holy family',
+      'archangel',
+      'sacred heart',
+      'good shepherd',
+      'all saints',
+      'holy trinity',
+      'notre dame',
+      'sainte',
+      // Arabic Christian terms (all sects)
+      'كنيسه',
+      'كاتدرائيه',
+      'القديس',
+      'القديسه',
+      'العذراء',
+      'العدرا',
+      'الملاك',
+      'قبطي',
+      'ارثوذكس',
+      'كاثوليك',
+      'انجيلي',
+      'مارجرجس',
+      'مارمينا',
+      'مارمرقس',
+      'ماري',
+    ];
+    if (churchKeywords.any((keyword) => normalized.contains(keyword))) {
+      return true;
+    }
+
+    // Word-boundary checks so "st" / "saint" / "mar" don't match "street" or "market"
+    if (RegExp(r'(^|[\s\.\-\(])saint([\s\.\-\)]|$)').hasMatch(normalized)) {
+      return true;
+    }
+    if (RegExp(r'(^|[\s\-\(])st\.?([\s\-\)]|$)').hasMatch(normalized)) {
+      return true;
+    }
+    if (RegExp(r'(^|[\s\-\(])(mar|mari|anba|deir)([\s\-\)]|$)')
+        .hasMatch(normalized)) {
+      return true;
+    }
+    if (RegExp(r'(^|\s)(ال)?دير(\s|$)').hasMatch(normalized)) {
+      return true;
+    }
+    if (RegExp(r'(^|\s)(مار|الانبا)(\s|$)').hasMatch(normalized)) {
+      return true;
+    }
+
+    return false;
+  }
+
+  static bool isMuslimSiteName(String name, {String kinds = ''}) {
+    final normalized = _normalizeForKeywordMatch(name);
+    final normalizedKinds = kinds.toLowerCase();
+
+    const muslimKindTokens = [
+      'mosque',
+      'minaret',
+      'islamic',
+      'muslim',
+    ];
+    if (muslimKindTokens.any((k) => normalizedKinds.contains(k))) {
+      return true;
+    }
+
+    const muslimKeywords = [
+      'mosque',
+      'masjid',
+      'zawiya',
+      'zawya',
+      'khanqah',
+      'madrasa',
+      'shrine',
+      'mausoleum',
+      'al-azhar',
+      'al azhar',
+      'مسجد',
+      'سيدنا',
+      'الامام',
+      'مقام',
+      'ضريح',
+      'السيده',
+      'الازهر',
+      'زاويه',
+    ];
+    if (muslimKeywords.any((keyword) => normalized.contains(keyword))) {
+      return true;
+    }
+    return RegExp(r'(^|\s)(ال)?جامع(\s|$)').hasMatch(normalized);
+  }
+
+  static bool isSynagogueName(String name, {String kinds = ''}) {
+    final normalized = _normalizeForKeywordMatch(name);
+    final normalizedKinds = kinds.toLowerCase();
+    return normalizedKinds.contains('synagogue') ||
+        normalized.contains('synagogue') ||
+        normalized.contains('معبد يهودي');
+  }
+
+  /// Re-evaluates religious/museum classification on incoming & cached items.
+  AttractionModel withNormalizedCategory({String kinds = ''}) {
+    if (isExplicitMuseumName(name)) return this;
+    // Check Church BEFORE Muslim sites so "كنيسة السيدة العذراء" (Virgin Mary)
+    // is never misclassified by the shared word "السيدة".
+    if (isChurchName(name, kinds: kinds)) {
+      return copyWith(
+        category: 'Religious Sites',
+        subtitleCategory: 'Church',
+        isIndoor: true,
+      );
+    } else if (isMuslimSiteName(name, kinds: kinds)) {
+      return copyWith(
+        category: 'Religious Sites',
+        subtitleCategory: 'Mosque',
+        isIndoor: true,
+      );
+    } else if (isSynagogueName(name, kinds: kinds)) {
+      return copyWith(
+        category: 'Religious Sites',
+        subtitleCategory: 'Synagogue',
+        isIndoor: true,
+      );
+    }
+    return this;
+  }
+
+  bool get isChurch =>
+      subtitleCategory.trim().toLowerCase() == 'church' || isChurchName(name);
+
+  bool get isMosque =>
+      !isChurch &&
+          (subtitleCategory.trim().toLowerCase() == 'mosque' ||
+              isMuslimSiteName(name));
+
+  /// Unified category-specific icon used across Home, Map, Discovery, and Details.
+  IconData get categoryIcon {
+    switch (category.trim().toLowerCase()) {
+      case 'history':
+        return Icons.account_balance_rounded;
+      case 'museums':
+        return Icons.museum_rounded;
+      case 'religious sites':
+        if (isChurch) {
+          return Icons.church_rounded;
+        } else if (isMosque) {
+          return Icons.mosque_rounded;
+        } else if (isSynagogueName(name)) {
+          return Icons.synagogue_rounded;
+        }
+        return Icons.account_balance_rounded;
+      case 'nature':
+        return Icons.park_rounded;
+      case 'shopping':
+        return Icons.shopping_bag_rounded;
+      case 'food':
+        return Icons.restaurant_rounded;
+      default:
+        return Icons.explore_rounded;
+    }
+  }
+
+  /// Category-specific accent color for map pins and fallback badges.
+  Color get categoryColor => const Color(0xFF147D73);
+
   AttractionModel copyWith({
     String? id,
     String? name,
@@ -147,33 +376,36 @@ class AttractionModel {
         ? (photos.first as Map<String, dynamic>)['name'] as String?
         : null;
 
-    final imageUrl = photoName != null
-        ? PlacesApiConstants.buildPhotoUrl(photoName)
-        : '';
+    final imageUrl =
+    photoName != null ? PlacesApiConstants.buildPhotoUrl(photoName) : '';
 
     final types = (json['types'] as List<dynamic>? ?? [])
         .map((e) => e.toString())
         .toList();
     final primaryType = json['primaryType']?.toString() ?? '';
 
-    final mappedCategory = _mapGoogleTypeToCategory(primaryType, types);
-    final isIndoor = _inferIsIndoor(primaryType, types);
+    final displayName = json['displayName'] as Map<String, dynamic>?;
+    final editorial = json['editorialSummary'] as Map<String, dynamic>?;
+    final placeName = displayName?['text']?.toString() ?? 'Unknown Place';
+
+    final (:category, :subtitle) = _mapGoogleTypeToCategory(
+      primaryType,
+      types,
+      name: placeName,
+    );
+    final isIndoor = _inferIsIndoor(primaryType, types, category);
     final rating = (json['rating'] as num?)?.toDouble() ?? 4.5;
 
     final openingHours = json['currentOpeningHours'] as Map<String, dynamic>?;
     final isOpenNow = openingHours?['openNow'] as bool? ?? true;
 
-    final displayName = json['displayName'] as Map<String, dynamic>?;
-    final editorial = json['editorialSummary'] as Map<String, dynamic>?;
-
     return AttractionModel(
       id: json['id']?.toString() ?? '',
-      name: displayName?['text']?.toString() ?? 'Unknown Place',
-      category: mappedCategory,
-      subtitleCategory: mappedCategory,
+      name: placeName,
+      category: category,
+      subtitleCategory: subtitle,
       description:
-      editorial?['text']?.toString() ??
-          'Popular local destination in Cairo.',
+      editorial?['text']?.toString() ?? 'Popular local destination in Cairo.',
       address: json['formattedAddress']?.toString() ?? 'Cairo, Egypt',
       imageUrl: imageUrl,
       rating: rating,
@@ -187,29 +419,101 @@ class AttractionModel {
     );
   }
 
-  static String _mapGoogleTypeToCategory(
-      String primaryType,
-      List<String> types,
+  static ({String category, String subtitle})? _classifySingleType(
+      String type,
       ) {
-    final all = {primaryType, ...types};
-    if (all.contains('museum') || all.contains('art_gallery')) return 'Museums';
-    if (all.contains('historical_landmark') || all.contains('monument')) {
-      return 'History';
+    switch (type) {
+      case 'church':
+        return (category: 'Religious Sites', subtitle: 'Church');
+      case 'mosque':
+        return (category: 'Religious Sites', subtitle: 'Mosque');
+      case 'synagogue':
+        return (category: 'Religious Sites', subtitle: 'Synagogue');
+      case 'hindu_temple':
+      case 'place_of_worship':
+        return (category: 'Religious Sites', subtitle: 'Religious Site');
+      case 'museum':
+      case 'art_gallery':
+        return (category: 'Museums', subtitle: 'Museums');
+      case 'restaurant':
+      case 'cafe':
+      case 'bakery':
+      case 'meal_takeaway':
+        return (category: 'Food', subtitle: 'Food');
+      case 'park':
+      case 'national_park':
+      case 'botanical_garden':
+      case 'garden':
+        return (category: 'Nature', subtitle: 'Nature');
+      case 'shopping_mall':
+      case 'market':
+      case 'bazaar':
+      case 'department_store':
+        return (category: 'Shopping', subtitle: 'Shopping');
+      case 'historical_landmark':
+      case 'monument':
+      case 'cultural_landmark':
+        return (category: 'History', subtitle: 'History');
+      default:
+        return null;
     }
-    if (all.contains('restaurant') || all.contains('cafe')) return 'Food';
-    if (all.contains('park') || all.contains('national_park')) return 'Nature';
-    if (all.contains('mosque') ||
-        all.contains('church') ||
-        all.contains('place_of_worship')) {
-      return 'Religious Sites';
-    }
-    if (all.contains('shopping_mall') || all.contains('market')) {
-      return 'Shopping';
-    }
-    return 'History';
   }
 
-  static bool _inferIsIndoor(String primaryType, List<String> types) {
+  static ({String category, String subtitle}) _mapGoogleTypeToCategory(
+      String primaryType,
+      List<String> types, {
+        String name = '',
+      }) {
+    final normalizedPrimary = primaryType.trim().toLowerCase();
+
+    if (!isExplicitMuseumName(name)) {
+      if (isChurchName(name)) {
+        return (category: 'Religious Sites', subtitle: 'Church');
+      } else if (isMuslimSiteName(name)) {
+        return (category: 'Religious Sites', subtitle: 'Mosque');
+      }
+    }
+
+    final primaryMatch = _classifySingleType(normalizedPrimary);
+    if (primaryMatch != null) return primaryMatch;
+
+    final all = {
+      normalizedPrimary,
+      ...types.map((t) => t.trim().toLowerCase()),
+    };
+    if (all.contains('church')) {
+      return (category: 'Religious Sites', subtitle: 'Church');
+    } else if (all.contains('mosque')) {
+      return (category: 'Religious Sites', subtitle: 'Mosque');
+    } else if (all.any(
+          (t) => _classifySingleType(t)?.category == 'Religious Sites',
+    )) {
+      return (category: 'Religious Sites', subtitle: 'Religious Site');
+    }
+
+    if (all.any((t) => _classifySingleType(t)?.category == 'Museums')) {
+      return (category: 'Museums', subtitle: 'Museums');
+    }
+    if (all.any((t) => _classifySingleType(t)?.category == 'Food')) {
+      return (category: 'Food', subtitle: 'Food');
+    }
+    if (all.any((t) => _classifySingleType(t)?.category == 'Nature')) {
+      return (category: 'Nature', subtitle: 'Nature');
+    }
+    if (all.any((t) => _classifySingleType(t)?.category == 'Shopping')) {
+      return (category: 'Shopping', subtitle: 'Shopping');
+    }
+    return (category: 'History', subtitle: 'History');
+  }
+
+  static bool _inferIsIndoor(
+      String primaryType,
+      List<String> types,
+      String mappedCategory,
+      ) {
+    if (mappedCategory == 'Religious Sites' || mappedCategory == 'Museums') {
+      return true;
+    }
     final all = {primaryType, ...types};
     const indoorTypes = {
       'museum',
@@ -232,12 +536,11 @@ class AttractionModel {
     const earthRadius = 6371000.0;
     final dLat = _toRadians(lat2 - lat1);
     final dLng = _toRadians(lng2 - lng1);
-    final a =
-        sin(dLat / 2) * sin(dLat / 2) +
-            cos(_toRadians(lat1)) *
-                cos(_toRadians(lat2)) *
-                sin(dLng / 2) *
-                sin(dLng / 2);
+    final a = sin(dLat / 2) * sin(dLat / 2) +
+        cos(_toRadians(lat1)) *
+            cos(_toRadians(lat2)) *
+            sin(dLng / 2) *
+            sin(dLng / 2);
     final c = 2 * atan2(sqrt(a), sqrt(1 - a));
     return earthRadius * c;
   }

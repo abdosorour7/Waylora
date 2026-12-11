@@ -11,11 +11,12 @@ abstract final class SnackbarOffset {
 
 /// Short, dismissible confirmation with an optional action (e.g. "Undo").
 void showAppSnackbar(
-  String message, {
-  String? actionLabel,
-  VoidCallback? onAction,
-  double bottomOffset = SnackbarOffset.aboveBottomBar,
-}) {
+    String message, {
+      String? actionLabel,
+      VoidCallback? onAction,
+      double bottomOffset = SnackbarOffset.aboveBottomBar,
+      Duration? duration,
+    }) {
   // Newest message wins: drop anything shown or queued, so quick repeated
   // actions don't leave a backlog of stale snackbars.
   Get.closeAllSnackbars();
@@ -29,20 +30,20 @@ void showAppSnackbar(
     mainButton: actionLabel == null
         ? null
         : TextButton(
-            onPressed: () {
-              Get.closeCurrentSnackbar();
-              onAction?.call();
-            },
-            style: TextButton.styleFrom(
-              foregroundColor: AttractionsColors.primaryContainer,
-              textStyle: AttractionsTextStyles.labelLg,
-            ),
-            child: Text(actionLabel),
-          ),
+      onPressed: () {
+        Get.closeCurrentSnackbar();
+        onAction?.call();
+      },
+      style: TextButton.styleFrom(
+        foregroundColor: AttractionsColors.primaryContainer,
+        textStyle: AttractionsTextStyles.labelLg,
+      ),
+      child: Text(actionLabel),
+    ),
     snackPosition: SnackPosition.BOTTOM,
     backgroundColor: AttractionsColors.onSurface,
     margin: EdgeInsets.fromLTRB(16, 0, 16, bottomOffset),
     borderRadius: 12,
-    duration: Duration(seconds: actionLabel == null ? 2 : 4),
+    duration: duration ?? Duration(seconds: actionLabel == null ? 2 : 4),
   );
 }

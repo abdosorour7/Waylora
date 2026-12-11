@@ -4,7 +4,9 @@ import 'package:flutter_map/flutter_map.dart' as fm;
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
+import 'package:waylora/features/attractions/core/presentation/controllers/attractions_controller.dart';
 import 'package:waylora/features/map/data/repositories/spatial_repository.dart';
+import 'package:waylora/features/map/data/services/geofence_service.dart';
 import 'package:waylora/features/map/data/services/location_service.dart';
 import 'package:waylora/features/map/data/services/proximity_notification_service.dart';
 import 'package:waylora/features/map/data/services/routing_service.dart';
@@ -42,7 +44,6 @@ class MapController extends GetxController {
 
   final fm.MapController flutterMapController = fm.MapController();
 
-  // Used ONLY for initial camera viewport before the first GPS fix arrives.
   static const LatLng defaultCenter = LatLng(30.0444, 31.2357);
 
   final RxList<AttractionModel> allAttractions = <AttractionModel>[].obs;
@@ -62,35 +63,84 @@ class MapController extends GetxController {
 
   StreamSubscription<LatLng>? _positionSub;
   StreamSubscription<dynamic>? _hiveSub;
+  LatLng? _lastApiSyncLocation;
 
   @override
   void onInit() {
     super.onInit();
-    _syncVisitListIntoHive();
     _loadAttractions();
-
-    _hiveSub = _spatialRepository.watchAttractions().listen((_) {
-      _loadAttractions();
-    });
+    unawaited(_syncVisitListIntoHive());
+    _bindHiveWatcher();
 
     _handleLaunchArguments();
     _initLocationAndProximity();
   }
 
-  /// Ensures any items added to My Visit List from Home/Details are also
-  /// indexed in Hive so map pins, offline search, and geofences stay in sync.
-  void _syncVisitListIntoHive() {
-    final visitList = _visitListController;
-    if (visitList == null || visitList.toVisit.isEmpty) return;
+  void _bindHiveWatcher() {
+    _hiveSub?.cancel();
+    _hiveSub = _spatialRepository.watchAttractions().listen((_) {
+      _loadAttractions();
+      _syncVisitedFlagsToVisitList();
+    });
+  }
 
-    final models = visitList.toVisit
-        .map(
-          (entry) => entry.attraction.copyWith(
-        isInVisitList: true,
-      ),
-    )
-        .toList(growable: false);
-    unawaited(_spatialRepository.upsertAttractions(models));
+  void _syncVisitedFlagsToVisitList() {
+    final visitList = _visitListController;
+    if (visitList == null) return;
+
+    for (final item in visitList.toVisit.toList()) {
+      final cached = _spatialRepository.getAttractionById(item.id);
+      if (cached != null && cached.isVisited) {
+        visitList.toggleVisited(item.id);
+      }
+    }
+  }
+
+  Future<void> _syncVisitListIntoHive() async {
+    final visitList = _visitListController;
+    if (visitList == null) return;
+
+    final models = <AttractionModel>[];
+    for (final entry in visitList.toVisit) {
+      final cached = _spatialRepository.getAttractionById(entry.id);
+      if (cached != null && cached.isVisited) {
+        _notificationService.resetSessionFor(entry.id);
+      }
+      models.add(
+        entry.attraction.copyWith(isInVisitList: true, isVisited: false),
+      );
+    }
+
+    for (final entry in visitList.visited) {
+      models.add(
+        entry.attraction.copyWith(isInVisitList: true, isVisited: true),
+      );
+    }
+
+    if (models.isEmpty) return;
+    await _spatialRepository.upsertAttractions(models);
+    _loadAttractions();
+  }
+
+  Future<void> _reconcileUncheckedVisitItems() async {
+    final visitList = _visitListController;
+    if (visitList == null) return;
+
+    final resetModels = <AttractionModel>[];
+    for (final item in visitList.toVisit) {
+      final cached = _spatialRepository.getAttractionById(item.id);
+      if (cached != null && cached.isVisited) {
+        _notificationService.resetSessionFor(item.id);
+        resetModels.add(
+          cached.copyWith(isVisited: false, isInVisitList: true),
+        );
+      }
+    }
+
+    if (resetModels.isNotEmpty) {
+      await _spatialRepository.upsertAttractions(resetModels);
+      _refreshGeofencePriority();
+    }
   }
 
   void _loadAttractions() {
@@ -108,22 +158,47 @@ class MapController extends GetxController {
   void _handleLaunchArguments() {
     final args = Get.arguments;
     if (args is MapLaunchArgs && args.attraction != null) {
-      selectedAttraction.value = args.attraction;
+      unawaited(_spatialRepository.upsertAttractions([args.attraction!]));
+      final canonical = _spatialRepository.resolveCanonical(args.attraction!);
+      selectedAttraction.value = canonical;
       if (args.autoRoute) {
-        unawaited(buildRouteTo(args.attraction!));
+        unawaited(buildRouteTo(canonical));
       }
     } else if (args is AttractionModel) {
-      selectedAttraction.value = args;
+      unawaited(_spatialRepository.upsertAttractions([args]));
+      selectedAttraction.value = _spatialRepository.resolveCanonical(args);
     }
+  }
+
+  AttractionModel resolveForDetails(AttractionModel site) {
+    final canonical = _spatialRepository.resolveCanonical(site);
+    final visitList = _visitListController;
+    if (visitList == null) return canonical;
+
+    final target = canonical.name.toLowerCase();
+    final savedEntry = visitList.toVisit.firstWhereOrNull(
+          (e) =>
+      e.id == canonical.id ||
+          e.attraction.name.toLowerCase() == target,
+    ) ??
+        visitList.visited.firstWhereOrNull(
+              (e) =>
+          e.id == canonical.id ||
+              e.attraction.name.toLowerCase() == target,
+        );
+
+    return savedEntry != null ? savedEntry.attraction : canonical;
   }
 
   Future<void> _initLocationAndProximity() async {
     final access = await _locationService.ensurePermission();
     locationAccess.value = access;
 
-    await _notificationService.ensurePermission();
-
     if (access != LocationAccessState.granted) return;
+
+    // Start or keep app-wide foreground monitoring active without overlapping
+    // runtime permission dialogs.
+    unawaited(_notificationService.startForegroundMonitoring());
 
     final initial = await _locationService.getCurrentLocation();
     if (initial != null) {
@@ -132,6 +207,12 @@ class MapController extends GetxController {
         flutterMapController.move(initial, 14.5);
       }
       await _evaluateProximity(initial);
+      _syncNearbyApiIfMoved(initial);
+      if (Get.isRegistered<WayloraGeofenceService>()) {
+        unawaited(
+          Get.find<WayloraGeofenceService>().syncGeofenceWindow(initial),
+        );
+      }
     }
 
     _positionSub?.cancel();
@@ -140,29 +221,58 @@ class MapController extends GetxController {
         .listen((pos) {
       userLocation.value = pos;
       unawaited(_evaluateProximity(pos));
+      _syncNearbyApiIfMoved(pos);
 
-      // Keep active route polyline synced dynamically as user/emulator moves.
+      if (Get.isRegistered<WayloraGeofenceService>()) {
+        unawaited(
+          Get.find<WayloraGeofenceService>().syncGeofenceWindow(pos),
+        );
+      }
+
       final dest = selectedAttraction.value;
       if (dest != null && activeRoute.value != null && !isRouting.value) {
-        unawaited(buildRouteTo(dest, fitCamera: false));
+        unawaited(
+          buildRouteTo(
+            dest,
+            fitCamera: false,
+            notifyOfflineFallback: false,
+          ),
+        );
       }
     });
   }
 
+  void _syncNearbyApiIfMoved(LatLng pos) {
+    final shouldRefresh = _lastApiSyncLocation == null ||
+        _locationService.distanceBetween(_lastApiSyncLocation!, pos) > 1000.0;
+
+    if (shouldRefresh && Get.isRegistered<AttractionsController>()) {
+      _lastApiSyncLocation = pos;
+      unawaited(
+        Get.find<AttractionsController>().loadInitialAttractions(
+          lat: pos.latitude,
+          lng: pos.longitude,
+        ),
+      );
+    }
+  }
+
   Future<void> _evaluateProximity(LatLng pos) async {
+    await _reconcileUncheckedVisitItems();
+
     final plannedModels = _visitListController?.toVisit
         .map((entry) => entry.attraction)
         .toList(growable: false) ??
         const <AttractionModel>[];
 
-    final arrived = await _notificationService.checkProximity(
+    final arrivedSaved = await _notificationService.checkProximity(
       pos,
       activeDestinationId: selectedAttraction.value?.id,
       plannedVisitItems: plannedModels,
     );
 
-    if (arrived.isNotEmpty && _visitListController != null) {
-      for (final site in arrived) {
+    if (arrivedSaved.isNotEmpty && _visitListController != null) {
+      for (final site in arrivedSaved) {
         final match = _visitListController.toVisit.firstWhereOrNull(
               (entry) =>
           entry.id == site.id ||
@@ -200,11 +310,12 @@ class MapController extends GetxController {
       return;
     }
 
-    if (selectedAttraction.value?.id != attraction.id) {
+    final canonical = _spatialRepository.resolveCanonical(attraction);
+    if (selectedAttraction.value?.id != canonical.id) {
       activeRoute.value = null;
     }
-    selectedAttraction.value = attraction;
-    flutterMapController.move(attraction.coordinates, 15.5);
+    selectedAttraction.value = canonical;
+    flutterMapController.move(canonical.coordinates, 15.5);
 
     final currentLoc = userLocation.value;
     if (currentLoc != null) {
@@ -224,8 +335,10 @@ class MapController extends GetxController {
   Future<void> buildRouteTo(
       AttractionModel destination, {
         bool fitCamera = true,
+        bool notifyOfflineFallback = true,
       }) async {
-    selectedAttraction.value = destination;
+    final canonical = _spatialRepository.resolveCanonical(destination);
+    selectedAttraction.value = canonical;
     isRouting.value = true;
 
     try {
@@ -236,7 +349,10 @@ class MapController extends GetxController {
       }
 
       if (origin == null) {
-        showAppSnackbar('Enable GPS location to calculate a route');
+        showAppSnackbar(
+          'Enable GPS location to calculate a route',
+          bottomOffset: 235,
+        );
         return;
       }
 
@@ -244,19 +360,33 @@ class MapController extends GetxController {
 
       final result = await _routingService.getRoute(
         origin: origin,
-        destination: destination,
+        destination: canonical,
         mode: travelMode.value,
       );
       activeRoute.value = result;
 
+      if (result.isOfflineFallback && notifyOfflineFallback) {
+        final modeLabel =
+        travelMode.value == TravelMode.foot ? 'walking' : 'driving';
+        showAppSnackbar(
+          'Offline: this $modeLabel route was never cached in memory—showing direct path',
+          bottomOffset: 235,
+          duration: const Duration(seconds: 4),
+        );
+      }
+
       if (fitCamera && result.points.length >= 2) {
         final bounds = fm.LatLngBounds.fromPoints(result.points);
-        flutterMapController.fitCamera(
-          fm.CameraFit.bounds(
-            bounds: bounds,
-            padding: const EdgeInsets.fromLTRB(48, 130, 48, 300),
-          ),
-        );
+        if (bounds.southWest != bounds.northEast) {
+          flutterMapController.fitCamera(
+            fm.CameraFit.bounds(
+              bounds: bounds,
+              padding: const EdgeInsets.fromLTRB(48, 130, 48, 300),
+            ),
+          );
+        } else {
+          flutterMapController.move(canonical.coordinates, 16.0);
+        }
       }
     } finally {
       isRouting.value = false;
@@ -264,26 +394,54 @@ class MapController extends GetxController {
   }
 
   bool isSavedInVisitList(String attractionId) {
-    return _visitListController?.isSaved(attractionId) ?? false;
+    final visitList = _visitListController;
+    if (visitList == null) return false;
+    if (visitList.isSaved(attractionId)) return true;
+
+    final site = _spatialRepository.getAttractionById(attractionId);
+    if (site == null) return false;
+
+    final target = site.name.toLowerCase();
+    return visitList.toVisit.any(
+          (entry) => entry.attraction.name.toLowerCase() == target,
+    ) ||
+        visitList.visited.any(
+              (entry) => entry.attraction.name.toLowerCase() == target,
+        );
   }
 
   void toggleSaveAttraction(AttractionModel attraction) {
     final visitList = _visitListController;
     if (visitList == null) return;
 
-    if (visitList.isSaved(attraction.id)) {
-      visitList.remove(attraction.id);
-      _notificationService.resetSessionFor(attraction.id);
-      showAppSnackbar('Removed from My Visit List');
-    } else if (visitList.add(attraction)) {
-      _notificationService.resetSessionFor(attraction.id);
-      showAppSnackbar('Saved to My Visit List');
+    final canonical = resolveForDetails(attraction);
+    if (visitList.isSaved(canonical.id)) {
+      visitList.remove(canonical.id);
+      _refreshGeofencePriority();
+      _notificationService.resetSessionFor(canonical.id);
+      showAppSnackbar('Removed from My Visit List', bottomOffset: 235);
+    } else if (visitList.add(canonical)) {
+      _notificationService.resetSessionFor(canonical.id);
+      _refreshGeofencePriority();
+      showAppSnackbar('Saved to My Visit List', bottomOffset: 235);
       final currentLoc = userLocation.value;
       if (currentLoc != null) {
         unawaited(_evaluateProximity(currentLoc));
       }
     } else {
-      showAppSnackbar('Sign in to save places to your list');
+      showAppSnackbar(
+        'Sign in to save places to your list',
+        bottomOffset: 235,
+      );
+    }
+  }
+
+  void _refreshGeofencePriority() {
+    final loc = userLocation.value;
+    if (loc != null && Get.isRegistered<WayloraGeofenceService>()) {
+      unawaited(
+        Get.find<WayloraGeofenceService>().syncGeofenceWindow(loc, force: true),
+      );
     }
   }
 
@@ -293,6 +451,7 @@ class MapController extends GetxController {
       userLocation.value = fresh;
       flutterMapController.move(fresh, 15.5);
       await _evaluateProximity(fresh);
+      _syncNearbyApiIfMoved(fresh);
     } else {
       await _initLocationAndProximity();
     }

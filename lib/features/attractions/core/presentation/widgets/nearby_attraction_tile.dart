@@ -10,8 +10,22 @@ class NearbyAttractionTile extends StatelessWidget {
 
   const NearbyAttractionTile({super.key, required this.attraction, this.onTap});
 
+  Widget _buildCategoryFallback() {
+    return Container(
+      color: attraction.categoryColor.withValues(alpha: 0.14),
+      alignment: Alignment.center,
+      child: Icon(
+        attraction.categoryIcon,
+        color: attraction.categoryColor,
+        size: 32,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final devicePixelRatio = MediaQuery.devicePixelRatioOf(context).ceil();
+
     return Material(
       color: AttractionsColors.surfaceContainerLowest,
       borderRadius: BorderRadius.circular(16),
@@ -31,19 +45,16 @@ class NearbyAttractionTile extends StatelessWidget {
                 child: SizedBox(
                   width: 80,
                   height: 80,
-                  child: CachedNetworkImage(
+                  child: attraction.imageUrl.isEmpty
+                      ? _buildCategoryFallback()
+                      : CachedNetworkImage(
                     imageUrl: attraction.imageUrl,
                     fit: BoxFit.cover,
-                    memCacheWidth: 200,
-                    placeholder: (_, __) =>
-                        Container(color: AttractionsColors.surfaceContainerLow),
-                    errorWidget: (_, __, ___) => Container(
+                    memCacheWidth: 200 * devicePixelRatio,
+                    placeholder: (_, __) => Container(
                       color: AttractionsColors.surfaceContainerLow,
-                      child: const Icon(
-                        Icons.image_not_supported_outlined,
-                        color: AttractionsColors.outline,
-                      ),
                     ),
+                    errorWidget: (_, __, ___) => _buildCategoryFallback(),
                   ),
                 ),
               ),

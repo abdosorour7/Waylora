@@ -367,7 +367,7 @@ class _MessageContent extends StatelessWidget {
               ),
             ),
           ),
-          ?action,
+        if (action != null) action!,
         ],
       ),
     );

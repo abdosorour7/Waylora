@@ -10,10 +10,24 @@ class RecommendedCard extends StatelessWidget {
 
   const RecommendedCard({super.key, required this.attraction, this.onTap});
 
+  Widget _buildCategoryFallback() {
+    return Container(
+      color: attraction.categoryColor.withValues(alpha: 0.14),
+      alignment: Alignment.center,
+      child: Icon(
+        attraction.categoryIcon,
+        color: attraction.categoryColor,
+        size: 44,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final cardWidth = (screenWidth * 0.68).clamp(220.0, 280.0);
+
+    final devicePixelRatio = MediaQuery.devicePixelRatioOf(context).ceil();
 
     return SizedBox(
       width: cardWidth,
@@ -36,20 +50,17 @@ class RecommendedCard extends StatelessWidget {
                     SizedBox(
                       height: 140,
                       width: double.infinity,
-                      child: CachedNetworkImage(
+                      child: attraction.imageUrl.isEmpty
+                          ? _buildCategoryFallback()
+                          : CachedNetworkImage(
                         imageUrl: attraction.imageUrl,
                         fit: BoxFit.cover,
-                        memCacheWidth: 560,
+                        memCacheWidth: 560 * devicePixelRatio,
                         placeholder: (_, __) => Container(
                           color: AttractionsColors.surfaceContainerLow,
                         ),
-                        errorWidget: (_, __, ___) => Container(
-                          color: AttractionsColors.surfaceContainerLow,
-                          child: const Icon(
-                            Icons.image_not_supported_outlined,
-                            color: AttractionsColors.outline,
-                          ),
-                        ),
+                        errorWidget: (_, __, ___) =>
+                            _buildCategoryFallback(),
                       ),
                     ),
                     Positioned(

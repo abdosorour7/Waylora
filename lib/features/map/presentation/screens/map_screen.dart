@@ -76,11 +76,11 @@ class MapScreen extends GetView<MapController> {
                     useRadiusInMeter: true,
                     color: (site.id == selected?.id
                         ? AppColors.accent
-                        : AppColors.primary)
+                        : site.categoryColor)
                         .withValues(alpha: 0.12),
                     borderColor: (site.id == selected?.id
                         ? AppColors.accent
-                        : AppColors.primary)
+                        : site.categoryColor)
                         .withValues(alpha: 0.45),
                     borderStrokeWidth: 1.5,
                   ),
@@ -142,41 +142,66 @@ class MapScreen extends GetView<MapController> {
         ? AppColors.accent
         : site.isVisited
         ? AppColors.success
-        : isSaved
-        ? const Color(0xFF0F766E)
-        : AppColors.primary;
+        : site.categoryColor;
 
     return fm.Marker(
       point: site.coordinates,
-      width: isSelected ? 48 : 40,
-      height: isSelected ? 48 : 40,
+      width: isSelected ? 50 : 42,
+      height: isSelected ? 50 : 42,
       child: GestureDetector(
         onTap: () => controller.selectAttraction(site),
         child: AnimatedScale(
           scale: isSelected ? 1.15 : 1.0,
           duration: const Duration(milliseconds: 180),
-          child: Container(
-            decoration: BoxDecoration(
-              color: pinColor,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2.5),
-              boxShadow: const [
-                BoxShadow(
-                  color: Colors.black26,
-                  blurRadius: 6,
-                  offset: Offset(0, 2),
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Container(
+                width: isSelected ? 46 : 38,
+                height: isSelected ? 46 : 38,
+                decoration: BoxDecoration(
+                  color: pinColor,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2.5),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Colors.black26,
+                      blurRadius: 6,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            child: Icon(
-              site.isVisited
-                  ? Icons.check_rounded
-                  : isSaved
-                  ? Icons.bookmark_rounded
-                  : Icons.location_on_rounded,
-              color: Colors.white,
-              size: isSelected ? 24 : 20,
-            ),
+                child: Icon(
+                  site.categoryIcon,
+                  color: Colors.white,
+                  size: isSelected ? 22 : 18,
+                ),
+              ),
+              if (site.isVisited || isSaved)
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  child: Container(
+                    width: 15,
+                    height: 15,
+                    decoration: BoxDecoration(
+                      color: site.isVisited
+                          ? AppColors.success
+                          : const Color(0xFF0F766E),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 1.5),
+                    ),
+                    child: Icon(
+                      site.isVisited
+                          ? Icons.check_rounded
+                          : Icons.bookmark_rounded,
+                      color: Colors.white,
+                      size: 9,
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
@@ -313,6 +338,17 @@ class MapScreen extends GetView<MapController> {
         statusColor = AppColors.textSecondary;
       }
 
+      Widget categoryFallback() {
+        return Container(
+          color: site.categoryColor.withValues(alpha: 0.14),
+          child: Icon(
+            site.categoryIcon,
+            color: site.categoryColor,
+            size: 28,
+          ),
+        );
+      }
+
       return Positioned(
         left: 16,
         right: 16,
@@ -336,23 +372,11 @@ class MapScreen extends GetView<MapController> {
                         width: 58,
                         height: 58,
                         child: site.imageUrl.isEmpty
-                            ? Container(
-                          color: AppColors.primaryContainer,
-                          child: const Icon(
-                            Icons.account_balance_outlined,
-                            color: AppColors.primary,
-                          ),
-                        )
+                            ? categoryFallback()
                             : CachedNetworkImage(
                           imageUrl: site.imageUrl,
                           fit: BoxFit.cover,
-                          errorWidget: (_, _, _) => Container(
-                            color: AppColors.primaryContainer,
-                            child: const Icon(
-                              Icons.account_balance_outlined,
-                              color: AppColors.primary,
-                            ),
-                          ),
+                          errorWidget: (_, _, _) => categoryFallback(),
                         ),
                       ),
                     ),

@@ -22,6 +22,7 @@ class DetailsHeroHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final normalized = attraction.withNormalizedCategory();
     final topPadding = MediaQuery.paddingOf(context).top;
     final collapsedHeight = kToolbarHeight + topPadding;
 
@@ -38,10 +39,10 @@ class DetailsHeroHeader extends StatelessWidget {
           // 0 = fully expanded, 1 = fully collapsed.
           final range = _expandedHeight + topPadding - collapsedHeight;
           final collapseT =
-              (1 - (constraints.maxHeight - collapsedHeight) / range).clamp(
-                0.0,
-                1.0,
-              );
+          (1 - (constraints.maxHeight - collapsedHeight) / range).clamp(
+            0.0,
+            1.0,
+          );
           final isCollapsed = collapseT > 0.85;
 
           return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -51,7 +52,7 @@ class DetailsHeroHeader extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                _HeroImage(attraction: attraction),
+                _HeroImage(attraction: normalized),
                 const _ScrimGradient(),
                 // Solid bar that fades in while collapsing.
                 Opacity(
@@ -78,7 +79,7 @@ class DetailsHeroHeader extends StatelessWidget {
                           opacity: isCollapsed ? 1 : 0,
                           duration: const Duration(milliseconds: 180),
                           child: Text(
-                            attraction.name,
+                            normalized.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AttractionsTextStyles.titleMd,
@@ -101,7 +102,10 @@ class DetailsHeroHeader extends StatelessWidget {
                   bottom: 20,
                   child: Opacity(
                     opacity: (1 - collapseT * 2).clamp(0.0, 1.0),
-                    child: _CategoryPill(label: attraction.subtitleCategory),
+                    child: _CategoryPill(
+                      icon: normalized.categoryIcon,
+                      label: normalized.subtitleCategory,
+                    ),
                   ),
                 ),
               ],
@@ -124,7 +128,7 @@ class _HeroImage extends StatelessWidget {
       color: AttractionsColors.primaryContainer,
       alignment: Alignment.center,
       child: Icon(
-        _iconForCategory(attraction.category),
+        attraction.categoryIcon,
         size: 64,
         color: AttractionsColors.onPrimaryContainer.withValues(alpha: 0.6),
       ),
@@ -136,26 +140,9 @@ class _HeroImage extends StatelessWidget {
       imageUrl: attraction.imageUrl,
       fit: BoxFit.cover,
       placeholder: (_, _) =>
-          const ColoredBox(color: AttractionsColors.surfaceContainerLow),
+      const ColoredBox(color: AttractionsColors.surfaceContainerLow),
       errorWidget: (_, _, _) => fallback,
     );
-  }
-
-  static IconData _iconForCategory(String category) {
-    switch (category) {
-      case 'Museums':
-        return Icons.museum_outlined;
-      case 'Food':
-        return Icons.restaurant_outlined;
-      case 'Nature':
-        return Icons.park_outlined;
-      case 'Religious Sites':
-        return Icons.mosque_outlined;
-      case 'Shopping':
-        return Icons.shopping_bag_outlined;
-      default:
-        return Icons.account_balance_outlined;
-    }
   }
 }
 
@@ -184,8 +171,9 @@ class _ScrimGradient extends StatelessWidget {
 }
 
 class _CategoryPill extends StatelessWidget {
-  const _CategoryPill({required this.label});
+  const _CategoryPill({required this.icon, required this.label});
 
+  final IconData icon;
   final String label;
 
   @override
@@ -196,11 +184,18 @@ class _CategoryPill extends StatelessWidget {
         color: AttractionsColors.surfaceContainerLowest.withValues(alpha: 0.95),
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(
-        label,
-        style: AttractionsTextStyles.labelMd.copyWith(
-          color: AttractionsColors.primary,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: AttractionsColors.primary),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: AttractionsTextStyles.labelMd.copyWith(
+              color: AttractionsColors.primary,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -119,7 +119,7 @@ class MyVisitListScreen extends GetView<VisitListController> {
               switchOutCurve: Curves.easeInCubic,
               layoutBuilder: (current, previous) => Stack(
                 alignment: Alignment.topCenter,
-                children: [...previous, ?current],
+                children: [...previous, if (current != null) current],
               ),
               transitionBuilder: (child, animation) => FadeTransition(
                 opacity: animation,

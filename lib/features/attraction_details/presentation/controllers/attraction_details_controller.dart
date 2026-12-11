@@ -9,11 +9,12 @@ import 'package:waylora/features/attraction_details/data/models/opening_hours.da
 import 'package:waylora/features/attraction_details/data/models/place_details.dart';
 import 'package:waylora/features/attraction_details/data/models/ticket_prices.dart';
 import 'package:waylora/features/attraction_details/data/repositories/place_details_repository.dart';
+import 'package:waylora/features/attraction_details/presentation/attraction_details_routes.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
+import 'package:waylora/features/map/presentation/map_routes.dart';
 import 'package:waylora/features/visit_list/presentation/controllers/visit_list_controller.dart';
 import 'package:waylora/features/visit_list/presentation/feedback/app_snackbar.dart';
 import 'package:waylora/features/visit_list/presentation/visit_list_routes.dart';
-import 'package:waylora/features/map/presentation/map_routes.dart';
 
 enum PlaceDetailsStatus { loading, loaded, unavailable, error }
 
@@ -30,10 +31,10 @@ class AttractionDetailsController extends GetxController {
     TicketPricesLocalDataSource? ticketPrices,
     DateTime Function()? clock,
   }) : _initialAttraction = attraction,
-       _visitList = visitList ?? Get.find<VisitListController>(),
-       _placeDetails = placeDetails ?? Get.find<PlaceDetailsRepository>(),
-       _ticketPrices = ticketPrices ?? Get.find<TicketPricesLocalDataSource>(),
-       _clock = clock ?? DateTime.now;
+        _visitList = visitList ?? Get.find<VisitListController>(),
+        _placeDetails = placeDetails ?? Get.find<PlaceDetailsRepository>(),
+        _ticketPrices = ticketPrices ?? Get.find<TicketPricesLocalDataSource>(),
+        _clock = clock ?? DateTime.now;
 
   final AttractionModel? _initialAttraction;
   final VisitListController _visitList;
@@ -61,13 +62,18 @@ class AttractionDetailsController extends GetxController {
   void onInit() {
     super.onInit();
     final args = Get.arguments;
-    attraction = _initialAttraction ?? (args is AttractionModel ? args : null);
+    attraction = _initialAttraction ??
+        (args is AttractionDetailsArgs
+            ? args.attraction
+            : args is AttractionModel
+            ? args
+            : null);
     if (attraction != null) {
       loadDetails();
       _loadTicketPrices();
       _clockTimer = Timer.periodic(
         const Duration(minutes: 1),
-        (_) => now.value = _clock(),
+            (_) => now.value = _clock(),
       );
     }
   }
@@ -222,9 +228,6 @@ class AttractionDetailsController extends GetxController {
     ].join('\n');
   }
 
-  /// Opens directions in an external maps app.
-  ///
-  /// TODO(member5): switch to the in-app Map screen once it exists.
   /// Opens the in-app Map screen and calculates the route to [attraction].
   Future<void> openDirections() async {
     final place = attraction;
