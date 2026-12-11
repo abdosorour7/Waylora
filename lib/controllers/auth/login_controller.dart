@@ -22,13 +22,13 @@ class LoginController extends GetxController {
 
   String? validateEmail(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'auth_enter_email'.tr;
+      return 'Please enter your email.';
     }
 
     final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
     if (!emailRegex.hasMatch(value.trim())) {
-      return 'auth_enter_valid_email'.tr;
+      return 'Please enter a valid email.';
     }
 
     return null;
@@ -36,7 +36,7 @@ class LoginController extends GetxController {
 
   String? validatePassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'auth_enter_password'.tr;
+      return 'Please enter your password.';
     }
 
     return null;
@@ -56,8 +56,8 @@ class LoginController extends GetxController {
       );
 
       Get.snackbar(
-        'auth_login_success_title'.tr,
-        'auth_login_welcome_back_msg'.tr,
+        'Login Successful',
+        'Welcome back to Waylora!',
         backgroundColor: AppColors.success,
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
@@ -65,12 +65,17 @@ class LoginController extends GetxController {
 
       Get.offAllNamed('/home');
     } catch (e) {
+      final error = e.toString().toLowerCase();
+
+      if (error.contains('network-request-failed') ||
+          error.contains('internet') ||
+          error.contains('network')) {
+        return;
+      }
+
       Get.snackbar(
-        'auth_login_failed_title'.tr,
+        'Login Failed',
         e.toString().replaceFirst('Exception: ', ''),
-        backgroundColor: AppColors.error,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
       );
     } finally {
       isLoading.value = false;
@@ -84,8 +89,8 @@ class LoginController extends GetxController {
       await _authService.signInWithGoogle();
 
       Get.snackbar(
-        'auth_login_success_title'.tr,
-        'auth_login_welcome_msg'.tr,
+        'Login Successful',
+        'Welcome to Waylora!',
         backgroundColor: AppColors.success,
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
@@ -95,21 +100,16 @@ class LoginController extends GetxController {
     } catch (e) {
       final error = e.toString().toLowerCase();
 
-      if (error.contains('canceled') || error.contains('cancelled')) {
-        Get.snackbar(
-          'auth_signin_cancelled_title'.tr,
-          'auth_signin_cancelled_msg'.tr,
-          snackPosition: SnackPosition.BOTTOM,
-        );
-      } else {
-        Get.snackbar(
-          'auth_google_failed_title'.tr,
-          'auth_something_wrong'.tr,
-          backgroundColor: AppColors.error,
-          colorText: Colors.white,
-          snackPosition: SnackPosition.BOTTOM,
-        );
+      if (error.contains('network-request-failed') ||
+          error.contains('internet') ||
+          error.contains('network')) {
+        return;
       }
+
+      Get.snackbar(
+        'Login Failed',
+        e.toString().replaceFirst('Exception: ', ''),
+      );
     } finally {
       isGoogleLoading.value = false;
     }
@@ -122,8 +122,8 @@ class LoginController extends GetxController {
       await _authService.signInAsGuest();
 
       Get.snackbar(
-        'auth_guest_success_title'.tr,
-        'auth_guest_success_msg'.tr,
+        'Guest Login Successful',
+        'Welcome to Waylora! Enjoy exploring as a guest.',
         backgroundColor: AppColors.success,
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
@@ -131,12 +131,17 @@ class LoginController extends GetxController {
 
       Get.offAllNamed('/home');
     } catch (e) {
+      final error = e.toString().toLowerCase();
+
+      if (error.contains('network-request-failed') ||
+          error.contains('internet') ||
+          error.contains('network')) {
+        return;
+      }
+
       Get.snackbar(
-        'auth_guest_failed_title'.tr,
-        'auth_something_wrong'.tr,
-        backgroundColor: AppColors.error,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
+        'Login Failed',
+        e.toString().replaceFirst('Exception: ', ''),
       );
     } finally {
       isGuestLoading.value = false;

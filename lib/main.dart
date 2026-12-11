@@ -1,6 +1,6 @@
 import 'dart:async';
 
-
+import 'package:waylora/services/network_service.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
 import 'package:waylora/features/map/data/repositories/spatial_repository.dart';
@@ -11,17 +11,14 @@ import 'package:waylora/features/visit_list/presentation/bindings/visit_list_bin
 import 'package:waylora/features/visit_list/presentation/visit_list_routes.dart';
 import 'package:waylora/features/attractions/core/presentation/bindings/attractions_binding.dart';
 import 'package:waylora/features/attractions/core/presentation/screens/home_screen.dart';
+import 'package:waylora/features/attractions/core/presentation/widgets/waylora_bottom_nav.dart';
+import 'package:waylora/features/profile/profile_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:app_links/app_links.dart';
 import 'package:waylora/screens/auth/login_screen.dart';
-import 'package:waylora/services/app_prefs.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'core/localization/app_translations.dart';
-import 'core/localization/locale_controller.dart';
-import 'features/onboarding/presentation/onboarding_routes.dart';
-import 'features/settings/presentation/settings_routes.dart';
+
 import 'theme/app_theme.dart';
 
 final AppLinks _appLinks = AppLinks();
@@ -39,21 +36,9 @@ Future<void> main() async {
   await spatialRepository.init();
   Get.put<SpatialRepository>(spatialRepository, permanent: true);
 
-  final prefs = await Get.putAsync<AppPrefs>(
-        () => AppPrefs().init(),
-    permanent: true,
-  );
-  Get.put<LocaleController>(LocaleController(prefs), permanent: true);
+  Get.put(NetworkService(), permanent: true);
 
   runApp(const MyApp());
-}
-
-String _initialRoute() {
-  final prefs = Get.find<AppPrefs>();
-  if (!prefs.hasChosenLanguage) return OnboardingRoutes.language;
-  if (!prefs.onboardingDone) return OnboardingRoutes.onboarding;
-  if (!prefs.interestsDone) return OnboardingRoutes.interests;
-  return '/login';
 }
 
 class MyApp extends StatefulWidget {
@@ -146,33 +131,23 @@ class _MyAppState extends State<MyApp> {
       title: 'Waylora',
       theme: AppTheme.lightTheme,
       themeMode: ThemeMode.light,
-      translations: AppTranslations(),
-      locale: Get.find<LocaleController>().locale.value,
-      fallbackLocale: LocaleController.fallbackLocale,
-      supportedLocales: LocaleController.supportedLocales,
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      //home: LoginScreen(),
-      initialRoute: _initialRoute(),
+      home: LoginScreen(),
       initialBinding: VisitListBinding(),
       getPages: [
-        GetPage(name: '/login', page: () => LoginScreen()),
-        ...OnboardingRoutes.pages,
-        ...SettingsRoutes.pages,
         GetPage(
           name: '/home',
           page: () => const HomeScreen(
             onAttractionTap: AttractionDetailsRoutes.open,
             onNavTap: _onHomeNavTap,
+            onProfileTap: ProfileRoutes.open,
           ),
           binding: AttractionsBinding(),
         ),
         ...AttractionDetailsRoutes.pages,
         ...VisitListRoutes.pages,
         ...MapRoutes.pages,
+        ...ProfileRoutes.pages,
+        // TODO(ai-chat): Register ...AiChatRoutes.pages here once merged.
       ],
     );
   }
@@ -180,8 +155,16 @@ class _MyAppState extends State<MyApp> {
 
 /// Bottom-nav taps on Home. Other tabs get wired as their screens land.
 void _onHomeNavTap(int index) {
-  const mapTab = 1;
-  const myListTab = 2;
-  if (index == mapTab) MapRoutes.open();
-  if (index == myListTab) VisitListRoutes.open();
+  if (index == WayloraBottomNav.mapIndex) MapRoutes.open();
+  if (index == WayloraBottomNav.myListIndex) VisitListRoutes.open();
+  if (index == WayloraBottomNav.aiChatIndex) {
+    // TODO(ai-chat): Replace with AiChatRoutes.open() once the AI Chat screen is merged.
+    Get.snackbar(
+      'AI Chat',
+      'Coming soon!',
+      snackPosition: SnackPosition.BOTTOM,
+      margin: const EdgeInsets.all(16),
+    );
+  }
+  if (index == WayloraBottomNav.profileIndex) ProfileRoutes.open();
 }

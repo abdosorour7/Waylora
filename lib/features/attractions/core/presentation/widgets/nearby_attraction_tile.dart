@@ -1,7 +1,7 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
+import 'package:waylora/features/attractions/core/presentation/widgets/attraction_image.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
 
@@ -32,19 +32,11 @@ class NearbyAttractionTile extends StatelessWidget {
                 child: SizedBox(
                   width: 80,
                   height: 80,
-                  child: CachedNetworkImage(
+                  child: AttractionImage(
                     imageUrl: attraction.imageUrl,
-                    fit: BoxFit.cover,
+                    category: attraction.category,
+                    iconSize: 28,
                     memCacheWidth: 200,
-                    placeholder: (_, __) =>
-                        Container(color: AttractionsColors.surfaceContainerLow),
-                    errorWidget: (_, __, ___) => Container(
-                      color: AttractionsColors.surfaceContainerLow,
-                      child: const Icon(
-                        Icons.image_not_supported_outlined,
-                        color: AttractionsColors.outline,
-                      ),
-                    ),
                   ),
                 ),
               ),

@@ -10,6 +10,8 @@ import 'package:waylora/features/attractions/core/theme/attractions_text_styles.
 import 'package:waylora/features/map/data/services/routing_service.dart';
 import 'package:waylora/features/map/presentation/controllers/map_controller.dart';
 import 'package:waylora/features/visit_list/presentation/visit_list_routes.dart';
+import 'package:waylora/features/profile/profile_routes.dart';
+
 import 'package:waylora/theme/app_theme.dart';
 
 class MapScreen extends GetView<MapController> {
@@ -492,6 +494,8 @@ class MapScreen extends GetView<MapController> {
       Get.until((route) => route.settings.name == '/home');
     } else if (index == 2) {
       VisitListRoutes.open();
+    } else if (index == 4) {
+      ProfileRoutes.open();
     }
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class HomeHeader extends StatelessWidget {
   final String? location;
@@ -116,23 +117,59 @@ class HomeHeader extends StatelessWidget {
           ],
         ),
         const SizedBox(width: 8),
-        InkWell(
-          onTap: onProfileTap,
-          borderRadius: BorderRadius.circular(999),
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AttractionsColors.primaryContainer,
-              shape: BoxShape.circle,
-              border: Border.all(color: AttractionsColors.outlineVariant),
-            ),
-            child: const Icon(
-              Icons.person_outline,
-              size: 20,
-              color: AttractionsColors.onPrimaryContainer,
-            ),
-          ),
+        StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+          stream: FirebaseAuth.instance.currentUser != null &&
+              !FirebaseAuth.instance.currentUser!.isAnonymous
+              ? FirebaseFirestore.instance
+              .collection('users')
+              .doc(FirebaseAuth.instance.currentUser!.uid)
+              .snapshots()
+              : null,
+          builder: (context, snapshot) {
+            final user = FirebaseAuth.instance.currentUser;
+
+            final firestorePhotoUrl =
+            snapshot.data?.data()?['photoUrl'] as String?;
+
+            final imageUrl = firestorePhotoUrl ?? user?.photoURL;
+
+            return InkWell(
+              onTap: onProfileTap,
+              borderRadius: BorderRadius.circular(999),
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AttractionsColors.primaryContainer,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: AttractionsColors.outlineVariant,
+                  ),
+                ),
+                child: ClipOval(
+                  child: imageUrl != null && imageUrl.isNotEmpty
+                      ? Image.network(
+                    imageUrl,
+                    width: 40,
+                    height: 40,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) {
+                      return const Icon(
+                        Icons.person_outline,
+                        size: 20,
+                        color: AttractionsColors.onPrimaryContainer,
+                      );
+                    },
+                  )
+                      : const Icon(
+                    Icons.person_outline,
+                    size: 20,
+                    color: AttractionsColors.onPrimaryContainer,
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       ],
     );
