@@ -32,6 +32,24 @@ export class OpenTripMapPlaceSource extends CachedPlaceSource {
     super(options);
   }
 
+  protected async geocode(city: string): Promise<{ lat: number; lng: number } | null> {
+    const url = new URL('https://api.opentripmap.com/0.1/en/places/geoname');
+    url.searchParams.set('name', city);
+    url.searchParams.set('country', 'EG');
+    url.searchParams.set('apikey', this.options.apiKey);
+    const res = await this.get(url);
+    // Unknown names come back as 404 with status NOT_FOUND.
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`OpenTripMap geoname ${res.status}`);
+    const body = (await res.json()) as { status?: unknown; country?: unknown; lat?: unknown; lon?: unknown };
+    if (body.status !== 'OK' || body.country !== 'EG' || typeof body.lat !== 'number' || typeof body.lon !== 'number') return null;
+    return { lat: body.lat, lng: body.lon };
+  }
+
+  private get(url: URL) {
+    return (this.options.fetchFn ?? fetch)(url, { signal: AbortSignal.timeout(this.options.timeoutMs ?? 5_000) });
+  }
+
   protected async fetchArea(a: Area): Promise<Place[]> {
     const url = new URL('https://api.opentripmap.com/0.1/en/places/radius');
     url.searchParams.set('radius', String(a.radiusM));
@@ -42,9 +60,7 @@ export class OpenTripMapPlaceSource extends CachedPlaceSource {
     url.searchParams.set('limit', '150');
     url.searchParams.set('format', 'json');
     url.searchParams.set('apikey', this.options.apiKey);
-    const res = await (this.options.fetchFn ?? fetch)(url, {
-      signal: AbortSignal.timeout(this.options.timeoutMs ?? 5_000),
-    });
+    const res = await this.get(url);
     if (!res.ok) throw new Error(`OpenTripMap ${res.status}`);
     const body = (await res.json()) as unknown;
     if (!Array.isArray(body)) throw new Error('OpenTripMap: unexpected response');
@@ -61,7 +77,7 @@ export function shortId(xid: string): string {
   return `o_${xid.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
 }
 
-export function toPlace(p: OtmPlace, area: 'cairo' | 'giza'): Place | null {
+export function toPlace(p: OtmPlace, area: string): Place | null {
   const xid = clean(p.xid, 40);
   const name = clean(p.name);
   const lat = p.point?.lat;

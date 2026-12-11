@@ -20,6 +20,7 @@ class ChatScreen extends GetView<AiChatController> {
   static const List<String> suggestions = [
     'Plan a 2-day trip in Cairo',
     'عايز خطة يومين في القاهرة',
+    '3 days in Luxor and Aswan',
     'How much is the Egyptian Museum ticket?',
   ];
 
@@ -176,7 +177,7 @@ class _EmptyState extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          'Plan your days in Cairo and Giza',
+          'Plan your days anywhere in Egypt',
           textAlign: TextAlign.center,
           style: AttractionsTextStyles.headlineMd,
         ),

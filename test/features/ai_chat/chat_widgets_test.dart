@@ -50,7 +50,7 @@ void main() {
 
   testWidgets('shows suggestions in an empty conversation', (tester) async {
     await pumpChat(tester);
-    expect(find.text('Plan your days in Cairo and Giza'), findsOneWidget);
+    expect(find.text('Plan your days anywhere in Egypt'), findsOneWidget);
     expect(find.text('Plan a 2-day trip in Cairo'), findsOneWidget);
   });
 

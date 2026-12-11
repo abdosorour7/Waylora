@@ -114,6 +114,6 @@ void main() {
     await pumpFrames(tester);
     expect(h.controller.messages, isEmpty);
     expect(h.controller.session.value.preferences.isEmpty, isTrue);
-    expect(find.text('Plan your days in Cairo and Giza'), findsOneWidget);
+    expect(find.text('Plan your days anywhere in Egypt'), findsOneWidget);
   });
 }

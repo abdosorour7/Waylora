@@ -1,3 +1,4 @@
+import { cityKey } from './mapPlaces.js';
 import {
   REQUIRED_FOR_TRIP,
   preferenceFields,
@@ -29,7 +30,8 @@ export function mergePreferences(base: TripPreferences, updates: Record<string, 
       delete preferences[key];
       continue;
     }
-    const value = key === 'currency' && typeof raw === 'string' ? raw.trim().toUpperCase() : raw;
+    const value =
+      typeof raw !== 'string' ? raw : key === 'currency' ? raw.trim().toUpperCase() : key === 'destination' ? cityKey(raw) : raw;
     const parsed = preferenceFields[key as PreferenceField].safeParse(value);
     if (parsed.success) preferences[key] = parsed.data;
     else rejected.push(key);
@@ -42,7 +44,7 @@ export function missingForTrip(preferences: TripPreferences): PreferenceField[] 
 }
 
 const QUESTIONS: Record<(typeof REQUIRED_FOR_TRIP)[number], { en: string; ar: string }> = {
-  destination: { en: 'which city (Cairo or Giza)', ar: 'المدينة (القاهرة أو الجيزة)' },
+  destination: { en: 'which city in Egypt', ar: 'المدينة اللي عايز تزورها في مصر' },
   durationDays: { en: 'how many days', ar: 'عدد الأيام' },
   travelers: { en: 'how many travelers', ar: 'عدد المسافرين' },
   visitorType: {

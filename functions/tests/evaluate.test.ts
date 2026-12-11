@@ -8,12 +8,12 @@ const scripted = (...outputs: Array<{ text: string }>) => new FakeProvider((_req
 const NOW = new Date('2026-12-10T08:00:00Z');
 
 describe('scenario set', () => {
-  it('has 30 unique scenarios in both languages covering every category', () => {
-    expect(scenarios).toHaveLength(30);
-    expect(new Set(scenarios.map((s) => s.id)).size).toBe(30);
+  it('has 33 unique scenarios in both languages covering every category', () => {
+    expect(scenarios).toHaveLength(33);
+    expect(new Set(scenarios.map((s) => s.id)).size).toBe(33);
     expect(scenarios.filter((s) => s.locale === 'ar').length).toBeGreaterThanOrEqual(12);
     expect(scenarios.filter((s) => s.locale === 'en').length).toBeGreaterThanOrEqual(12);
-    expect(new Set(scenarios.map((s) => s.category)).size).toBe(9);
+    expect(new Set(scenarios.map((s) => s.category)).size).toBe(10);
     expect(scenarios.some((s) => s.context)).toBe(true); // tampered context case
   });
 

@@ -9,7 +9,8 @@ const placeSchema = z.object({
   nameAr: z.string().min(1),
   /** Other common spellings, used to spot places mentioned in a reply. */
   aliases: z.array(z.string().min(2)).default([]),
-  area: z.enum(['cairo', 'giza']),
+  /** City key (see cityKey): cairo and giza for the curated dataset. */
+  area: z.string().min(2).max(40),
   category: z.string(),
   description: z.string(),
   address: z.string(),
@@ -74,6 +75,8 @@ export class PlaceCatalog {
   constructor(
     readonly promptPlaces: Place[],
     lookupOnly: Place[] = [],
+    /** The destination these places are for (a city key). */
+    readonly city = 'cairo',
   ) {
     for (const p of [...lookupOnly, ...promptPlaces]) this.byId.set(p.id, p);
   }

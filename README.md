@@ -1,6 +1,6 @@
 # Waylora
 
-A Flutter tourism app for Cairo and Giza: browse attractions, see details and ticket prices, keep a Visit List, view places on a map, and plan trips with an AI assistant.
+A Flutter tourism app for Egypt (attractions in Cairo and Giza): browse attractions, see details and ticket prices, keep a Visit List, view places on a map, and plan trips anywhere in Egypt with an AI assistant.
 
 ## Run the app
 

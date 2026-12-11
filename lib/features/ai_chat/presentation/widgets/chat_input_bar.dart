@@ -71,7 +71,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
                 onSubmitted: (_) => _submit(),
                 style: AttractionsTextStyles.bodyMd,
                 decoration: InputDecoration(
-                  hintText: 'Ask about Cairo or plan a trip…',
+                  hintText: 'Ask about a place or plan a trip…',
                   counterText: nearLimit
                       ? '${_text.text.length}/${AiChatController.maxMessageChars}'
                       : '',

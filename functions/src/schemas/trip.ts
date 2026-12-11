@@ -67,7 +67,7 @@ export const placeRefSchema = z.object({
 export const tripPlanSchema = z.object({
   id: z.uuid(),
   version: z.int().min(1),
-  destination: z.enum(['cairo', 'giza']),
+  destination: z.string().trim().min(2).max(40).regex(/^[a-z][a-z '-]*$/),
   durationDays: z.int().min(1).max(14),
   startDate: z.iso.date().nullable(),
   travelers: z.int().min(1).max(20),

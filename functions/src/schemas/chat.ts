@@ -10,7 +10,8 @@ export const LIMITS = {
 
 /** One schema per field so a single bad value from the model can be dropped on its own. */
 export const preferenceFields = {
-  destination: z.enum(['cairo', 'giza']),
+  /** Lower-case English name of a city in Egypt, e.g. "luxor"; the server folds spellings. */
+  destination: z.string().trim().min(2).max(40).regex(/^[a-z][a-z '-]*$/),
   durationDays: z.int().min(1).max(14),
   startDate: z.iso.date(),
   travelers: z.int().min(1).max(20),

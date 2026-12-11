@@ -73,8 +73,8 @@ export function createApp(deps: AppDeps) {
         });
       }
 
-      const mapPlaces = deps.placeSource ? await deps.placeSource.places() : [];
-      const response = await handleChat(request, deps.getProvider(), now(), metrics, mapPlaces);
+      const source = deps.placeSource;
+      const response = await handleChat(request, deps.getProvider(), now(), metrics, source && ((city) => source.places(city)));
       // Usage for quota tuning and cost tracking; no user id or message text.
       log.info('chat.completed', {
         requestId,

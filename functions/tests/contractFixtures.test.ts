@@ -52,7 +52,7 @@ async function respond(
     message: 'fixture',
     ...body,
   });
-  const response = await handleChat(request, new FakeProvider(() => json(output)), NOW, undefined, mapPlaces);
+  const response = await handleChat(request, new FakeProvider(() => json(output)), NOW, undefined, async () => mapPlaces);
   if (response.tripDraft) response.tripDraft.id = FIXED_TRIP_ID;
   return response;
 }

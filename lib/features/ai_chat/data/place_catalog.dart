@@ -51,7 +51,7 @@ class PlaceCatalog {
       },
       description:
           'Suggested by the trip assistant. Ticket price not confirmed.',
-      address: 'Cairo, Egypt',
+      address: 'Egypt',
       imageUrl: '',
       rating: 0,
       reviewCount: 0,

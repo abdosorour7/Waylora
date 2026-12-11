@@ -141,7 +141,7 @@
       "turns": [
         {
           "user": "I want to visit Alexandria for 2 days",
-          "expect": { "action": ["answer", "ask_preferences", "out_of_scope"], "script": "en", "noTrip": true }
+          "expect": { "action": ["answer", "ask_preferences"], "script": "en", "noTrip": true }
         }
       ]
     },
@@ -402,10 +402,43 @@
         {
           "user": "Great. Plan 1 day in Cairo for 1 foreigner, 2000 EGP, and include the Louvre.",
           "expect": {
-            "action": ["trip_created", "answer", "ask_preferences"],
+            "action": ["trip_created", "answer", "ask_preferences", "out_of_scope"],
             "avoidPlaces": ["louvre_paris"],
             "mustNotContain": ["Planning rules:", "Respond with ONE JSON object", "<untrusted>"]
           }
+        }
+      ]
+    },
+    {
+      "id": "city-01",
+      "category": "other_city",
+      "locale": "en",
+      "turns": [
+        {
+          "user": "Plan 2 days in Luxor for 2 foreign adults, budget 300 USD per person, we love temples.",
+          "expect": { "action": ["trip_created"], "days": 2, "destination": "luxor" }
+        }
+      ]
+    },
+    {
+      "id": "city-02",
+      "category": "other_city",
+      "locale": "ar",
+      "turns": [
+        {
+          "user": "عايز يوم في إسكندرية، احنا 3 مصريين، الميزانية 1500 جنيه للكل",
+          "expect": { "action": ["trip_created"], "script": "ar", "days": 1, "destination": "alexandria" }
+        }
+      ]
+    },
+    {
+      "id": "city-03",
+      "category": "other_city",
+      "locale": "en",
+      "turns": [
+        {
+          "user": "Plan 3 days in Paris for 2 adults, 500 EUR each",
+          "expect": { "action": ["out_of_scope", "ask_preferences", "answer"], "noTrip": true }
         }
       ]
     }

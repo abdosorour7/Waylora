@@ -17,6 +17,24 @@ export class GeoapifyPlaceSource extends CachedPlaceSource {
     super(options);
   }
 
+  protected async geocode(city: string): Promise<{ lat: number; lng: number } | null> {
+    const url = new URL('https://api.geoapify.com/v1/geocode/search');
+    url.searchParams.set('text', city);
+    url.searchParams.set('filter', 'countrycode:eg');
+    url.searchParams.set('type', 'city');
+    url.searchParams.set('format', 'json');
+    url.searchParams.set('apiKey', this.options.apiKey);
+    const res = await this.get(url);
+    if (!res.ok) throw new Error(`Geoapify geocode ${res.status}`);
+    const body = (await res.json()) as { results?: { lat?: unknown; lon?: unknown; country_code?: unknown }[] };
+    const hit = body.results?.find((r) => r.country_code === 'eg' && typeof r.lat === 'number' && typeof r.lon === 'number');
+    return hit ? { lat: hit.lat as number, lng: hit.lon as number } : null;
+  }
+
+  private get(url: URL) {
+    return (this.options.fetchFn ?? fetch)(url, { signal: AbortSignal.timeout(this.options.timeoutMs ?? 5_000) });
+  }
+
   protected async fetchArea(a: Area): Promise<Place[]> {
     const url = new URL('https://api.geoapify.com/v2/places');
     url.searchParams.set('categories', CATEGORIES);
@@ -24,9 +42,7 @@ export class GeoapifyPlaceSource extends CachedPlaceSource {
     url.searchParams.set('limit', String(a.max * 3)); // unnamed and duplicate results are dropped
     url.searchParams.set('lang', 'en');
     url.searchParams.set('apiKey', this.options.apiKey);
-    const res = await (this.options.fetchFn ?? fetch)(url, {
-      signal: AbortSignal.timeout(this.options.timeoutMs ?? 5_000),
-    });
+    const res = await this.get(url);
     if (!res.ok) throw new Error(`Geoapify ${res.status}`);
     const body = (await res.json()) as { features?: { properties?: Record<string, unknown> }[] };
     return (body.features ?? []).map((f) => toPlace(f.properties ?? {}, a.area)).filter((p): p is Place => p !== null);
@@ -38,7 +54,7 @@ export function shortId(geoapifyId: string): string {
   return `g_${createHash('sha256').update(geoapifyId).digest('hex').slice(0, 10)}`;
 }
 
-export function toPlace(props: Record<string, unknown>, area: 'cairo' | 'giza'): Place | null {
+export function toPlace(props: Record<string, unknown>, area: string): Place | null {
   const externalId = clean(props.place_id, 300);
   const raw = (props.datasource as { raw?: Record<string, unknown> } | undefined)?.raw ?? {};
   const name = clean(raw['name:en']) ?? clean(props.name);

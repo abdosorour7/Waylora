@@ -4,7 +4,7 @@ import { FakeProvider } from '../src/providers/fakeProvider.js';
 import { chatRequestSchema } from '../src/schemas/chat.js';
 import { catalogFor, handleChat } from '../src/services/chatService.js';
 import { GeoapifyPlaceSource, shortId, toPlace } from '../src/services/geoapifyPlaces.js';
-import { dedupe } from '../src/services/mapPlaces.js';
+import { cityInText, cityKey, dedupe } from '../src/services/mapPlaces.js';
 import * as otm from '../src/services/openTripMapPlaces.js';
 import { COMPLETE_PREFS, body, json, NOW, setup } from './helpers.js';
 
@@ -110,11 +110,54 @@ describe('OpenTripMap', () => {
         { status: 200 },
       ),
     );
-    const places = await new otm.OpenTripMapPlaceSource({ apiKey: 'k', fetchFn }).places();
+    const places = (await new otm.OpenTripMapPlaceSource({ apiKey: 'k', fetchFn }).places('cairo'))!;
     expect(places.map((p) => p.name).slice(0, 2)).toEqual(['Sultan Hassan Mosque', 'Some Church']);
     const url = new URL(String((fetchFn.mock.calls[0] as unknown[])[0]));
     expect(url.searchParams.get('rate')).toBe('3');
     expect(url.searchParams.get('apikey')).toBe('k');
+  });
+
+  it('finds other cities in Egypt and their places around the centre', async () => {
+    const fetchFn = vi.fn(async (input: URL | RequestInfo) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith('/geoname')) {
+        expect(url.searchParams.get('country')).toBe('EG');
+        return new Response(JSON.stringify({ name: 'Luxor', country: 'EG', lat: 25.69893, lon: 32.6421, status: 'OK' }), { status: 200 });
+      }
+      expect(url.searchParams.get('lat')).toBe('25.69893');
+      return new Response(
+        JSON.stringify([{ xid: 'W1', name: 'Karnak Temple', rate: 7, dist: 2500, kinds: 'historic,religion', point: { lat: 25.7188, lon: 32.6573 } }]),
+        { status: 200 },
+      );
+    });
+    const places = (await new otm.OpenTripMapPlaceSource({ apiKey: 'k', fetchFn }).places('luxor'))!;
+    expect(places.map((p) => [p.name, p.area])).toEqual([['Karnak Temple', 'luxor']]);
+  });
+
+  it('answers null for a city that is not in Egypt, and remembers it', async () => {
+    const fetchFn = vi.fn(async () => new Response(JSON.stringify({ status: 'NOT_FOUND' }), { status: 404 }));
+    const source = new otm.OpenTripMapPlaceSource({ apiKey: 'k', fetchFn });
+    expect(await source.places('paris')).toBeNull();
+    expect(await source.places('paris')).toBeNull();
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('cities', () => {
+  it('folds spellings into one key', () => {
+    expect(cityKey('Luxor')).toBe('luxor');
+    expect(cityKey('Sharm')).toBe('sharm el sheikh');
+    expect(cityKey('El-Gouna')).toBe('el gouna');
+    expect(cityKey('Alex')).toBe('alexandria');
+  });
+
+  it('spots the first Egyptian city a message names, in English or Arabic', () => {
+    expect(cityInText('3 days in Luxor then Aswan')).toBe('luxor');
+    expect(cityInText('عايز أروح الإسكندرية يومين')).toBe('alexandria');
+    expect(cityInText('رحلة للأقصر')).toBeNull(); // "للأقصر" is a prefixed form; the model still names it
+    expect(cityInText('رحلة الأقصر وأسوان')).toBe('luxor');
+    expect(cityInText('قناة السويس')).toBe('suez');
+    expect(cityInText('plan my trip')).toBeNull();
   });
 });
 
@@ -124,7 +167,7 @@ describe('GeoapifyPlaceSource', () => {
     const fetchFn = vi.fn(async () => okResponse([feature(BAB_ZUWEILA)]));
     const source = new GeoapifyPlaceSource({ apiKey: 'k', fetchFn, now: () => clock, ttlMs: 1000 });
 
-    const [a, b] = await Promise.all([source.places(), source.places()]);
+    const [a, b] = (await Promise.all([source.places('cairo'), source.places('giza')])) as Place[][];
     expect(a.map((p) => p.name)).toEqual(['Bab Zuweila']); // the same place in both areas is kept once
     expect(b).toBe(a);
     expect(fetchFn).toHaveBeenCalledTimes(2); // one call per area
@@ -134,10 +177,10 @@ describe('GeoapifyPlaceSource', () => {
     expect(url.searchParams.get('categories')).toContain('entertainment.museum');
 
     clock = 500;
-    await source.places();
+    await source.places('cairo');
     expect(fetchFn).toHaveBeenCalledTimes(2);
     clock = 1500;
-    await source.places();
+    await source.places('cairo');
     expect(fetchFn).toHaveBeenCalledTimes(4);
   });
 
@@ -148,19 +191,19 @@ describe('GeoapifyPlaceSource', () => {
     const fetchFn = vi.fn(async () => (fail ? new Response('nope', { status: 401 }) : okResponse([feature(BAB_ZUWEILA)])));
     const source = new GeoapifyPlaceSource({ apiKey: 'k', fetchFn, now: () => clock, ttlMs: 1000, retryAfterMs: 300, onError });
 
-    expect(await source.places()).toHaveLength(1);
+    expect(await source.places('cairo')).toHaveLength(1);
     fail = true;
     clock = 2000;
-    expect(await source.places()).toHaveLength(1);
+    expect(await source.places('cairo')).toHaveLength(1);
     expect(onError).toHaveBeenCalledTimes(1);
     clock = 2100;
-    await source.places();
+    await source.places('cairo');
     expect(fetchFn).toHaveBeenCalledTimes(4); // no retry inside the wait
   });
 
   it('returns no places, without throwing, when the first fetch fails', async () => {
     const source = new GeoapifyPlaceSource({ apiKey: 'k', fetchFn: async () => { throw new Error('offline'); } });
-    expect(await source.places()).toEqual([]);
+    expect(await source.places('cairo')).toEqual([]);
   });
 });
 
@@ -198,7 +241,7 @@ describe('map places in a chat', () => {
       new FakeProvider(() => json(plan)),
       NOW,
       undefined,
-      [bab],
+      async () => [bab],
     );
     const next = chatRequestSchema.parse({
       requestId: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeef',
@@ -206,8 +249,61 @@ describe('map places in a chat', () => {
       message: 'thanks',
       context: { preferences: { ...COMPLETE_PREFS, durationDays: 1 }, tripDraft: created.tripDraft },
     });
-    const catalog = catalogFor(next, []); // Geoapify no longer returns it
+    const catalog = catalogFor(next, 'cairo', []); // the map source no longer returns it
     expect(catalog.get(bab.id)?.name).toBe('Bab Zuweila');
     expect(catalog.promptPlaces.some((p) => p.id === bab.id)).toBe(false);
+  });
+});
+
+describe('trips outside Cairo', () => {
+  const karnak = otm.toPlace({ xid: 'W1', name: 'Karnak Temple', rate: 7, kinds: 'historic', point: { lat: 25.7188, lon: 32.6573 } }, 'luxor')!;
+  const luxorPrefs = { ...COMPLETE_PREFS, destination: 'luxor', durationDays: 1 };
+  const chat = (message: string, preferences: Record<string, unknown>) =>
+    chatRequestSchema.parse({ requestId: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', locale: 'en', message, context: { preferences } });
+  const lookup = vi.fn(async (city: string) => (city === 'luxor' ? [karnak] : city === 'cairo' ? [] : null));
+  const planWith = (placeId: string) =>
+    json({ intent: 'plan_trip', reply: 'Here you go.', itinerary: { days: [{ day: 1, activities: [{ placeId, startTime: '09:00', durationMinutes: 120 }] }] } });
+
+  it('loads the city a message names before asking the model, and shows only its places', async () => {
+    const provider = new FakeProvider(() => planWith(karnak.id));
+    const res = await handleChat(chat('A day in Luxor please', luxorPrefs), provider, NOW, undefined, lookup);
+    expect(res.action).toBe('trip_created');
+    expect(res.tripDraft?.destination).toBe('luxor');
+    expect(provider.calls).toHaveLength(1);
+    expect(provider.calls[0].system).toContain('Places loaded for: luxor');
+    expect(provider.calls[0].system).not.toContain('id=egyptian_museum');
+  });
+
+  it('asks again with the right places when the model names a city the server did not guess', async () => {
+    const { destination: _, ...noCity } = luxorPrefs;
+    let call = 0;
+    const provider = new FakeProvider(() =>
+      call++ === 0
+        ? json({ intent: 'plan_trip', reply: 'One moment.', preferenceUpdates: { destination: 'Luxor' }, itinerary: null })
+        : planWith(karnak.id),
+    );
+    const res = await handleChat(chat('a day in the city of a hundred gates', noCity), provider, NOW, undefined, lookup);
+    expect(provider.calls).toHaveLength(2);
+    expect(provider.calls[1].system).toContain('Places loaded for: luxor');
+    expect(res.action).toBe('trip_created');
+    expect(res.preferences.destination).toBe('luxor');
+  });
+
+  it('forgets a city that is not in Egypt and asks for the city again', async () => {
+    const provider = new FakeProvider(() =>
+      json({ intent: 'plan_trip', reply: 'Paris!', preferenceUpdates: { destination: 'paris' }, itinerary: null }),
+    );
+    const { destination: _, ...noCity } = luxorPrefs;
+    const res = await handleChat(chat('2 days in Paris', noCity), provider, NOW, undefined, lookup);
+    expect(res.action).toBe('ask_preferences');
+    expect(res.preferences.destination).toBeUndefined();
+    expect(res.missingFields).toContain('destination');
+    expect(res.reply).toContain('in Egypt');
+    expect(res.tripDraft).toBeNull();
+  });
+
+  it('rejects places from another city in the itinerary', async () => {
+    const provider = new FakeProvider(() => planWith('egyptian_museum'));
+    await expect(handleChat(chat('A day in Luxor', luxorPrefs), provider, NOW, undefined, lookup)).rejects.toThrow(/egyptian_museum/);
   });
 });
