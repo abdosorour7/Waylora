@@ -1,0 +1,20 @@
+{
+  "requestId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  "reply": "How many travelers, and is the budget per person or for the group?",
+  "action": "ask_preferences",
+  "missingFields": [
+    "travelers",
+    "visitorType",
+    "budget",
+    "currency",
+    "budgetScope"
+  ],
+  "preferences": {
+    "destination": "cairo",
+    "durationDays": 2
+  },
+  "summary": "User wants 2 days in Cairo.",
+  "tripDraft": null,
+  "tripChange": null,
+  "sources": []
+}

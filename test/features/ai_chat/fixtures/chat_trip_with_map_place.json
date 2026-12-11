@@ -1,0 +1,124 @@
+{
+  "requestId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  "reply": "A day in Islamic Cairo. The Blue Mosque ticket price is not confirmed.",
+  "action": "trip_created",
+  "missingFields": [],
+  "preferences": {
+    "destination": "cairo",
+    "durationDays": 1,
+    "travelers": 2,
+    "visitorType": "foreigner",
+    "budget": 5000,
+    "currency": "EGP",
+    "budgetScope": "group"
+  },
+  "summary": "One-day Islamic Cairo plan.",
+  "tripDraft": {
+    "id": "11111111-2222-4333-8444-555555555555",
+    "version": 1,
+    "destination": "cairo",
+    "durationDays": 1,
+    "startDate": null,
+    "travelers": 2,
+    "visitorType": "foreigner",
+    "budget": {
+      "amount": 5000,
+      "currency": "EGP",
+      "scope": "group"
+    },
+    "days": [
+      {
+        "day": 1,
+        "activities": [
+          {
+            "placeId": "khan_el_khalili",
+            "startTime": "10:00",
+            "durationMinutes": 120,
+            "note": null,
+            "travelMinutes": 0,
+            "travelMode": null,
+            "distanceKm": null,
+            "estimatedCost": 0,
+            "currency": "EGP",
+            "verificationStatus": "estimated"
+          },
+          {
+            "placeId": "o_w29973707",
+            "startTime": "12:30",
+            "durationMinutes": 60,
+            "note": null,
+            "travelMinutes": 20,
+            "travelMode": "walk",
+            "distanceKm": 0.91,
+            "estimatedCost": null,
+            "currency": "EGP",
+            "verificationStatus": "unknown"
+          }
+        ],
+        "transportCost": 0
+      }
+    ],
+    "costSummary": {
+      "currency": "EGP",
+      "tickets": 0,
+      "transport": 0,
+      "knownTotal": 0,
+      "perPerson": 0,
+      "unknownCostPlaceIds": [
+        "o_w29973707"
+      ],
+      "budgetForGroup": 5000,
+      "fitsBudget": null
+    },
+    "assumptions": [
+      "Ticket prices are adult foreigner prices; student and child discounts are not applied.",
+      "Travel times and ride-hailing costs are estimates from straight-line distance, not road routes.",
+      "Getting to the first stop of each day, meals, and accommodation are not included.",
+      "Opening hours are not confirmed for: Khan el-Khalili Bazaar, Blue Mosque.",
+      "Ticket prices are unknown for: Blue Mosque; they are not in the total."
+    ],
+    "sources": [
+      {
+        "placeId": "khan_el_khalili",
+        "url": null
+      },
+      {
+        "placeId": "o_w29973707",
+        "url": null
+      }
+    ],
+    "places": [
+      {
+        "placeId": "khan_el_khalili",
+        "name": "Khan el-Khalili Bazaar",
+        "nameAr": "خان الخليلي",
+        "lat": 30.0477,
+        "lng": 31.2623,
+        "category": "Market",
+        "externalId": null,
+        "externalSource": null
+      },
+      {
+        "placeId": "o_w29973707",
+        "name": "Blue Mosque",
+        "nameAr": "Blue Mosque",
+        "lat": 30.03984,
+        "lng": 31.25979,
+        "category": "Religious",
+        "externalId": "W29973707",
+        "externalSource": "opentripmap"
+      }
+    ]
+  },
+  "tripChange": null,
+  "sources": [
+    {
+      "placeId": "o_w29973707",
+      "url": null
+    },
+    {
+      "placeId": "khan_el_khalili",
+      "url": null
+    }
+  ]
+}

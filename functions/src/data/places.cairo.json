@@ -1,0 +1,121 @@
+{
+  "datasetVersion": "2026-12-10",
+  "notes": "IDs match lib/features/attractions mock data and assets/data/ticket_prices.json. Opening hours are not yet sourced and stay unknown.",
+  "places": [
+    {
+      "id": "egyptian_museum",
+      "name": "The Egyptian Museum",
+      "nameAr": "المتحف المصري",
+      "aliases": ["Egyptian Museum", "Tahrir Museum", "متحف المصري"],
+      "area": "cairo",
+      "category": "Museums",
+      "description": "Home to the world's largest collection of Pharaonic antiquities, featuring royal mummies, gilded sarcophagi, and treasures from Tutankhamun's tomb.",
+      "address": "Tahrir Square, Cairo, Egypt",
+      "lat": 30.0478,
+      "lng": 31.2336,
+      "indoor": true,
+      "ticket": {
+        "currency": "EGP",
+        "foreignerAdult": 550,
+        "foreignerStudent": 275,
+        "egyptianAdult": 30,
+        "egyptianStudent": 10,
+        "status": "verified",
+        "source": "https://egymonuments.gov.eg/en/museums/egyptian-museum",
+        "retrievedAt": "2026-12"
+      },
+      "openingHours": { "value": null, "status": "unknown", "source": null, "retrievedAt": null }
+    },
+    {
+      "id": "coptic_museum",
+      "name": "The Coptic Museum",
+      "nameAr": "المتحف القبطي",
+      "aliases": ["Coptic Museum", "متحف القبطي"],
+      "area": "cairo",
+      "category": "History",
+      "description": "Houses the richest collection of Coptic Christian art and artifacts in the world inside historic Old Cairo.",
+      "address": "Mar Girgis, Old Cairo, Egypt",
+      "lat": 30.0061,
+      "lng": 31.2302,
+      "indoor": true,
+      "ticket": { "currency": "EGP", "status": "unknown", "source": null, "retrievedAt": null },
+      "openingHours": { "value": null, "status": "unknown", "source": null, "retrievedAt": null }
+    },
+    {
+      "id": "khan_el_khalili",
+      "name": "Khan el-Khalili Bazaar",
+      "nameAr": "خان الخليلي",
+      "aliases": ["Khan el Khalili", "Khan al-Khalili", "Khan al Khalili"],
+      "area": "cairo",
+      "category": "Market",
+      "description": "Iconic 14th-century souk known for brass lanterns, spices, handmade crafts, and historic coffeehouses.",
+      "address": "El-Gamaleya, Cairo, Egypt",
+      "lat": 30.0477,
+      "lng": 31.2623,
+      "indoor": false,
+      "ticket": {
+        "currency": "EGP",
+        "free": true,
+        "status": "estimated",
+        "source": null,
+        "retrievedAt": "2026-12"
+      },
+      "openingHours": { "value": null, "status": "unknown", "source": null, "retrievedAt": null }
+    },
+    {
+      "id": "citadel_of_saladin",
+      "name": "Citadel of Saladin",
+      "nameAr": "قلعة صلاح الدين",
+      "aliases": ["Saladin Citadel", "Cairo Citadel", "Salah El Din Citadel", "القلعة"],
+      "area": "cairo",
+      "category": "History",
+      "description": "Medieval Islamic-era fortification overlooking Cairo, home to the majestic Mosque of Muhammad Ali.",
+      "address": "Al Abageyah, El Khalifa, Cairo, Egypt",
+      "lat": 30.0299,
+      "lng": 31.2611,
+      "indoor": false,
+      "ticket": { "currency": "EGP", "status": "unknown", "source": null, "retrievedAt": null },
+      "openingHours": { "value": null, "status": "unknown", "source": null, "retrievedAt": null }
+    },
+    {
+      "id": "al_azhar_park",
+      "name": "Al-Azhar Park",
+      "nameAr": "حديقة الأزهر",
+      "aliases": ["Azhar Park"],
+      "area": "cairo",
+      "category": "Nature",
+      "description": "Lush 30-hectare hilltop park offering panoramic sunset views of Historic Cairo, shaded gardens, and lakeside dining.",
+      "address": "Salah Salem St, Cairo, Egypt",
+      "lat": 30.0406,
+      "lng": 31.2647,
+      "indoor": false,
+      "ticket": { "currency": "EGP", "status": "unknown", "source": null, "retrievedAt": null },
+      "openingHours": { "value": null, "status": "unknown", "source": null, "retrievedAt": null }
+    },
+    {
+      "id": "giza_pyramids",
+      "name": "Pyramids of Giza",
+      "nameAr": "أهرامات الجيزة",
+      "aliases": ["Giza Pyramids", "Great Pyramid", "Pyramids", "Great Sphinx", "Sphinx", "الأهرامات", "أهرامات", "الهرم", "أبو الهول"],
+      "coversKm": 1.5,
+      "area": "giza",
+      "category": "History",
+      "description": "The last remaining Wonder of the Ancient World, featuring the Great Pyramid of Khufu and the Great Sphinx. The area ticket does not include entering the pyramids or tombs.",
+      "address": "Al Haram, Giza, Egypt",
+      "lat": 29.9792,
+      "lng": 31.1342,
+      "indoor": false,
+      "ticket": {
+        "currency": "EGP",
+        "foreignerAdult": 700,
+        "foreignerStudent": 350,
+        "egyptianAdult": 60,
+        "egyptianStudent": 30,
+        "status": "verified",
+        "source": "https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau",
+        "retrievedAt": "2026-12"
+      },
+      "openingHours": { "value": null, "status": "unknown", "source": null, "retrievedAt": null }
+    }
+  ]
+}

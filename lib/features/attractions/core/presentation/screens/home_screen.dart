@@ -19,12 +19,16 @@ class HomeScreen extends GetView<AttractionsController> {
   final VoidCallback? onNotificationTap;
   final VoidCallback? onProfileTap;
 
+  /// Opens the AI trip assistant; the button is hidden when null.
+  final VoidCallback? onAssistantTap;
+
   const HomeScreen({
     super.key,
     this.onAttractionTap,
     this.onNavTap,
     this.onNotificationTap,
     this.onProfileTap,
+    this.onAssistantTap,
   });
 
   void _openDiscovery({
@@ -65,6 +69,16 @@ class HomeScreen extends GetView<AttractionsController> {
     return Scaffold(
       backgroundColor: AttractionsColors.surface,
       bottomNavigationBar: WayloraBottomNav(currentIndex: 0, onTap: onNavTap),
+      floatingActionButton: onAssistantTap == null
+          ? null
+          : FloatingActionButton.extended(
+              heroTag: 'ai-assistant',
+              onPressed: onAssistantTap,
+              backgroundColor: AttractionsColors.primary,
+              foregroundColor: AttractionsColors.onPrimary,
+              icon: const Icon(Icons.auto_awesome_rounded),
+              label: const Text('Plan a trip'),
+            ),
       body: SafeArea(
         child: RefreshIndicator(
           color: AttractionsColors.primary,

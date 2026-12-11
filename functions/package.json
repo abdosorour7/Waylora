@@ -1,0 +1,37 @@
+{
+  "name": "waylora-ai-functions",
+  "private": true,
+  "description": "Waylora AI tourism chat backend (Firebase Cloud Functions)",
+  "type": "module",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22 || 24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "eval": "npm run build && node lib/eval/run.js",
+    "test:emulator": "firebase emulators:exec --config firebase.test.json --only firestore --project demo-waylora \"npx vitest run tests/firestoreStores.test.ts\"",
+    "serve": "npm run build && firebase emulators:start --only functions",
+    "deploy": "firebase deploy --only functions:ai"
+  },
+  "dependencies": {
+    "@google/genai": "^3.9.0",
+    "express": "^5.3.0",
+    "firebase-admin": "^14.6.0",
+    "firebase-functions": "^7.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.0.0",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "jwks-rsa": "^3.2.0"
+  }
+}
