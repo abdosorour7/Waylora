@@ -13,6 +13,7 @@ import 'package:waylora/features/visit_list/presentation/bindings/visit_list_bin
 import 'package:waylora/features/visit_list/presentation/visit_list_routes.dart';
 import 'package:waylora/features/attractions/core/presentation/bindings/attractions_binding.dart';
 import 'package:waylora/features/attractions/core/presentation/screens/home_screen.dart';
+import 'package:waylora/features/attractions/core/presentation/widgets/waylora_bottom_nav.dart';
 import 'package:waylora/features/profile/profile_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -144,7 +145,6 @@ class _MyAppState extends State<MyApp> {
             onAttractionTap: AttractionDetailsRoutes.open,
             onNavTap: _onHomeNavTap,
             onProfileTap: ProfileRoutes.open,
-            onAssistantTap: AiChatRoutes.open,
           ),
           binding: AttractionsBinding(),
         ),
@@ -160,10 +160,8 @@ class _MyAppState extends State<MyApp> {
 
 /// Bottom-nav taps on Home. Other tabs get wired as their screens land.
 void _onHomeNavTap(int index) {
-  const mapTab = 1;
-  const myListTab = 2;
-  const profileTab = 4;
-  if (index == mapTab) MapRoutes.open();
-  if (index == myListTab) VisitListRoutes.open();
-  if (index == profileTab) ProfileRoutes.open();
+  if (index == WayloraBottomNav.mapIndex) MapRoutes.open();
+  if (index == WayloraBottomNav.myListIndex) VisitListRoutes.open();
+  if (index == WayloraBottomNav.aiChatIndex) AiChatRoutes.open();
+  if (index == WayloraBottomNav.profileIndex) ProfileRoutes.open();
 }

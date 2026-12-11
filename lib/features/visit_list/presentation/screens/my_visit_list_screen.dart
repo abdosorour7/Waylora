@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:waylora/features/ai_chat/presentation/ai_chat_routes.dart';
 import 'package:waylora/features/attraction_details/presentation/attraction_details_routes.dart';
 import 'package:waylora/features/attractions/core/presentation/screens/attractions_discovery_screen.dart';
 import 'package:waylora/features/attractions/core/presentation/widgets/waylora_bottom_nav.dart';
@@ -238,6 +239,8 @@ class MyVisitListScreen extends GetView<VisitListController> {
       Get.until((route) => route.settings.name == _homeRoute);
     } else if (index == 1) {
       MapRoutes.open();
+    } else if (index == 3) {
+      AiChatRoutes.open();
     } else if (index == 4) {
       ProfileRoutes.open();
     }

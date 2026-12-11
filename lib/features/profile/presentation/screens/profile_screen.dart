@@ -5,6 +5,7 @@ import 'package:waylora/features/profile/presentation/widgets/account_section.da
 import 'package:waylora/features/profile/presentation/widgets/logout_button.dart';
 import 'package:waylora/theme/app_theme.dart';
 import 'package:waylora/features/attractions/core/presentation/widgets/waylora_bottom_nav.dart';
+import 'package:waylora/features/ai_chat/presentation/ai_chat_routes.dart';
 import 'package:waylora/features/map/presentation/map_routes.dart';
 import 'package:waylora/features/visit_list/presentation/visit_list_routes.dart';
 
@@ -35,6 +36,8 @@ class ProfileScreen extends GetView<ProfileController> {
             MapRoutes.open();
           } else if (index == 2) {
             VisitListRoutes.open();
+          } else if (index == 3) {
+            AiChatRoutes.open();
           }
         },
       ),

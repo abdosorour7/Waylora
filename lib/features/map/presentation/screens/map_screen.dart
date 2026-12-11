@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart' as fm;
 import 'package:get/get.dart';
+import 'package:waylora/features/ai_chat/presentation/ai_chat_routes.dart';
 import 'package:waylora/features/attraction_details/presentation/attraction_details_routes.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
 import 'package:waylora/features/attractions/core/presentation/widgets/waylora_bottom_nav.dart';
@@ -481,6 +482,8 @@ class MapScreen extends GetView<MapController> {
       Get.until((route) => route.settings.name == '/home');
     } else if (index == 2) {
       VisitListRoutes.open();
+    } else if (index == 3) {
+      AiChatRoutes.open();
     } else if (index == 4) {
       ProfileRoutes.open();
     }
