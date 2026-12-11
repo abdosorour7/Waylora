@@ -3,6 +3,12 @@ import 'package:waylora/features/attractions/core/theme/attractions_colors.dart'
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
 
 class WayloraBottomNav extends StatelessWidget {
+  static const int homeIndex = 0;
+  static const int mapIndex = 1;
+  static const int myListIndex = 2;
+  static const int aiChatIndex = 3;
+  static const int profileIndex = 4;
+
   final int currentIndex;
   final ValueChanged<int>? onTap;
 
@@ -15,6 +21,11 @@ class WayloraBottomNav extends StatelessWidget {
       icon: Icons.checklist_outlined,
       activeIcon: Icons.checklist_rounded,
       label: 'My List',
+    ),
+    (
+      icon: Icons.auto_awesome_outlined,
+      activeIcon: Icons.auto_awesome_rounded,
+      label: 'AI Chat',
     ),
     (
       icon: Icons.person_outline,
