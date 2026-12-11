@@ -17,11 +17,6 @@ class WayloraBottomNav extends StatelessWidget {
       label: 'My List',
     ),
     (
-      icon: Icons.book_outlined,
-      activeIcon: Icons.book_rounded,
-      label: 'Journal',
-    ),
-    (
       icon: Icons.person_outline,
       activeIcon: Icons.person_rounded,
       label: 'Profile',
