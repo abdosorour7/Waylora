@@ -19,16 +19,12 @@ class HomeScreen extends GetView<AttractionsController> {
   final VoidCallback? onNotificationTap;
   final VoidCallback? onProfileTap;
 
-  /// Opens the AI trip assistant; the button is hidden when null.
-  final VoidCallback? onAssistantTap;
-
   const HomeScreen({
     super.key,
     this.onAttractionTap,
     this.onNavTap,
     this.onNotificationTap,
     this.onProfileTap,
-    this.onAssistantTap,
   });
 
   void _openDiscovery({
@@ -53,10 +49,7 @@ class HomeScreen extends GetView<AttractionsController> {
     }
     Get.snackbar(
       attraction.name,
-      'home_category_distance_away'.trParams({
-        'category': attraction.subtitleCategory,
-        'distance': attraction.formattedDistance,
-      }),
+      '${attraction.subtitleCategory} • ${attraction.formattedDistance} away',
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: AttractionsColors.onSurface,
       colorText: AttractionsColors.onPrimary,
@@ -69,16 +62,6 @@ class HomeScreen extends GetView<AttractionsController> {
     return Scaffold(
       backgroundColor: AttractionsColors.surface,
       bottomNavigationBar: WayloraBottomNav(currentIndex: 0, onTap: onNavTap),
-      floatingActionButton: onAssistantTap == null
-          ? null
-          : FloatingActionButton.extended(
-        heroTag: 'ai-assistant',
-        onPressed: onAssistantTap,
-        backgroundColor: AttractionsColors.primary,
-        foregroundColor: AttractionsColors.onPrimary,
-        icon: const Icon(Icons.auto_awesome_rounded),
-        label: Text('home_plan_trip'.tr),
-      ),
       body: SafeArea(
         child: RefreshIndicator(
           color: AttractionsColors.primary,
@@ -137,7 +120,7 @@ class HomeScreen extends GetView<AttractionsController> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'home_recommended_for_you'.tr,
+                        'Recommended for you',
                         style: AttractionsTextStyles.headlineMd,
                       ),
                       TextButton(
@@ -149,7 +132,7 @@ class HomeScreen extends GetView<AttractionsController> {
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         child: Text(
-                          'home_see_all'.tr,
+                          'See all',
                           style: AttractionsTextStyles.labelMd.copyWith(
                             color: AttractionsColors.primary,
                           ),
@@ -182,7 +165,7 @@ class HomeScreen extends GetView<AttractionsController> {
                         vertical: 20,
                       ),
                       child: Text(
-                        'home_no_recommended'.tr,
+                        'No recommended places in this category yet.',
                         style: AttractionsTextStyles.bodyMd.copyWith(
                           color: AttractionsColors.onSurfaceVariant,
                         ),
@@ -213,7 +196,7 @@ class HomeScreen extends GetView<AttractionsController> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverToBoxAdapter(
                   child: Text(
-                    'home_nearby_now'.tr,
+                    'Nearby now',
                     style: AttractionsTextStyles.headlineMd,
                   ),
                 ),
@@ -229,7 +212,7 @@ class HomeScreen extends GetView<AttractionsController> {
                         child: Column(
                           children: [
                             Text(
-                              controller.errorMessage.value.tr,
+                              controller.errorMessage.value,
                               style: AttractionsTextStyles.bodyMd.copyWith(
                                 color: AttractionsColors.error,
                               ),
@@ -238,7 +221,7 @@ class HomeScreen extends GetView<AttractionsController> {
                             const SizedBox(height: 8),
                             TextButton(
                               onPressed: controller.loadInitialAttractions,
-                              child: Text('home_retry'.tr),
+                              child: const Text('Retry'),
                             ),
                           ],
                         ),
@@ -257,7 +240,7 @@ class HomeScreen extends GetView<AttractionsController> {
                     sliver: SliverToBoxAdapter(
                       child: Center(
                         child: Text(
-                          'home_no_nearby'.tr,
+                          'No nearby places match this category.',
                           style: AttractionsTextStyles.bodyMd.copyWith(
                             color: AttractionsColors.onSurfaceVariant,
                           ),

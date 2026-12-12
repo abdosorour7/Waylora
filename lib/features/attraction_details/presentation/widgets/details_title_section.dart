@@ -59,16 +59,14 @@ class DetailsTitleSection extends StatelessWidget {
             ),
             _FactChip(
               icon: Icons.near_me_outlined,
-              label: 'details_distance_away'.trParams({
-                'distance': attraction.formattedDistance,
-              }),
+              label: '${attraction.formattedDistance} ${'away'.tr}',
             ),
             _StatusChip(isOpen: isOpenNow),
             _FactChip(
               icon: attraction.isIndoor
                   ? Icons.roofing_outlined
                   : Icons.wb_sunny_outlined,
-              label: attraction.isIndoor ? 'details_indoor'.tr : 'details_outdoor'.tr,
+              label: attraction.isIndoor ? 'Indoor'.tr : 'Outdoor'.tr,
             ),
           ],
         ),
@@ -142,7 +140,7 @@ class _StatusChip extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Text(
-          isOpen ? 'details_open_now'.tr : 'details_closed'.tr,
+          isOpen ? 'Open now'.tr : 'Closed'.tr,
           style: AttractionsTextStyles.labelMd.copyWith(color: foreground),
         ),
       ],

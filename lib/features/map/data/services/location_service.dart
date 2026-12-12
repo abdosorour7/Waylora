@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -9,7 +10,20 @@ enum LocationAccessState {
 }
 
 class LocationService {
-  /// Ensures device GPS is enabled and runtime permission is granted.
+  LocationSettings _buildLocationSettings({int distanceFilterMeters = 0}) {
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return AndroidSettings(
+        accuracy: LocationAccuracy.high,
+        distanceFilter: distanceFilterMeters,
+        intervalDuration: const Duration(seconds: 2),
+      );
+    }
+    return LocationSettings(
+      accuracy: LocationAccuracy.high,
+      distanceFilter: distanceFilterMeters,
+    );
+  }
+
   Future<LocationAccessState> ensurePermission() async {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
@@ -30,31 +44,32 @@ class LocationService {
     };
   }
 
-  /// Fetches a single current GPS fix, or returns null if permission is unavailable.
   Future<LatLng?> getCurrentLocation() async {
     final access = await ensurePermission();
     if (access != LocationAccessState.granted) return null;
 
-    final pos = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        timeLimit: Duration(seconds: 10),
-      ),
-    );
-    return LatLng(pos.latitude, pos.longitude);
+    try {
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings: _buildLocationSettings(),
+      ).timeout(const Duration(seconds: 6));
+      return LatLng(pos.latitude, pos.longitude);
+    } catch (_) {
+      final lastKnown = await Geolocator.getLastKnownPosition();
+      if (lastKnown != null) {
+        return LatLng(lastKnown.latitude, lastKnown.longitude);
+      }
+      return null;
+    }
   }
 
-  /// Emits updated coordinates every 10 meters of movement for proximity checks.
-  Stream<LatLng> watchPosition({int distanceFilterMeters = 10}) {
+  Stream<LatLng> watchPosition({int distanceFilterMeters = 2}) {
     return Geolocator.getPositionStream(
-      locationSettings: LocationSettings(
-        accuracy: LocationAccuracy.high,
-        distanceFilter: distanceFilterMeters,
+      locationSettings: _buildLocationSettings(
+        distanceFilterMeters: distanceFilterMeters,
       ),
     ).map((pos) => LatLng(pos.latitude, pos.longitude));
   }
 
-  /// Native Haversine distance in meters between two map points.
   double distanceBetween(LatLng from, LatLng to) {
     return Geolocator.distanceBetween(
       from.latitude,

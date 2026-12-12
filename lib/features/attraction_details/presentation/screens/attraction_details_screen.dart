@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:waylora/features/attraction_details/presentation/attraction_details_routes.dart';
 import 'package:waylora/features/attraction_details/presentation/controllers/attraction_details_controller.dart';
 import 'package:waylora/features/attraction_details/presentation/widgets/details_about_section.dart';
 import 'package:waylora/features/attraction_details/presentation/widgets/details_action_bar.dart';
@@ -9,19 +10,72 @@ import 'package:waylora/features/attraction_details/presentation/widgets/details
 import 'package:waylora/features/attraction_details/presentation/widgets/details_title_section.dart';
 import 'package:waylora/features/attraction_details/presentation/widgets/opening_hours_card.dart';
 import 'package:waylora/features/attraction_details/presentation/widgets/ticket_prices_card.dart';
+import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
 
-class AttractionDetailsScreen extends GetView<AttractionDetailsController> {
+class AttractionDetailsScreen extends StatefulWidget {
   const AttractionDetailsScreen({super.key});
 
   static const double _horizontalPadding = 20;
   static const double _sectionSpacing = 28;
 
   @override
+  State<AttractionDetailsScreen> createState() =>
+      _AttractionDetailsScreenState();
+}
+
+class _AttractionDetailsScreenState extends State<AttractionDetailsScreen> {
+  AttractionDetailsController? _controller;
+  String? _controllerTag;
+  bool _resolved = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_resolved) return;
+    _resolved = true;
+
+    final routeArgs = ModalRoute.of(context)?.settings.arguments;
+    if (routeArgs is AttractionDetailsArgs) {
+      _controllerTag = routeArgs.tag;
+      if (Get.isRegistered<AttractionDetailsController>(tag: routeArgs.tag)) {
+        _controller =
+            Get.find<AttractionDetailsController>(tag: routeArgs.tag);
+      } else {
+        _controller = Get.put<AttractionDetailsController>(
+          AttractionDetailsController(attraction: routeArgs.attraction),
+          tag: routeArgs.tag,
+        );
+      }
+    } else if (routeArgs is AttractionModel) {
+      _controller = Get.isRegistered<AttractionDetailsController>()
+          ? Get.find<AttractionDetailsController>()
+          : Get.put<AttractionDetailsController>(
+        AttractionDetailsController(attraction: routeArgs),
+      );
+    } else if (Get.isRegistered<AttractionDetailsController>()) {
+      _controller = Get.find<AttractionDetailsController>();
+    }
+  }
+
+  @override
+  void dispose() {
+    final tag = _controllerTag;
+    if (tag != null &&
+        Get.isRegistered<AttractionDetailsController>(tag: tag)) {
+      Get.delete<AttractionDetailsController>(tag: tag, force: true);
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final attraction = controller.attraction;
-    if (attraction == null) return const _AttractionNotFound();
+    final controller = _controller;
+    final attraction = controller?.attraction;
+    if (controller == null || attraction == null) {
+      return const _AttractionNotFound();
+    }
 
     return Scaffold(
       backgroundColor: AttractionsColors.surface,
@@ -40,9 +94,9 @@ class AttractionDetailsScreen extends GetView<AttractionDetailsController> {
           ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
-              _horizontalPadding,
+              AttractionDetailsScreen._horizontalPadding,
               20,
-              _horizontalPadding,
+              AttractionDetailsScreen._horizontalPadding,
               32,
             ),
             sliver: SliverList.list(
@@ -53,9 +107,9 @@ class AttractionDetailsScreen extends GetView<AttractionDetailsController> {
                     isOpenNow: controller.isOpenNow,
                   ),
                 ),
-                const SizedBox(height: _sectionSpacing),
+                const SizedBox(height: AttractionDetailsScreen._sectionSpacing),
                 DetailsSection(
-                  title: 'details_section_hours'.tr,
+                  title: 'Opening hours'.tr,
                   child: Obx(
                         () => OpeningHoursCard(
                       status: controller.detailsStatus.value,
@@ -66,9 +120,9 @@ class AttractionDetailsScreen extends GetView<AttractionDetailsController> {
                     ),
                   ),
                 ),
-                const SizedBox(height: _sectionSpacing),
+                const SizedBox(height: AttractionDetailsScreen._sectionSpacing),
                 DetailsSection(
-                  title: 'details_section_prices'.tr,
+                  title: 'Ticket prices'.tr,
                   child: Obx(
                         () => TicketPricesCard(
                       isLoading: controller.isLoadingPrices.value,
@@ -78,9 +132,9 @@ class AttractionDetailsScreen extends GetView<AttractionDetailsController> {
                     ),
                   ),
                 ),
-                const SizedBox(height: _sectionSpacing),
+                const SizedBox(height: AttractionDetailsScreen._sectionSpacing),
                 DetailsSection(
-                  title: 'details_section_about'.tr,
+                  title: 'About'.tr,
                   child: Obx(
                         () => DetailsAboutSection(
                       description: attraction.description,
@@ -89,9 +143,9 @@ class AttractionDetailsScreen extends GetView<AttractionDetailsController> {
                     ),
                   ),
                 ),
-                const SizedBox(height: _sectionSpacing),
+                const SizedBox(height: AttractionDetailsScreen._sectionSpacing),
                 DetailsSection(
-                  title: 'details_section_location'.tr,
+                  title: 'Location'.tr,
                   child: Obx(
                         () => DetailsLocationCard(
                       attraction: attraction,
@@ -134,13 +188,13 @@ class _AttractionNotFound extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'details_not_found_title'.tr,
+                'Attraction not found'.tr,
                 style: AttractionsTextStyles.titleMd,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
-                'details_not_found_body'.tr,
+                'Go back and pick a place to see its details.'.tr,
                 style: AttractionsTextStyles.bodyMd.copyWith(
                   color: AttractionsColors.onSurfaceVariant,
                 ),
@@ -152,7 +206,7 @@ class _AttractionNotFound extends StatelessWidget {
                 style: FilledButton.styleFrom(
                   backgroundColor: AttractionsColors.primary,
                 ),
-                child: Text('details_go_back'.tr),
+                child: Text('Go back'.tr),
               ),
             ],
           ),

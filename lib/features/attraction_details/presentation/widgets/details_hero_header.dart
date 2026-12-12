@@ -1,8 +1,8 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
-import 'package:waylora/features/attractions/core/presentation/widgets/attraction_image.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
 
@@ -22,6 +22,7 @@ class DetailsHeroHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final normalized = attraction.withNormalizedCategory();
     final topPadding = MediaQuery.paddingOf(context).top;
     final collapsedHeight = kToolbarHeight + topPadding;
 
@@ -51,11 +52,7 @@ class DetailsHeroHeader extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                AttractionImage(
-                  imageUrl: attraction.imageUrl,
-                  category: attraction.category,
-                  iconSize: 64,
-                ),
+                _HeroImage(attraction: normalized),
                 const _ScrimGradient(),
                 // Solid bar that fades in while collapsing.
                 Opacity(
@@ -72,7 +69,7 @@ class DetailsHeroHeader extends StatelessWidget {
                       const SizedBox(width: 12),
                       _CircleIconButton(
                         icon: Icons.arrow_back_rounded,
-                        tooltip: 'details_back'.tr,
+                        tooltip: 'Back'.tr,
                         onPressed: Get.back,
                         elevated: !isCollapsed,
                       ),
@@ -82,7 +79,7 @@ class DetailsHeroHeader extends StatelessWidget {
                           opacity: isCollapsed ? 1 : 0,
                           duration: const Duration(milliseconds: 180),
                           child: Text(
-                            attraction.name,
+                            normalized.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AttractionsTextStyles.titleMd,
@@ -92,7 +89,7 @@ class DetailsHeroHeader extends StatelessWidget {
                       const SizedBox(width: 12),
                       _CircleIconButton(
                         icon: Icons.ios_share_rounded,
-                        tooltip: 'details_share'.tr,
+                        tooltip: 'Share'.tr,
                         onPressed: onShare,
                         elevated: !isCollapsed,
                       ),
@@ -105,7 +102,10 @@ class DetailsHeroHeader extends StatelessWidget {
                   bottom: 20,
                   child: Opacity(
                     opacity: (1 - collapseT * 2).clamp(0.0, 1.0),
-                    child: _CategoryPill(label: attraction.subtitleCategory),
+                    child: _CategoryPill(
+                      icon: normalized.categoryIcon,
+                      label: normalized.subtitleCategory,
+                    ),
                   ),
                 ),
               ],
@@ -113,6 +113,35 @@ class DetailsHeroHeader extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class _HeroImage extends StatelessWidget {
+  const _HeroImage({required this.attraction});
+
+  final AttractionModel attraction;
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = Container(
+      color: AttractionsColors.primaryContainer,
+      alignment: Alignment.center,
+      child: Icon(
+        attraction.categoryIcon,
+        size: 64,
+        color: AttractionsColors.onPrimaryContainer.withValues(alpha: 0.6),
+      ),
+    );
+
+    if (attraction.imageUrl.isEmpty) return fallback;
+
+    return CachedNetworkImage(
+      imageUrl: attraction.imageUrl,
+      fit: BoxFit.cover,
+      placeholder: (_, _) =>
+      const ColoredBox(color: AttractionsColors.surfaceContainerLow),
+      errorWidget: (_, _, _) => fallback,
     );
   }
 }
@@ -142,8 +171,9 @@ class _ScrimGradient extends StatelessWidget {
 }
 
 class _CategoryPill extends StatelessWidget {
-  const _CategoryPill({required this.label});
+  const _CategoryPill({required this.icon, required this.label});
 
+  final IconData icon;
   final String label;
 
   @override
@@ -154,11 +184,18 @@ class _CategoryPill extends StatelessWidget {
         color: AttractionsColors.surfaceContainerLowest.withValues(alpha: 0.95),
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(
-        label,
-        style: AttractionsTextStyles.labelMd.copyWith(
-          color: AttractionsColors.primary,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: AttractionsColors.primary),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: AttractionsTextStyles.labelMd.copyWith(
+              color: AttractionsColors.primary,
+            ),
+          ),
+        ],
       ),
     );
   }

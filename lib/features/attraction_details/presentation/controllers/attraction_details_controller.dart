@@ -9,11 +9,12 @@ import 'package:waylora/features/attraction_details/data/models/opening_hours.da
 import 'package:waylora/features/attraction_details/data/models/place_details.dart';
 import 'package:waylora/features/attraction_details/data/models/ticket_prices.dart';
 import 'package:waylora/features/attraction_details/data/repositories/place_details_repository.dart';
+import 'package:waylora/features/attraction_details/presentation/attraction_details_routes.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
+import 'package:waylora/features/map/presentation/map_routes.dart';
 import 'package:waylora/features/visit_list/presentation/controllers/visit_list_controller.dart';
 import 'package:waylora/features/visit_list/presentation/feedback/app_snackbar.dart';
 import 'package:waylora/features/visit_list/presentation/visit_list_routes.dart';
-import 'package:waylora/features/map/presentation/map_routes.dart';
 
 enum PlaceDetailsStatus { loading, loaded, unavailable, error }
 
@@ -61,7 +62,12 @@ class AttractionDetailsController extends GetxController {
   void onInit() {
     super.onInit();
     final args = Get.arguments;
-    attraction = _initialAttraction ?? (args is AttractionModel ? args : null);
+    attraction = _initialAttraction ??
+        (args is AttractionDetailsArgs
+            ? args.attraction
+            : args is AttractionModel
+            ? args
+            : null);
     if (attraction != null) {
       loadDetails();
       _loadTicketPrices();
@@ -115,7 +121,7 @@ class AttractionDetailsController extends GetxController {
     final source = ticketPrices.value?.source;
     final uri = source == null ? null : Uri.tryParse(source);
     if (uri == null) return;
-    await _launch(uri, failureMessage: 'details_link_error'.tr);
+    await _launch(uri, failureMessage: 'Could not open the link'.tr);
   }
 
   /// Phone from the place details; `null` when not published.
@@ -131,7 +137,7 @@ class AttractionDetailsController extends GetxController {
     final dialable = number.replaceAll(RegExp(r'[^0-9+]'), '');
     await _launch(
       Uri(scheme: 'tel', path: dialable),
-      failureMessage: 'details_call_unavailable'.tr,
+      failureMessage: 'Calling is not available on this device'.tr,
     );
   }
 
@@ -140,7 +146,7 @@ class AttractionDetailsController extends GetxController {
     if (url == null) return;
     final uri = Uri.tryParse(url.contains('://') ? url : 'https://$url');
     if (uri == null) return;
-    await _launch(uri, failureMessage: 'details_link_error'.tr);
+    await _launch(uri, failureMessage: 'Could not open the link'.tr);
   }
 
   /// Weekly schedule when the hours were published in a format we read.
@@ -169,20 +175,20 @@ class AttractionDetailsController extends GetxController {
       final removed = _visitList.remove(place.id);
       if (removed == null) return;
       showAppSnackbar(
-        'details_removed_from_list'.tr,
-        actionLabel: 'details_undo'.tr,
+        'Removed from My List'.tr,
+        actionLabel: 'Undo'.tr,
         onAction: () => _visitList.restore(removed),
       );
       return;
     }
 
     if (!_visitList.add(place)) {
-      showAppSnackbar('details_sign_in_to_save'.tr);
+      showAppSnackbar('Sign in to save places to your list'.tr);
       return;
     }
     showAppSnackbar(
-      'details_added_to_list'.tr,
-      actionLabel: 'details_view'.tr,
+      'Added to My List'.tr,
+      actionLabel: 'View'.tr,
       onAction: VisitListRoutes.open,
     );
   }
@@ -191,7 +197,7 @@ class AttractionDetailsController extends GetxController {
     final place = attraction;
     if (place == null) return;
     await Clipboard.setData(ClipboardData(text: place.address));
-    showAppSnackbar('details_address_copied'.tr);
+    showAppSnackbar('Address copied'.tr);
   }
 
   /// Opens the system share sheet with the place name, address and a maps
@@ -205,7 +211,7 @@ class AttractionDetailsController extends GetxController {
         ShareParams(text: shareText(place), subject: place.name),
       );
     } catch (_) {
-      showAppSnackbar('details_share_error'.tr);
+      showAppSnackbar('Could not open sharing on this device'.tr);
     }
   }
 
@@ -222,9 +228,6 @@ class AttractionDetailsController extends GetxController {
     ].join('\n');
   }
 
-  /// Opens directions in an external maps app.
-  ///
-  /// TODO(member5): switch to the in-app Map screen once it exists.
   /// Opens the in-app Map screen and calculates the route to [attraction].
   Future<void> openDirections() async {
     final place = attraction;

@@ -54,6 +54,7 @@ dependencies:
   latlong2: ^0.10.1
   geolocator: ^14.1.2
   awesome_notifications: ^0.12.1
+  native_geofence: ^1.5.1
   firebase_storage: ^14.1.0
   image_picker: ^1.2.4
   internet_connection_checker_plus: ^3.1.3

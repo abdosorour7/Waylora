@@ -34,8 +34,8 @@ class OpenTripMapPlaceDetailsDataSource implements PlaceDetailsDataSource {
 
     final raw =
         (geoProps?['datasource'] as Map<String, dynamic>?)?['raw']
-            as Map<String, dynamic>? ??
-        const {};
+        as Map<String, dynamic>? ??
+            const {};
     final contact =
         geoProps?['contact'] as Map<String, dynamic>? ?? const {};
 

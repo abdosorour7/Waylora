@@ -29,10 +29,10 @@ class DetailsLocationCard extends StatelessWidget {
     final rows = <Widget>[
       _InfoRow(
         icon: Icons.location_on_outlined,
-        title: 'details_address'.tr,
+        title: 'Address'.tr,
         value: attraction.address,
         trailing: IconButton(
-          tooltip: 'details_copy_address'.tr,
+          tooltip: 'Copy address'.tr,
           onPressed: onCopyAddress,
           icon: const Icon(
             Icons.copy_rounded,
@@ -43,31 +43,29 @@ class DetailsLocationCard extends StatelessWidget {
       ),
       _InfoRow(
         icon: Icons.near_me_outlined,
-        title: 'details_distance'.tr,
-        value: 'details_distance_from_you'.trParams({
-          'distance': attraction.formattedDistance,
-        }),
+        title: 'Distance'.tr,
+        value: '${attraction.formattedDistance} ${'from you'.tr}',
       ),
       if (phone case final number?)
         _InfoRow(
           icon: Icons.call_outlined,
-          title: 'details_phone'.tr,
+          title: 'Phone'.tr,
           // Phone numbers read left-to-right in every locale.
           value: number,
           valueDirection: TextDirection.ltr,
           onTap: onCall,
-          trailing: _TrailingIcon(Icons.call_rounded, tooltip: 'details_call'.tr),
+          trailing: _TrailingIcon(Icons.call_rounded, tooltip: 'Call'.tr),
         ),
       if (website case final url?)
         _InfoRow(
           icon: Icons.language_rounded,
-          title: 'details_website'.tr,
+          title: 'Website'.tr,
           value: displayHost(url),
           valueDirection: TextDirection.ltr,
           onTap: onOpenWebsite,
           trailing: _TrailingIcon(
             Icons.open_in_new_rounded,
-            tooltip: 'details_open_website'.tr,
+            tooltip: 'Open website'.tr,
           ),
         ),
     ];
@@ -159,7 +157,7 @@ class _InfoRow extends StatelessWidget {
               ],
             ),
           ),
-          ?trailing,
+        if (trailing != null) trailing!,
         ],
       ),
     );

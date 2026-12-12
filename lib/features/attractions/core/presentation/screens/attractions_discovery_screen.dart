@@ -25,10 +25,7 @@ class AttractionsDiscoveryScreen extends GetView<AttractionsController> {
     }
     Get.snackbar(
       attraction.name,
-      'home_category_distance_away'.trParams({
-        'category': attraction.subtitleCategory,
-        'distance': attraction.formattedDistance,
-      }),
+      '${attraction.subtitleCategory} • ${attraction.formattedDistance} away',
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: AttractionsColors.onSurface,
       colorText: AttractionsColors.onPrimary,
@@ -71,7 +68,7 @@ class AttractionsDiscoveryScreen extends GetView<AttractionsController> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'home_discover_attractions'.tr,
+                      'Discover Attractions',
                       style: AttractionsTextStyles.headlineMd,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -83,7 +80,7 @@ class AttractionsDiscoveryScreen extends GetView<AttractionsController> {
                       foregroundColor: AttractionsColors.primary,
                     ),
                     child: Text(
-                      'home_reset'.tr,
+                      'Reset',
                       style: AttractionsTextStyles.labelMd.copyWith(
                         color: AttractionsColors.primary,
                       ),
@@ -97,7 +94,7 @@ class AttractionsDiscoveryScreen extends GetView<AttractionsController> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Obx(
-                    () => SearchBarWidget(
+                () => SearchBarWidget(
                   controller: controller.searchTextController,
                   autofocus: autofocusSearch,
                   onChanged: controller.updateSearchQuery,
@@ -110,7 +107,7 @@ class AttractionsDiscoveryScreen extends GetView<AttractionsController> {
 
             // Category Chips
             Obx(
-                  () => CategoryChipsBar(
+              () => CategoryChipsBar(
                 categories: AttractionsController.categories,
                 selectedCategory: controller.selectedCategory.value,
                 onSelected: controller.selectCategory,
@@ -122,19 +119,19 @@ class AttractionsDiscoveryScreen extends GetView<AttractionsController> {
             SizedBox(
               height: 36,
               child: Obx(
-                    () => ListView(
+                () => ListView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: [
                     _QuickFilterPill(
-                      label: 'home_open_now'.tr,
+                      label: 'Open now',
                       icon: Icons.schedule_rounded,
                       selected: controller.openNowOnly.value,
                       onTap: controller.toggleOpenNow,
                     ),
                     const SizedBox(width: 8),
                     _QuickFilterPill(
-                      label: 'home_indoor_cool'.tr,
+                      label: 'Indoor (Cool)',
                       icon: Icons.ac_unit_rounded,
                       selected: controller.indoorOnly.value,
                       onTap: controller.toggleIndoorOnly,
@@ -142,15 +139,15 @@ class AttractionsDiscoveryScreen extends GetView<AttractionsController> {
                     const SizedBox(width: 8),
                     _QuickFilterPill(
                       label:
-                      controller.sortBy.value == AttractionSortBy.distance
-                          ? 'home_sort_nearest'.tr
-                          : 'home_sort_top_rated'.tr,
+                          controller.sortBy.value == AttractionSortBy.distance
+                          ? 'Sort: Nearest'
+                          : 'Sort: Top Rated',
                       icon: Icons.swap_vert_rounded,
                       selected:
-                      controller.sortBy.value == AttractionSortBy.rating,
+                          controller.sortBy.value == AttractionSortBy.rating,
                       onTap: () {
                         final next =
-                        controller.sortBy.value == AttractionSortBy.distance
+                            controller.sortBy.value == AttractionSortBy.distance
                             ? AttractionSortBy.rating
                             : AttractionSortBy.distance;
                         controller.setSortBy(next);
@@ -189,12 +186,12 @@ class AttractionsDiscoveryScreen extends GetView<AttractionsController> {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            'home_no_places_match'.tr,
+                            'No places match your filters',
                             style: AttractionsTextStyles.titleMd,
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'home_try_clearing'.tr,
+                            'Try clearing your search or switching categories.',
                             style: AttractionsTextStyles.bodySm,
                             textAlign: TextAlign.center,
                           ),
@@ -206,7 +203,7 @@ class AttractionsDiscoveryScreen extends GetView<AttractionsController> {
                               foregroundColor: AttractionsColors.onPrimary,
                               shape: const StadiumBorder(),
                             ),
-                            child: Text('home_reset_filters'.tr),
+                            child: const Text('Reset filters'),
                           ),
                         ],
                       ),
@@ -220,8 +217,7 @@ class AttractionsDiscoveryScreen extends GetView<AttractionsController> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                       child: Text(
-                        (results.length == 1 ? 'home_place_found' : 'home_places_found')
-                            .trParams({'n': '${results.length}'}),
+                        '${results.length} ${results.length == 1 ? 'place' : 'places'} found',
                         style: AttractionsTextStyles.bodySm,
                       ),
                     ),

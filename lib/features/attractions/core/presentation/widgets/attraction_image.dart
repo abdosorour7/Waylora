@@ -34,7 +34,7 @@ class AttractionImage extends StatelessWidget {
       fit: fit,
       memCacheWidth: memCacheWidth,
       placeholder: (_, __) =>
-          const ColoredBox(color: AttractionsColors.surfaceContainerLow),
+      const ColoredBox(color: AttractionsColors.surfaceContainerLow),
       errorWidget: (_, __, ___) => fallback,
     );
   }

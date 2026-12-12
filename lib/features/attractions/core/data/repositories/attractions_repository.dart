@@ -11,10 +11,12 @@ class AttractionsRepository {
   AttractionsRepository({
     required PlacesRemoteDataSource remoteDataSource,
     required MockAttractionsDataSource mockDataSource,
-  }) : _remoteDataSource = remoteDataSource,
-       _mockDataSource = mockDataSource;
+  })  : _remoteDataSource = remoteDataSource,
+        _mockDataSource = mockDataSource;
 
   Future<List<AttractionModel>> getNearbyAttractions({
+    double lat = PlacesApiConstants.defaultLat,
+    double lng = PlacesApiConstants.defaultLng,
     CancelToken? cancelToken,
   }) async {
     if (!PlacesApiConstants.hasApiKey) {
@@ -23,21 +25,24 @@ class AttractionsRepository {
 
     try {
       final results = await _remoteDataSource.fetchNearbyAttractions(
+        lat: lat,
+        lng: lng,
         cancelToken: cancelToken,
       );
       return results.isNotEmpty
           ? results
           : await _mockDataSource.fetchAttractions();
     } catch (_) {
-      // Automatic safety fallback if key quota is hit or offline
       return _mockDataSource.fetchAttractions();
     }
   }
 
   Future<List<AttractionModel>> searchAttractions(
-    String query, {
-    CancelToken? cancelToken,
-  }) async {
+      String query, {
+        double lat = PlacesApiConstants.defaultLat,
+        double lng = PlacesApiConstants.defaultLng,
+        CancelToken? cancelToken,
+      }) async {
     final cleanQuery = query.trim();
     if (!PlacesApiConstants.hasApiKey || cleanQuery.isEmpty) {
       final all = await _mockDataSource.fetchAttractions();
@@ -54,6 +59,8 @@ class AttractionsRepository {
     try {
       return await _remoteDataSource.searchAttractions(
         query: cleanQuery,
+        lat: lat,
+        lng: lng,
         cancelToken: cancelToken,
       );
     } catch (_) {

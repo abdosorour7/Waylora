@@ -55,7 +55,7 @@ class DetailsActionBar extends StatelessWidget {
                     textStyle: AttractionsTextStyles.labelLg,
                   ),
                   icon: const Icon(Icons.directions_rounded, size: 20),
-                  label: Text('details_get_directions'.tr),
+                  label: Text('Get directions'.tr),
                 ),
               ),
             ),
@@ -114,7 +114,7 @@ class _SaveButton extends StatelessWidget {
               size: 20,
             ),
           ),
-          label: Text(isSaved ? 'details_saved'.tr : 'save'.tr),
+          label: Text(isSaved ? 'Saved'.tr : 'Save'.tr),
         ),
       ),
     );

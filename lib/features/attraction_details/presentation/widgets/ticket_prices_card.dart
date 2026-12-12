@@ -79,7 +79,7 @@ class _PriceList extends StatelessWidget {
         ),
       if (prices.extras.isNotEmpty)
         _Section(
-          title: 'details_add_ons'.tr,
+          title: 'Add-ons'.tr,
           rows: [
             for (final extra in prices.extras)
               _PriceRow(
@@ -215,9 +215,9 @@ class _SourceFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final checked = prices.lastVerified;
     final text = [
-      if (prices.source != null) 'details_official_prices'.tr,
+      if (prices.source != null) 'Official prices'.tr,
       if (checked != null)
-        'details_checked_date'.trParams({'date': _formatMonth(checked)}),
+        'Checked @date'.trParams({'date': _formatMonth(checked)}),
     ].join(' · ');
 
     return Container(
@@ -247,7 +247,7 @@ class _SourceFooter extends StatelessWidget {
               ),
               iconAlignment: IconAlignment.end,
               icon: const Icon(Icons.open_in_new_rounded, size: 16),
-              label: Text('details_source'.tr),
+              label: Text('Source'.tr),
             ),
         ],
       ),
@@ -268,7 +268,7 @@ class _FreeContent extends StatelessWidget {
         _StatusLine(
           icon: Icons.check_circle_rounded,
           color: AttractionsColors.success,
-          title: 'details_free_entry'.tr,
+          title: 'Free entry'.tr,
         ),
         if (prices.notes.isNotEmpty) ...[
           const _Divider(),
@@ -290,20 +290,20 @@ class _FallbackContent extends StatelessWidget {
       false => _StatusLine(
         icon: Icons.check_circle_rounded,
         color: AttractionsColors.success,
-        title: 'details_free_entry'.tr,
-        subtitle: 'details_osm_based'.tr,
+        title: 'Free entry'.tr,
+        subtitle: 'Based on OpenStreetMap data.'.tr,
       ),
       true => _StatusLine(
         icon: Icons.confirmation_number_outlined,
         color: AttractionsColors.primary,
-        title: 'details_entry_fee_applies'.tr,
-        subtitle: 'details_prices_not_listed'.tr,
+        title: 'Entry fee applies'.tr,
+        subtitle: 'Prices are not listed yet. Check at the entrance.'.tr,
       ),
       null => _StatusLine(
         icon: Icons.confirmation_number_outlined,
         color: AttractionsColors.onSurfaceVariant,
-        title: 'details_prices_unavailable'.tr,
-        subtitle: 'details_check_entrance_or_website'.tr,
+        title: 'Prices not available'.tr,
+        subtitle: 'Check at the entrance or on the official website.'.tr,
       ),
     };
   }
@@ -370,7 +370,7 @@ class _LoadingContent extends StatelessWidget {
     );
 
     return Semantics(
-      label: 'details_loading_prices'.tr,
+      label: 'Loading ticket prices'.tr,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -408,7 +408,7 @@ String _formatPrice(double price, String currency) {
   final whole = price.truncate();
   final digits = whole.toString().replaceAllMapped(
     RegExp(r'\B(?=(\d{3})+(?!\d))'),
-        (_) => ',',
+    (_) => ',',
   );
   final cents = price == whole
       ? ''

@@ -10,7 +10,7 @@ class AttractionsBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut<Dio>(
-      () => Dio(
+          () => Dio(
         BaseOptions(
           connectTimeout: const Duration(seconds: 10),
           receiveTimeout: const Duration(seconds: 10),
@@ -20,22 +20,22 @@ class AttractionsBinding extends Bindings {
     );
 
     Get.lazyPut<PlacesRemoteDataSource>(
-      () => PlacesRemoteDataSource(Get.find<Dio>()),
+          () => PlacesRemoteDataSource(Get.find<Dio>()),
       fenix: true,
     );
 
     Get.lazyPut<WeatherRemoteDataSource>(
-      () => WeatherRemoteDataSource(Get.find<Dio>()),
+          () => WeatherRemoteDataSource(Get.find<Dio>()),
       fenix: true,
     );
 
     Get.lazyPut<MockAttractionsDataSource>(
-      () => MockAttractionsDataSource(),
+          () => MockAttractionsDataSource(),
       fenix: true,
     );
 
     Get.lazyPut<AttractionsRepository>(
-      () => AttractionsRepository(
+          () => AttractionsRepository(
         remoteDataSource: Get.find<PlacesRemoteDataSource>(),
         mockDataSource: Get.find<MockAttractionsDataSource>(),
       ),
@@ -43,7 +43,7 @@ class AttractionsBinding extends Bindings {
     );
 
     Get.lazyPut<AttractionsController>(
-      () => AttractionsController(
+          () => AttractionsController(
         Get.find<AttractionsRepository>(),
         Get.find<WeatherRemoteDataSource>(),
       ),

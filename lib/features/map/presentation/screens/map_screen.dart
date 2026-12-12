@@ -1,4 +1,3 @@
-import 'package:waylora/core/navigation/main_tabs.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart' as fm;
@@ -10,7 +9,7 @@ import 'package:waylora/features/attractions/core/theme/attractions_colors.dart'
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
 import 'package:waylora/features/map/data/services/routing_service.dart';
 import 'package:waylora/features/map/presentation/controllers/map_controller.dart';
-
+import 'package:waylora/features/visit_list/presentation/visit_list_routes.dart';
 import 'package:waylora/theme/app_theme.dart';
 
 class MapScreen extends GetView<MapController> {
@@ -26,23 +25,12 @@ class MapScreen extends GetView<MapController> {
     'Food',
   ];
 
-  // Display labels only; the English values above stay the logic values.
-  static const Map<String, String> _categoryKeys = {
-    'All': 'map_cat_all',
-    'History': 'map_cat_history',
-    'Museums': 'map_cat_museums',
-    'Religious Sites': 'map_cat_religious',
-    'Nature': 'map_cat_nature',
-    'Shopping': 'map_cat_shopping',
-    'Food': 'map_cat_food',
-  };
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       bottomNavigationBar: WayloraBottomNav(
-        currentIndex: WayloraBottomNav.mapIndex,
+        currentIndex: 1,
         onTap: _onNavTap,
       ),
       body: Stack(
@@ -88,11 +76,11 @@ class MapScreen extends GetView<MapController> {
                     useRadiusInMeter: true,
                     color: (site.id == selected?.id
                         ? AppColors.accent
-                        : AppColors.primary)
+                        : site.categoryColor)
                         .withValues(alpha: 0.12),
                     borderColor: (site.id == selected?.id
                         ? AppColors.accent
-                        : AppColors.primary)
+                        : site.categoryColor)
                         .withValues(alpha: 0.45),
                     borderStrokeWidth: 1.5,
                   ),
@@ -116,7 +104,8 @@ class MapScreen extends GetView<MapController> {
                 _buildAttractionMarker(
                   site: site,
                   isSelected: site.id == selected?.id,
-                  isSaved: controller.isSavedInVisitList(site.id),
+                  isSaved: site.isInVisitList ||
+                      controller.isSavedInVisitList(site.id),
                 ),
               if (userLoc != null)
                 fm.Marker(
@@ -150,45 +139,71 @@ class MapScreen extends GetView<MapController> {
     required bool isSelected,
     required bool isSaved,
   }) {
+    final isVisited = isSaved && site.isVisited;
     final pinColor = isSelected
         ? AppColors.accent
-        : site.isVisited
+        : isVisited
         ? AppColors.success
-        : isSaved
-        ? const Color(0xFF0F766E)
-        : AppColors.primary;
+        : site.categoryColor;
 
     return fm.Marker(
       point: site.coordinates,
-      width: isSelected ? 48 : 40,
-      height: isSelected ? 48 : 40,
+      width: isSelected ? 50 : 42,
+      height: isSelected ? 50 : 42,
       child: GestureDetector(
         onTap: () => controller.selectAttraction(site),
         child: AnimatedScale(
           scale: isSelected ? 1.15 : 1.0,
           duration: const Duration(milliseconds: 180),
-          child: Container(
-            decoration: BoxDecoration(
-              color: pinColor,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2.5),
-              boxShadow: const [
-                BoxShadow(
-                  color: Colors.black26,
-                  blurRadius: 6,
-                  offset: Offset(0, 2),
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Container(
+                width: isSelected ? 46 : 38,
+                height: isSelected ? 46 : 38,
+                decoration: BoxDecoration(
+                  color: pinColor,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2.5),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Colors.black26,
+                      blurRadius: 6,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            child: Icon(
-              site.isVisited
-                  ? Icons.check_rounded
-                  : isSaved
-                  ? Icons.bookmark_rounded
-                  : Icons.location_on_rounded,
-              color: Colors.white,
-              size: isSelected ? 24 : 20,
-            ),
+                child: Icon(
+                  site.categoryIcon,
+                  color: Colors.white,
+                  size: isSelected ? 22 : 18,
+                ),
+              ),
+              if (isSaved)
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  child: Container(
+                    width: 15,
+                    height: 15,
+                    decoration: BoxDecoration(
+                      color: isVisited
+                          ? AppColors.success
+                          : const Color(0xFF0F766E),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 1.5),
+                    ),
+                    child: Icon(
+                      isVisited
+                          ? Icons.check_rounded
+                          : Icons.bookmark_rounded,
+                      color: Colors.white,
+                      size: 9,
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
@@ -210,14 +225,14 @@ class MapScreen extends GetView<MapController> {
               child: TextField(
                 onChanged: controller.updateSearch,
                 decoration: InputDecoration(
-                  hintText: 'map_search_hint'.tr,
+                  hintText: 'Search cached Cairo & Giza sites...',
                   prefixIcon: const Icon(
                     Icons.search_rounded,
                     color: AppColors.primary,
                   ),
                   suffixIcon: Obx(
                         () => IconButton(
-                      tooltip: 'map_toggle_geofence'.tr,
+                      tooltip: 'Toggle geofence rings',
                       icon: Icon(
                         controller.showGeofences.value
                             ? Icons.radar_rounded
@@ -249,7 +264,7 @@ class MapScreen extends GetView<MapController> {
                     final cat = _categories[index];
                     final selected = activeCat == cat;
                     return ChoiceChip(
-                      label: Text((_categoryKeys[cat] ?? cat).tr),
+                      label: Text(cat),
                       selected: selected,
                       onSelected: (_) => controller.selectCategory(cat),
                       selectedColor: AppColors.primary,
@@ -278,8 +293,8 @@ class MapScreen extends GetView<MapController> {
   Widget _buildRecenterButton() {
     return Obx(() {
       final hasSelection = controller.selectedAttraction.value != null;
-      return PositionedDirectional(
-        end: 16,
+      return Positioned(
+        right: 16,
         bottom: hasSelection ? 235 : 24,
         child: FloatingActionButton.small(
           heroTag: 'recenter_map_fab',
@@ -298,7 +313,8 @@ class MapScreen extends GetView<MapController> {
       if (site == null) return const SizedBox.shrink();
 
       final route = controller.activeRoute.value;
-      final isSaved = controller.isSavedInVisitList(site.id);
+      final isSaved =
+          site.isInVisitList || controller.isSavedInVisitList(site.id);
       final liveDist = controller.distanceFromUserMeters(site);
       final isRouting = controller.isRouting.value;
 
@@ -306,20 +322,18 @@ class MapScreen extends GetView<MapController> {
       final String statusLine;
       final Color statusColor;
       if (isRouting) {
-        statusLine = '${site.category} • ${'map_calculating'.tr}';
+        statusLine = '${site.category} • Calculating route...';
         statusColor = AppColors.primary;
       } else if (route != null) {
         statusLine =
         '${site.category} • ${route.formattedDistance} (${route.formattedDuration})'
-            '${route.isOfflineFallback ? ' • ${'map_direct'.tr}' : ''}';
+            '${route.isOfflineFallback ? ' • Direct' : ''}';
         statusColor =
         route.isOfflineFallback ? AppColors.warning : AppColors.primary;
       } else if (liveDist != null) {
         final formatted = liveDist < 1000
-            ? 'map_away_m'.trParams({'n': '${liveDist.round()}'})
-            : 'map_away_km'.trParams(
-          {'n': (liveDist / 1000).toStringAsFixed(1)},
-        );
+            ? '${liveDist.round()} m away'
+            : '${(liveDist / 1000).toStringAsFixed(1)} km away';
         statusLine = '${site.category} • $formatted';
         statusColor = AppColors.textSecondary;
       } else {
@@ -327,9 +341,20 @@ class MapScreen extends GetView<MapController> {
         statusColor = AppColors.textSecondary;
       }
 
-      return PositionedDirectional(
-        start: 16,
-        end: 16,
+      Widget categoryFallback() {
+        return Container(
+          color: site.categoryColor.withValues(alpha: 0.14),
+          child: Icon(
+            site.categoryIcon,
+            color: site.categoryColor,
+            size: 28,
+          ),
+        );
+      }
+
+      return Positioned(
+        left: 16,
+        right: 16,
         bottom: 16,
         child: Material(
           elevation: 6,
@@ -350,23 +375,11 @@ class MapScreen extends GetView<MapController> {
                         width: 58,
                         height: 58,
                         child: site.imageUrl.isEmpty
-                            ? Container(
-                          color: AppColors.primaryContainer,
-                          child: const Icon(
-                            Icons.account_balance_outlined,
-                            color: AppColors.primary,
-                          ),
-                        )
+                            ? categoryFallback()
                             : CachedNetworkImage(
                           imageUrl: site.imageUrl,
                           fit: BoxFit.cover,
-                          errorWidget: (_, _, _) => Container(
-                            color: AppColors.primaryContainer,
-                            child: const Icon(
-                              Icons.account_balance_outlined,
-                              color: AppColors.primary,
-                            ),
-                          ),
+                          errorWidget: (_, _, _) => categoryFallback(),
                         ),
                       ),
                     ),
@@ -398,7 +411,7 @@ class MapScreen extends GetView<MapController> {
                             children: [
                               _ModeChip(
                                 icon: Icons.directions_walk_rounded,
-                                label: 'map_walk'.tr,
+                                label: 'Walk',
                                 selected: controller.travelMode.value ==
                                     TravelMode.foot,
                                 onTap: () =>
@@ -407,7 +420,7 @@ class MapScreen extends GetView<MapController> {
                               const SizedBox(width: 8),
                               _ModeChip(
                                 icon: Icons.directions_car_rounded,
-                                label: 'map_drive'.tr,
+                                label: 'Drive',
                                 selected: controller.travelMode.value ==
                                     TravelMode.driving,
                                 onTap: () => controller
@@ -451,7 +464,7 @@ class MapScreen extends GetView<MapController> {
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                         ),
                         onPressed: () => AttractionDetailsRoutes.open(site),
-                        child: Text('map_details'.tr),
+                        child: const Text('Details'),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -475,7 +488,7 @@ class MapScreen extends GetView<MapController> {
                           ),
                         )
                             : const Icon(Icons.directions_rounded, size: 18),
-                        label: Text('map_route'.tr),
+                        label: const Text('Route'),
                       ),
                     ),
                   ],
@@ -488,8 +501,13 @@ class MapScreen extends GetView<MapController> {
     });
   }
 
-  void _onNavTap(int index) =>
-      MainTabs.go(index, from: WayloraBottomNav.mapIndex);
+  void _onNavTap(int index) {
+    if (index == 0) {
+      Get.until((route) => route.settings.name == '/home');
+    } else if (index == 2) {
+      VisitListRoutes.open();
+    }
+  }
 }
 
 class _ModeChip extends StatelessWidget {

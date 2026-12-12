@@ -1,5 +1,4 @@
 import '../models/attraction_model.dart';
-import 'package:waylora/features/attraction_details/data/parsers/opening_hours_parser.dart';
 
 class MockAttractionsDataSource {
   static const List<AttractionModel> cairoAttractions = [
@@ -107,25 +106,8 @@ class MockAttractionsDataSource {
     ),
   ];
 
-  static const Map<String, String> _openingHoursById = {
-    'egyptian_museum': 'Mo-Su 08:00-17:00',
-    'coptic_museum': 'Mo-Su 09:00-16:00',
-    'khan_el_khalili': 'Mo-Su 10:00-23:00',
-    'citadel_of_saladin': 'Mo-Su 08:00-17:00',
-    'al_azhar_park': 'Mo-Su 09:00-22:00',
-    'giza_pyramids': 'Mo-Su 07:00-17:00',
-  };
-
   Future<List<AttractionModel>> fetchAttractions() async {
     await Future.delayed(const Duration(milliseconds: 250));
-    final now = DateTime.now();
-
-    return cairoAttractions.map((place) {
-      final rawHours = _openingHoursById[place.id];
-      final parsed = OpeningHoursParser.tryParse(rawHours);
-      if (parsed == null) return place;
-
-      return place.copyWith(isOpenNow: parsed.isOpenAt(now));
-    }).toList();
+    return cairoAttractions;
   }
 }

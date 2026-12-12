@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
+import 'package:waylora/features/map/data/repositories/spatial_repository.dart';
+import 'package:waylora/features/map/data/services/proximity_notification_service.dart';
 import 'package:waylora/features/visit_list/data/models/visit_list_item.dart';
 import 'package:waylora/features/visit_list/data/repositories/visit_list_repository.dart';
 
@@ -120,9 +122,13 @@ class VisitListController extends GetxController {
     if (uid == null) return false;
 
     _items[item.id] = item;
+    _syncSpatialCache();
     _persist(
           () => _repository.save(uid, item),
-      rollback: () => _items.remove(item.id),
+      rollback: () {
+        _items.remove(item.id);
+        _syncSpatialCache();
+      },
     );
     return true;
   }
@@ -134,9 +140,17 @@ class VisitListController extends GetxController {
     final removed = _items.remove(attractionId);
     if (removed == null) return null;
 
+    _syncSpatialCache();
+    if (Get.isRegistered<ProximityNotificationService>()) {
+      Get.find<ProximityNotificationService>().resetSessionFor(attractionId);
+    }
+
     _persist(
           () => _repository.remove(uid, attractionId),
-      rollback: () => _items[attractionId] = removed,
+      rollback: () {
+        _items[attractionId] = removed;
+        _syncSpatialCache();
+      },
     );
     return removed;
   }
@@ -150,9 +164,17 @@ class VisitListController extends GetxController {
 
     final updated = current.markVisited(!current.visited);
     _items[attractionId] = updated;
+    _syncSpatialCache();
+    if (!updated.visited && Get.isRegistered<ProximityNotificationService>()) {
+      Get.find<ProximityNotificationService>().resetSessionFor(attractionId);
+    }
+
     _persist(
           () => _repository.save(uid, updated),
-      rollback: () => _items[attractionId] = current,
+      rollback: () {
+        _items[attractionId] = current;
+        _syncSpatialCache();
+      },
     );
     return current;
   }
@@ -160,6 +182,15 @@ class VisitListController extends GetxController {
   // ---------------------------------------------------------------------------
   // Internals
   // ---------------------------------------------------------------------------
+
+  void _syncSpatialCache() {
+    if (!Get.isRegistered<SpatialRepository>()) return;
+    unawaited(
+      Get.find<SpatialRepository>().syncVisitListItems(
+        _items.values.toList(growable: false),
+      ),
+    );
+  }
 
   List<VisitListItem> _sorted(
       Iterable<VisitListItem> items, {
@@ -189,6 +220,7 @@ class VisitListController extends GetxController {
     owner.value = newOwner;
 
     if (newOwner == null) {
+      _syncSpatialCache();
       status.value = VisitListStatus.ready;
       return;
     }
@@ -196,6 +228,7 @@ class VisitListController extends GetxController {
     status.value = VisitListStatus.loading;
     _itemsSubscription = _repository.watch(newOwner.uid).listen((items) {
       _items.assignAll({for (final item in items) item.id: item});
+      _syncSpatialCache();
       status.value = VisitListStatus.ready;
     }, onError: (Object _) => status.value = VisitListStatus.error);
   }
@@ -207,7 +240,7 @@ class VisitListController extends GetxController {
     unawaited(
       write().catchError((Object _) {
         rollback();
-        _onSyncError('list_sync_error'.tr);
+        _onSyncError("Couldn't update your list. Please try again.".tr);
       }),
     );
   }

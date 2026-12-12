@@ -16,13 +16,13 @@ class PlacesApiConstants {
   static bool get hasApiKey => apiKey.trim().isNotEmpty;
   static bool get hasGeoapifyApiKey => geoapifyApiKey.trim().isNotEmpty;
 
-  // OpenTripMap (Primary)
+  // OpenTripMap (Primary discovery, photos, Wikipedia extracts & fame ratings)
   static const String baseUrl = 'https://api.opentripmap.com/0.1/en/places';
   static const String radiusEndpoint = '/radius';
   static const String autosuggestEndpoint = '/autosuggest';
   static const String detailsEndpoint = '/xid';
 
-  // Geoapify (Opening hours & contact enrichment)
+  // Geoapify (Opening hours, contact enrichment & Walk/Drive routing)
   static const String geoapifyBaseUrl = 'https://api.geoapify.com/v2';
   static const String placesEndpoint = '/places';
 
