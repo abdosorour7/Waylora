@@ -28,9 +28,9 @@ class ProfileHeader extends GetView<ProfileController>{
                 ) : null,
               ),
               if (!controller.isGuest.value)
-                Positioned(
+                PositionedDirectional(
                   bottom: 0,
-                  right: 0,
+                  end: 0,
                   child: InkWell(
                     onTap: controller.pickProfileImage,
                     child: const CircleAvatar(
@@ -47,7 +47,7 @@ class ProfileHeader extends GetView<ProfileController>{
           const SizedBox(height: AppSpacing.md,),
           Text(
             controller.isGuest.value
-                ? 'Guest User'
+                ? 'prof_guest_user'.tr
                 : '${controller.firstName.value} ${controller.lastName.value}'
                 .trim(),
             style: AppTextStyles.headlineLarge,
@@ -56,7 +56,7 @@ class ProfileHeader extends GetView<ProfileController>{
           const SizedBox(height: AppSpacing.xs,),
           Text(
             controller.email.value.isEmpty
-                ? 'Guest Account'
+                ? 'prof_guest_account'.tr
                 : controller.email.value,
             style: AppTextStyles.bodyMedium.copyWith(
                 color: AppColors.textSecondary

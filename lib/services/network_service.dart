@@ -44,8 +44,8 @@ class NetworkService extends GetxService {
     if (Get.isSnackbarOpen) return;
 
     Get.snackbar(
-      'No Internet Connection',
-      'Please check your internet connection and try again.',
+      'net_no_internet_title'.tr,
+      'net_no_internet_msg'.tr,
       snackPosition: SnackPosition.BOTTOM,
       duration: const Duration(seconds: 3),
       margin: const EdgeInsets.all(12),

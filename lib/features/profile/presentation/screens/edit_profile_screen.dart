@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../theme/app_theme.dart';
-import '../../../../screens/auth/login_screen.dart';
 import '../controllers/profile_controller.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -54,8 +53,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     if (!firstNameChanged && !lastNameChanged) {
       Get.snackbar(
-        'No Changes',
-        'You have not changed any information.',
+        'prof_no_changes_title'.tr,
+        'prof_no_changes_msg'.tr,
       );
       return;
     }
@@ -77,7 +76,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(
-          'Edit Profile',
+          'prof_edit_title'.tr,
           style: AppTextStyles.headlineMedium,
         ),
       ),
@@ -99,13 +98,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Text(
-                    'Create an Account',
+                    'prof_guest_edit_title'.tr,
                     style: AppTextStyles.titleLarge,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'You need to create an account to edit your profile and upload a profile picture.',
+                    'prof_guest_edit_msg'.tr,
                     style: AppTextStyles.bodyMedium.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -116,16 +115,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () {
-                        Get.offAll(() => LoginScreen());
+                        Get.offAllNamed('/login');
                       },
-                      child: const Text(
-                        'Sign In / Create Account',
+                      child: Text(
+                        'prof_sign_in_create'.tr,
                       ),
                     ),
                   ),
                   TextButton(
                     onPressed: Get.back,
-                    child: const Text('Go Back'),
+                    child: Text('prof_go_back'.tr),
                   ),
                 ],
               ),
@@ -199,7 +198,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               icon: const Icon(
                                 Icons.camera_alt_outlined,
                               ),
-                              label: const Text('Change Photo'),
+                              label: Text('prof_change_photo'.tr),
                             ),
                             if (imageUrl.isNotEmpty)
                               TextButton.icon(
@@ -209,7 +208,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 icon: const Icon(
                                   Icons.delete_outline,
                                 ),
-                                label: const Text('Remove Photo'),
+                                label: Text('prof_remove_photo'.tr),
                                 style: TextButton.styleFrom(
                                   foregroundColor: AppColors.error,
                                 ),
@@ -225,12 +224,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                 // Personal Information
                 Text(
-                  'Personal Information',
+                  'prof_personal_info'.tr,
                   style: AppTextStyles.titleLarge,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Update your personal details below.',
+                  'prof_update_details'.tr,
                   style: AppTextStyles.bodyMedium.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -239,23 +238,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                 // First Name
                 Text(
-                  'First Name',
+                  'auth_first_name'.tr,
                   style: AppTextStyles.labelLarge,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 TextFormField(
                   controller: _firstNameController,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    hintText: 'Enter your first name',
-                    prefixIcon: Icon(
+                  decoration: InputDecoration(
+                    hintText: 'prof_first_name_hint'.tr,
+                    prefixIcon: const Icon(
                       Icons.person_outline,
                     ),
                   ),
                   validator: (value) {
                     if (value == null ||
                         value.trim().isEmpty) {
-                      return 'First name is required';
+                      return 'prof_first_name_required'.tr;
                     }
                     return null;
                   },
@@ -265,23 +264,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                 // Last Name
                 Text(
-                  'Last Name',
+                  'auth_last_name'.tr,
                   style: AppTextStyles.labelLarge,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 TextFormField(
                   controller: _lastNameController,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    hintText: 'Enter your last name',
-                    prefixIcon: Icon(
+                  decoration: InputDecoration(
+                    hintText: 'prof_last_name_hint'.tr,
+                    prefixIcon: const Icon(
                       Icons.person_outline,
                     ),
                   ),
                   validator: (value) {
                     if (value == null ||
                         value.trim().isEmpty) {
-                      return 'Last name is required';
+                      return 'prof_last_name_required'.tr;
                     }
                     return null;
                   },
@@ -306,7 +305,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           color: Colors.white,
                         ),
                       )
-                          : const Text('Save Changes'),
+                          : Text('prof_save_changes'.tr),
                     ),
                   ),
                 ),

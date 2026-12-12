@@ -37,7 +37,7 @@ class TripPlanScreen extends GetView<AiChatController> {
     if (arguments is! TripPlanArgs) {
       return Scaffold(
         appBar: AppBar(),
-        body: const Center(child: Text('This trip is no longer available.')),
+        body: Center(child: Text('ai_trip_unavailable'.tr)),
       );
     }
     final trip = arguments.trip;
@@ -49,7 +49,7 @@ class TripPlanScreen extends GetView<AiChatController> {
         backgroundColor: AttractionsColors.surface,
         surfaceTintColor: Colors.transparent,
         title: Text(
-          '${trip.durationDays}-day trip',
+          'ai_day_trip'.trParams({'n': '${trip.durationDays}'}),
           style: AttractionsTextStyles.headlineMd,
         ),
       ),
@@ -97,9 +97,13 @@ class _Header extends StatelessWidget {
         trip.destination[0].toUpperCase() + trip.destination.substring(1);
     final details = [
       city,
-      if (trip.startDate != null) 'from ${trip.startDate}',
-      '${trip.travelers} ${trip.travelers == 1 ? 'traveler' : 'travelers'}',
-      trip.visitorType == 'foreigner' ? 'foreigner prices' : 'Egyptian prices',
+      if (trip.startDate != null)
+        'ai_from_date'.trParams({'d': '${trip.startDate}'}),
+      (trip.travelers == 1 ? 'ai_traveler_one' : 'ai_traveler_many')
+          .trParams({'n': '${trip.travelers}'}),
+      trip.visitorType == 'foreigner'
+          ? 'ai_price_foreigner'.tr
+          : 'ai_price_egyptian'.tr,
     ];
     return Text(
       details.join(' · '),
@@ -121,7 +125,7 @@ class _Assumptions extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Good to know', style: AttractionsTextStyles.titleMd),
+        Text('ai_good_to_know'.tr, style: AttractionsTextStyles.titleMd),
         const SizedBox(height: 8),
         for (final a in trip.assumptions)
           Padding(
@@ -137,7 +141,9 @@ class _Assumptions extends StatelessWidget {
         if (sources.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(
-            'Price sources: ${sources.map((s) => s.url).join(', ')}',
+            'ai_price_sources'.trParams({
+              's': sources.map((s) => s.url).join(', '),
+            }),
             style: AttractionsTextStyles.bodySm.copyWith(
               color: AttractionsColors.onSurfaceVariant,
             ),
@@ -166,7 +172,7 @@ class _ActionBar extends GetView<AiChatController> {
                 key: const Key('add-trip-to-list'),
                 onPressed: () => controller.addTripToVisitList(trip),
                 icon: const Icon(Icons.playlist_add_rounded),
-                label: const Text('Add all to My List'),
+                label: Text('ai_add_all'.tr),
               ),
             ),
             if (isDraft) ...[
@@ -182,7 +188,7 @@ class _ActionBar extends GetView<AiChatController> {
                           ? Icons.bookmark_rounded
                           : Icons.bookmark_border_rounded,
                     ),
-                    label: Text(saved ? 'Saved' : 'Save trip'),
+                    label: Text(saved ? 'ai_saved'.tr : 'ai_save_trip'.tr),
                   );
                 }),
               ),

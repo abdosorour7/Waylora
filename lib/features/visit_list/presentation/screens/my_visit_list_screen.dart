@@ -1,7 +1,7 @@
+import 'package:waylora/core/navigation/main_tabs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:waylora/features/ai_chat/presentation/ai_chat_routes.dart';
 import 'package:waylora/features/attraction_details/presentation/attraction_details_routes.dart';
 import 'package:waylora/features/attractions/core/presentation/screens/attractions_discovery_screen.dart';
 import 'package:waylora/features/attractions/core/presentation/widgets/waylora_bottom_nav.dart';
@@ -16,15 +16,12 @@ import 'package:waylora/features/visit_list/presentation/widgets/visit_list_sort
 import 'package:waylora/features/visit_list/presentation/widgets/visit_list_tab_switcher.dart';
 import 'package:waylora/features/visit_list/presentation/widgets/visit_list_tile.dart';
 import 'package:waylora/features/visit_list/presentation/widgets/visit_progress_card.dart';
-import 'package:waylora/features/profile/profile_routes.dart';
 
-import '../../../map/presentation/map_routes.dart';
 
 class MyVisitListScreen extends GetView<VisitListController> {
   const MyVisitListScreen({super.key});
 
   static const int _navIndex = 2;
-  static const String _homeRoute = '/home';
   static const double _padding = 20;
   static const Duration _tabSwitchDuration = Duration(milliseconds: 220);
 
@@ -52,9 +49,9 @@ class MyVisitListScreen extends GetView<VisitListController> {
         return Center(
           child: VisitListEmptyState(
             icon: Icons.cloud_off_rounded,
-            title: "Couldn't load your list".tr,
-            message: 'Check your connection and try again.'.tr,
-            actionLabel: 'Try again'.tr,
+            title: 'list_load_error_title'.tr,
+            message: 'list_load_error_message'.tr,
+            actionLabel: 'list_try_again'.tr,
             onAction: controller.retry,
           ),
         );
@@ -63,9 +60,9 @@ class MyVisitListScreen extends GetView<VisitListController> {
           return Center(
             child: VisitListEmptyState(
               icon: Icons.lock_outline_rounded,
-              title: 'Sign in to build your list'.tr,
+              title: 'list_signin_title'.tr,
               message:
-                  'Save the places you want to visit and track your trip.'.tr,
+              'list_signin_message'.tr,
             ),
           );
         }
@@ -82,10 +79,10 @@ class MyVisitListScreen extends GetView<VisitListController> {
           padding: const EdgeInsets.fromLTRB(_padding, 16, _padding, 16),
           sliver: SliverList.list(
             children: [
-              Text('My Visit List'.tr, style: AttractionsTextStyles.headlineLg),
+              Text('list_title'.tr, style: AttractionsTextStyles.headlineLg),
               const SizedBox(height: 4),
               Text(
-                'Plan your trip and track the places you have been.'.tr,
+                'list_subtitle'.tr,
                 style: AttractionsTextStyles.bodyMd.copyWith(
                   color: AttractionsColors.onSurfaceVariant,
                 ),
@@ -139,26 +136,26 @@ class MyVisitListScreen extends GetView<VisitListController> {
                   duration: _tabSwitchDuration,
                   child: items.isEmpty
                       ? Padding(
-                          key: const ValueKey('empty'),
-                          padding: const EdgeInsets.only(top: 24),
-                          child: _buildEmptyTab(),
-                        )
+                    key: const ValueKey('empty'),
+                    padding: const EdgeInsets.only(top: 24),
+                    child: _buildEmptyTab(),
+                  )
                       : Column(
-                          key: const ValueKey('items'),
-                          children: [
-                            if (items.length > 1)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: VisitListSortBar(
-                                  count: items.length,
-                                  tab: controller.selectedTab.value,
-                                  sort: controller.sort.value,
-                                  onChanged: controller.setSort,
-                                ),
-                              ),
-                            for (final item in items) _buildTile(item),
-                          ],
+                    key: const ValueKey('items'),
+                    children: [
+                      if (items.length > 1)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: VisitListSortBar(
+                            count: items.length,
+                            tab: controller.selectedTab.value,
+                            sort: controller.sort.value,
+                            onChanged: controller.setSort,
+                          ),
                         ),
+                      for (final item in items) _buildTile(item),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -184,25 +181,25 @@ class MyVisitListScreen extends GetView<VisitListController> {
     if (controller.totalCount == 0) {
       return VisitListEmptyState(
         icon: Icons.bookmark_add_outlined,
-        title: 'Your list is empty'.tr,
-        message: 'Tap Save on any attraction to plan your visit.'.tr,
-        actionLabel: 'Explore attractions'.tr,
+        title: 'list_empty_title'.tr,
+        message: 'list_empty_message'.tr,
+        actionLabel: 'list_explore'.tr,
         onAction: _openDiscovery,
       );
     }
     if (isToVisitTab) {
       return VisitListEmptyState(
         icon: Icons.celebration_outlined,
-        title: 'All caught up!'.tr,
-        message: "You've visited every place on your list.".tr,
-        actionLabel: 'Find more places'.tr,
+        title: 'list_caught_up_title'.tr,
+        message: 'list_caught_up_message'.tr,
+        actionLabel: 'list_find_more'.tr,
         onAction: _openDiscovery,
       );
     }
     return VisitListEmptyState(
       icon: Icons.task_alt_rounded,
-      title: 'No visits yet'.tr,
-      message: 'Tap the circle next to a place once you have been there.'.tr,
+      title: 'list_no_visits_title'.tr,
+      message: 'list_no_visits_message'.tr,
     );
   }
 
@@ -210,8 +207,8 @@ class MyVisitListScreen extends GetView<VisitListController> {
     final previous = controller.toggleVisited(attractionId);
     if (previous == null) return;
     showAppSnackbar(
-      previous.visited ? 'Marked as not visited'.tr : 'Marked as visited'.tr,
-      actionLabel: 'Undo'.tr,
+      previous.visited ? 'list_marked_not_visited'.tr : 'list_marked_visited'.tr,
+      actionLabel: 'list_undo'.tr,
       onAction: () => controller.restore(previous),
     );
   }
@@ -220,31 +217,22 @@ class MyVisitListScreen extends GetView<VisitListController> {
     final removed = controller.remove(attractionId);
     if (removed == null) return;
     showAppSnackbar(
-      'Removed from your list'.tr,
-      actionLabel: 'Undo'.tr,
+      'list_removed'.tr,
+      actionLabel: 'list_undo'.tr,
       onAction: () => controller.restore(removed),
     );
   }
 
   void _openDiscovery() {
     Get.to(
-      () => const AttractionsDiscoveryScreen(
+          () => const AttractionsDiscoveryScreen(
         onAttractionTap: AttractionDetailsRoutes.open,
       ),
     );
   }
 
-  void _onNavTap(int index) {
-    if (index == 0) {
-      Get.until((route) => route.settings.name == _homeRoute);
-    } else if (index == 1) {
-      MapRoutes.open();
-    } else if (index == 3) {
-      AiChatRoutes.open();
-    } else if (index == 4) {
-      ProfileRoutes.open();
-    }
-  }
+  void _onNavTap(int index) =>
+      MainTabs.go(index, from: WayloraBottomNav.myListIndex);
 }
 
 /// Placeholder shaped like the real page while the list loads.
@@ -254,7 +242,7 @@ class _ListSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Loading your list'.tr,
+      label: 'list_loading'.tr,
       child: ListView(
         physics: const NeverScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(

@@ -1,8 +1,8 @@
+import 'package:waylora/core/navigation/main_tabs.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart' as fm;
 import 'package:get/get.dart';
-import 'package:waylora/features/ai_chat/presentation/ai_chat_routes.dart';
 import 'package:waylora/features/attraction_details/presentation/attraction_details_routes.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
 import 'package:waylora/features/attractions/core/presentation/widgets/waylora_bottom_nav.dart';
@@ -10,8 +10,6 @@ import 'package:waylora/features/attractions/core/theme/attractions_colors.dart'
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
 import 'package:waylora/features/map/data/services/routing_service.dart';
 import 'package:waylora/features/map/presentation/controllers/map_controller.dart';
-import 'package:waylora/features/visit_list/presentation/visit_list_routes.dart';
-import 'package:waylora/features/profile/profile_routes.dart';
 
 import 'package:waylora/theme/app_theme.dart';
 
@@ -44,7 +42,7 @@ class MapScreen extends GetView<MapController> {
     return Scaffold(
       backgroundColor: AppColors.background,
       bottomNavigationBar: WayloraBottomNav(
-        currentIndex: 1,
+        currentIndex: WayloraBottomNav.mapIndex,
         onTap: _onNavTap,
       ),
       body: Stack(
@@ -490,17 +488,8 @@ class MapScreen extends GetView<MapController> {
     });
   }
 
-  void _onNavTap(int index) {
-    if (index == 0) {
-      Get.until((route) => route.settings.name == '/home');
-    } else if (index == 2) {
-      VisitListRoutes.open();
-    } else if (index == 3) {
-      AiChatRoutes.open();
-    } else if (index == 4) {
-      ProfileRoutes.open();
-    }
-  }
+  void _onNavTap(int index) =>
+      MainTabs.go(index, from: WayloraBottomNav.mapIndex);
 }
 
 class _ModeChip extends StatelessWidget {

@@ -121,7 +121,7 @@ class VisitListController extends GetxController {
 
     _items[item.id] = item;
     _persist(
-      () => _repository.save(uid, item),
+          () => _repository.save(uid, item),
       rollback: () => _items.remove(item.id),
     );
     return true;
@@ -135,7 +135,7 @@ class VisitListController extends GetxController {
     if (removed == null) return null;
 
     _persist(
-      () => _repository.remove(uid, attractionId),
+          () => _repository.remove(uid, attractionId),
       rollback: () => _items[attractionId] = removed,
     );
     return removed;
@@ -151,7 +151,7 @@ class VisitListController extends GetxController {
     final updated = current.markVisited(!current.visited);
     _items[attractionId] = updated;
     _persist(
-      () => _repository.save(uid, updated),
+          () => _repository.save(uid, updated),
       rollback: () => _items[attractionId] = current,
     );
     return current;
@@ -162,9 +162,9 @@ class VisitListController extends GetxController {
   // ---------------------------------------------------------------------------
 
   List<VisitListItem> _sorted(
-    Iterable<VisitListItem> items, {
-    required Comparator<VisitListItem> recentFirst,
-  }) {
+      Iterable<VisitListItem> items, {
+        required Comparator<VisitListItem> recentFirst,
+      }) {
     final Comparator<VisitListItem> compare = switch (sort.value) {
       VisitListSort.recent => recentFirst,
       VisitListSort.name => (a, b) => a.attraction.name.toLowerCase().compareTo(
@@ -201,13 +201,13 @@ class VisitListController extends GetxController {
   }
 
   void _persist(
-    Future<void> Function() write, {
-    required void Function() rollback,
-  }) {
+      Future<void> Function() write, {
+        required void Function() rollback,
+      }) {
     unawaited(
       write().catchError((Object _) {
         rollback();
-        _onSyncError("Couldn't update your list. Please try again.".tr);
+        _onSyncError('list_sync_error'.tr);
       }),
     );
   }

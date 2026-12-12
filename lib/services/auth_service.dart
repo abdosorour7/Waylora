@@ -46,9 +46,7 @@ class AuthService {
           // Account deletion failed
         }
 
-        throw Exception(
-          'Could not create your user profile. Please try again.',
-        );
+        throw Exception('auth_err_profile_create');
       }
 
       await credential.user!.sendEmailVerification();
@@ -57,22 +55,22 @@ class AuthService {
     } on FirebaseAuthException catch (e) {
       switch (e.code) {
         case 'email-already-in-use':
-          throw Exception('This email is already registered.');
+          throw Exception('auth_err_email_in_use');
 
         case 'weak-password':
-          throw Exception('Password is too weak.');
+          throw Exception('auth_err_weak_password');
 
         case 'invalid-email':
-          throw Exception('Please enter a valid email.');
+          throw Exception('auth_enter_valid_email');
 
         case 'operation-not-allowed':
-          throw Exception('Email and password registration is disabled.');
+          throw Exception('auth_err_op_not_allowed');
 
         case 'too-many-requests':
-          throw Exception('Too many attempts. Please try again later.');
+          throw Exception('auth_err_too_many');
 
         case 'network-request-failed':
-          throw Exception('Please check your internet connection.');
+          throw Exception('auth_err_network');
 
         default:
           rethrow;
@@ -131,19 +129,19 @@ class AuthService {
         case 'user-not-found':
         case 'wrong-password':
         case 'invalid-credential':
-          throw Exception('Invalid email or password');
+          throw Exception('auth_err_invalid_credentials');
 
         case 'invalid-email':
-          throw Exception('Please enter a valid email.');
+          throw Exception('auth_enter_valid_email');
 
         case 'email-not-verified':
-          throw Exception('Please verify your email before logging in.');
+          throw Exception('auth_err_not_verified');
 
         case 'too-many-requests':
-          throw Exception('Too many attempts. Please try again later.');
+          throw Exception('auth_err_too_many');
 
         case 'network-request-failed':
-          throw Exception('Please check your internet connection.');
+          throw Exception('auth_err_network');
 
         default:
           rethrow;
@@ -209,19 +207,19 @@ class AuthService {
     } on FirebaseAuthException catch (e) {
       switch (e.code) {
         case 'invalid-email':
-          throw Exception('Please enter a valid email.');
+          throw Exception('auth_enter_valid_email');
 
         case 'user-not-found':
-          throw Exception('No account found with this email.');
+          throw Exception('auth_err_user_not_found');
 
         case 'missing-email':
-          throw Exception('Please enter your email.');
+          throw Exception('auth_enter_email');
 
         case 'too-many-requests':
-          throw Exception('Too many attempts. Please try again later.');
+          throw Exception('auth_err_too_many');
 
         case 'network-request-failed':
-          throw Exception('Please check your internet connection.');
+          throw Exception('auth_err_network');
 
         default:
           rethrow;

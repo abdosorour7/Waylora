@@ -3,16 +3,15 @@ import 'package:waylora/core/localization/translations/auth_translations.dart';
 import 'package:waylora/core/localization/translations/details_translations.dart';
 import 'package:waylora/core/localization/translations/home_translations.dart';
 import 'package:waylora/core/localization/translations/list_map_translations.dart';
+import 'package:waylora/core/localization/translations/ai_chat_translations.dart';
+import 'package:waylora/core/localization/translations/profile_translations.dart';
 
-/// All user-facing strings. Use `'key'.tr` in widgets.
-///
-/// Adding a string: add the same key to BOTH maps below.
-/// Strings with values use `'key'.trParams({'n': '3'})` and `@n` placeholders.
+
 class AppTranslations extends Translations {
   @override
   Map<String, Map<String, String>> get keys => {
-    'en_US': {..._en, ...authEn, ...homeEn, ...detailsEn, ...listMapEn},
-    'ar_EG': {..._ar, ...authAr, ...homeAr, ...detailsAr, ...listMapAr},
+    'en_US': {..._en, ...authEn, ...homeEn, ...detailsEn, ...listMapEn, ...profileEn, ...aiChatEn},
+    'ar_EG': {..._ar, ...authAr, ...homeAr, ...detailsAr, ...listMapAr, ...profileAr, ...aiChatAr},
   };
 
   static const _en = <String, String>{
@@ -101,7 +100,7 @@ class AppTranslations extends Translations {
     'onb_tag_1': 'استكشف',
     'onb_title_1': 'اكتشف الأماكن المخفية والمعالم الشهيرة',
     'onb_body_1':
-    'تصفّح معالم وأماكن مختارة بعناية تناسب اهتماماتك وإيقاعك في السفر.',
+    'تصفح معالم وأماكن مختارة بعناية تناسب اهتماماتك وإيقاعك في السفر.',
     'onb_tag_2': 'مرشد ذكي',
     'onb_title_2': 'مرشدك السياحي بالذكاء الاصطناعي',
     'onb_body_2':
@@ -116,7 +115,7 @@ class AppTranslations extends Translations {
     'interests_subtitle':
     'اختر بعض الاهتمامات عشان يقدر Waylora يخصص لك الترشيحات اليومية.',
     'interests_selected': 'تم اختيار @n',
-    'interests_pick_one': 'اختر اهتماماً واحداً على الأقل للمتابعة',
+    'interests_pick_one': 'اختر اهتماما واحدا على الأقل للمتابعة',
     'interest_History': 'التاريخ',
     'interest_Food': 'الطعام',
     'interest_Nature': 'الطبيعة',
@@ -141,6 +140,6 @@ class AppTranslations extends Translations {
     'settings_logout': 'تسجيل الخروج',
     'settings_logout_confirm_title': 'تسجيل الخروج؟',
     'settings_logout_confirm_body':
-    'هتحتاج تسجّل الدخول تاني عشان تشوف بيانات حسابك.',
+    'هتحتاج تسجل الدخول تاني عشان تشوف بيانات حسابك.',
   };
 }

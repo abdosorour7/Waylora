@@ -35,7 +35,7 @@ class InterestController extends GetxController {
     if (fromSettings) {
       Get.back(result: true);
     } else {
-      Get.offAllNamed('/login');
+      Get.offAllNamed(OnboardingRoutes.afterOnboarding);
     }
   }
 }

@@ -12,7 +12,7 @@ class CloudinaryService {
       final fileSize = await image.length();
 
       if(fileSize > 5 * 1024 * 1024) {
-        throw Exception('Image size must not exceed 5 MB');
+        throw Exception('prof_err_image_size');
       }
 
       final extension = image.name.split('.').last.toLowerCase();
@@ -20,7 +20,7 @@ class CloudinaryService {
       const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
 
       if (!allowedExtensions.contains(extension)) {
-        throw Exception('Unsupported image format.');
+        throw Exception('prof_err_image_format');
       }
 
       final formData = FormData.fromMap({
@@ -48,7 +48,7 @@ class CloudinaryService {
       final message = e.response?.data?['error']?['message'];
 
       throw Exception(
-        message ?? 'Failed to upload image. Please try again.'
+          message ?? 'prof_err_upload'
       );
     }
   }

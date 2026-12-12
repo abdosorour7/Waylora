@@ -44,7 +44,9 @@ class DetailsLocationCard extends StatelessWidget {
       _InfoRow(
         icon: Icons.near_me_outlined,
         title: 'details_distance'.tr,
-        value: '${attraction.formattedDistance} ${'from you'.tr}',
+        value: 'details_distance_from_you'.trParams({
+          'distance': attraction.formattedDistance,
+        }),
       ),
       if (phone case final number?)
         _InfoRow(

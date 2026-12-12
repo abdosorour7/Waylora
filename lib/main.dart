@@ -1,5 +1,7 @@
+import 'package:waylora/core/navigation/main_tabs.dart';
 import 'dart:async';
 
+import 'package:waylora/services/app_prefs.dart';
 import 'package:waylora/services/network_service.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
@@ -11,35 +13,98 @@ import 'package:waylora/features/visit_list/presentation/bindings/visit_list_bin
 import 'package:waylora/features/visit_list/presentation/visit_list_routes.dart';
 import 'package:waylora/features/attractions/core/presentation/bindings/attractions_binding.dart';
 import 'package:waylora/features/attractions/core/presentation/screens/home_screen.dart';
-import 'package:waylora/features/attractions/core/presentation/widgets/waylora_bottom_nav.dart';
 import 'package:waylora/features/profile/profile_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:app_links/app_links.dart';
 import 'package:waylora/screens/auth/login_screen.dart';
-
+import 'core/localization/app_translations.dart';
+import 'core/localization/locale_controller.dart';
+import 'features/ai_chat/presentation/ai_chat_routes.dart';
+import 'features/ai_chat/presentation/bindings/ai_chat_binding.dart';
+import 'features/attractions/core/presentation/widgets/waylora_bottom_nav.dart';
+import 'features/onboarding/presentation/onboarding_routes.dart';
+import 'features/settings/presentation/settings_routes.dart';
 import 'theme/app_theme.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 final AppLinks _appLinks = AppLinks();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
-  connectToFirestoreEmulatorIfEnabled();
 
-  await Hive.initFlutter();
-  if (!Hive.isAdapterRegistered(0)) {
-    Hive.registerAdapter(AttractionModelAdapter());
+  debugPrint('========== START MAIN ==========');
+
+  try {
+    debugPrint('STEP 1: Firebase initialization');
+    await Firebase.initializeApp();
+    debugPrint('STEP 1 DONE');
+
+    debugPrint('STEP 2: Firestore emulator');
+    connectToFirestoreEmulatorIfEnabled();
+    debugPrint('STEP 2 DONE');
+
+    debugPrint('STEP 3: Hive initialization');
+    await Hive.initFlutter();
+    debugPrint('STEP 3 DONE');
+
+    debugPrint('STEP 4: Hive adapter');
+
+    if (!Hive.isAdapterRegistered(0)) {
+      Hive.registerAdapter(AttractionModelAdapter());
+    }
+
+    debugPrint('STEP 4 DONE');
+
+    debugPrint('STEP 5: SpatialRepository initialization');
+
+    final spatialRepository = SpatialRepository();
+    await spatialRepository.init();
+
+    debugPrint('STEP 5 DONE');
+
+    Get.put<SpatialRepository>(
+      spatialRepository,
+      permanent: true,
+    );
+
+    debugPrint('STEP 6: AppPrefs initialization');
+
+    final prefs = await Get.putAsync<AppPrefs>(
+          () => AppPrefs().init(),
+      permanent: true,
+    );
+
+    debugPrint('STEP 6 DONE');
+
+    debugPrint('STEP 7: LocaleController');
+
+    Get.put<LocaleController>(
+      LocaleController(prefs),
+      permanent: true,
+    );
+
+    debugPrint('STEP 7 DONE');
+
+    debugPrint('STEP 8: NetworkService');
+
+    Get.put(NetworkService(), permanent: true);
+
+    debugPrint('STEP 8 DONE');
+
+    debugPrint('STEP 9: RUN APP');
+
+    runApp(const MyApp());
+
+    debugPrint('RUN APP CALLED');
+
+  } catch (e, stackTrace) {
+    debugPrint('INITIALIZATION ERROR: $e');
+    debugPrint('$stackTrace');
   }
-  final spatialRepository = SpatialRepository();
-  await spatialRepository.init();
-  Get.put<SpatialRepository>(spatialRepository, permanent: true);
-
-  Get.put(NetworkService(), permanent: true);
-
-  runApp(const MyApp());
 }
+
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
@@ -99,14 +164,14 @@ class _MyAppState extends State<MyApp> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
-      Get.offAll(() => LoginScreen());
+      Get.offAllNamed('/login');
 
       Future.delayed(const Duration(milliseconds: 500), () {
         if (!mounted) return;
 
         Get.snackbar(
-          'Password Updated Successfully!',
-          'You can now log in using your new password.',
+          'auth_password_updated_title'.tr,
+          'auth_password_updated_msg'.tr,
           snackPosition: SnackPosition.TOP,
           backgroundColor: AppColors.success,
           colorText: Colors.white,
@@ -129,17 +194,34 @@ class _MyAppState extends State<MyApp> {
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Waylora',
-      theme: AppTheme.lightTheme,
+      // Arabic needs its own font (Cairo), so the theme follows the saved locale.
+      theme: AppTheme.forLocale(Get.find<LocaleController>().locale.value),
       themeMode: ThemeMode.light,
-      home: LoginScreen(),
-      initialBinding: VisitListBinding(),
+      translations: AppTranslations(),
+      locale: Get.find<LocaleController>().locale.value,
+      fallbackLocale: LocaleController.fallbackLocale,
+      supportedLocales: LocaleController.supportedLocales,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      initialRoute: OnboardingRoutes.initialRoute,
+      initialBinding: BindingsBuilder(() {
+        VisitListBinding().dependencies();
+        AiChatBinding().dependencies();
+      }),
       getPages: [
+        GetPage(name: '/login', page: () => LoginScreen()),
+        ...OnboardingRoutes.pages,
+        ...SettingsRoutes.pages,
         GetPage(
           name: '/home',
           page: () => const HomeScreen(
             onAttractionTap: AttractionDetailsRoutes.open,
             onNavTap: _onHomeNavTap,
             onProfileTap: ProfileRoutes.open,
+            onAssistantTap: AiChatRoutes.open,
           ),
           binding: AttractionsBinding(),
         ),
@@ -147,24 +229,12 @@ class _MyAppState extends State<MyApp> {
         ...VisitListRoutes.pages,
         ...MapRoutes.pages,
         ...ProfileRoutes.pages,
-        // TODO(ai-chat): Register ...AiChatRoutes.pages here once merged.
+        ...AiChatRoutes.pages,
       ],
     );
   }
 }
 
-/// Bottom-nav taps on Home. Other tabs get wired as their screens land.
-void _onHomeNavTap(int index) {
-  if (index == WayloraBottomNav.mapIndex) MapRoutes.open();
-  if (index == WayloraBottomNav.myListIndex) VisitListRoutes.open();
-  if (index == WayloraBottomNav.aiChatIndex) {
-    // TODO(ai-chat): Replace with AiChatRoutes.open() once the AI Chat screen is merged.
-    Get.snackbar(
-      'AI Chat',
-      'Coming soon!',
-      snackPosition: SnackPosition.BOTTOM,
-      margin: const EdgeInsets.all(16),
-    );
-  }
-  if (index == WayloraBottomNav.profileIndex) ProfileRoutes.open();
-}
+/// Bottom-nav taps on Home.
+void _onHomeNavTap(int index) =>
+    MainTabs.go(index, from: WayloraBottomNav.homeIndex);

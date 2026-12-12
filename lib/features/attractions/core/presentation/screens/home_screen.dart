@@ -72,13 +72,13 @@ class HomeScreen extends GetView<AttractionsController> {
       floatingActionButton: onAssistantTap == null
           ? null
           : FloatingActionButton.extended(
-              heroTag: 'ai-assistant',
-              onPressed: onAssistantTap,
-              backgroundColor: AttractionsColors.primary,
-              foregroundColor: AttractionsColors.onPrimary,
-              icon: const Icon(Icons.auto_awesome_rounded),
-              label: const Text('Plan a trip'),
-            ),
+        heroTag: 'ai-assistant',
+        onPressed: onAssistantTap,
+        backgroundColor: AttractionsColors.primary,
+        foregroundColor: AttractionsColors.onPrimary,
+        icon: const Icon(Icons.auto_awesome_rounded),
+        label: Text('home_plan_trip'.tr),
+      ),
       body: SafeArea(
         child: RefreshIndicator(
           color: AttractionsColors.primary,

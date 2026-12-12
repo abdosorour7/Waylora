@@ -54,7 +54,7 @@ class AiChatController extends GetxController {
     // Map-database places arrive inside trips; keep them resolvable by id.
     ever<ChatSession>(
       session,
-      (s) => places.remember(s.tripDraft?.places ?? const []),
+          (s) => places.remember(s.tripDraft?.places ?? const []),
     );
     ever<List<TripPlan>>(savedTrips, (trips) {
       for (final t in trips) {
@@ -62,7 +62,7 @@ class AiChatController extends GetxController {
       }
     });
     _subscription = _userChanges.listen(
-      (uid) => _queue = _queue.then((_) => _switchUser(uid)),
+          (uid) => _queue = _queue.then((_) => _switchUser(uid)),
     );
   }
 
@@ -172,7 +172,7 @@ class AiChatController extends GetxController {
   Future<void> saveTrip(TripPlan trip) async {
     await _trips.save(trip);
     savedTrips.assignAll(_trips.loadAll());
-    _notify('Trip saved'.tr);
+    _notify('ai_trip_saved'.tr);
   }
 
   Future<void> deleteSavedTrip(String tripId) async {
@@ -188,7 +188,7 @@ class AiChatController extends GetxController {
     final place = places.find(placeId);
     if (place == null || _isInVisitList(place.id)) return false;
     final added = _addToVisitList(place);
-    if (added) _notify('Added to My List'.tr);
+    if (added) _notify('ai_added_to_list'.tr);
     return added;
   }
 
@@ -205,8 +205,9 @@ class AiChatController extends GetxController {
     }
     _notify(
       count == 0
-          ? 'All places are already in My List'.tr
-          : 'Added $count ${count == 1 ? 'place' : 'places'} to My List',
+          ? 'ai_all_in_list'.tr
+          : (count == 1 ? 'ai_added_one_place' : 'ai_added_n_places')
+          .trParams({'n': '$count'}),
     );
     return count;
   }
@@ -224,28 +225,28 @@ String errorMessageFor(AiChatApiException error) {
   final wait = error.retryAfter;
   String inTime() {
     if (wait == null || wait.inSeconds <= 0) return '';
-    if (wait.inHours >= 1) return ' in about ${wait.inHours} h';
-    if (wait.inMinutes >= 1) return ' in about ${wait.inMinutes} min';
-    return ' in ${wait.inSeconds} s';
+    if (wait.inHours >= 1) {
+      return 'ai_in_about_h'.trParams({'n': '${wait.inHours}'});
+    }
+    if (wait.inMinutes >= 1) {
+      return 'ai_in_about_min'.trParams({'n': '${wait.inMinutes}'});
+    }
+    return 'ai_in_s'.trParams({'n': '${wait.inSeconds}'});
   }
 
   return switch (error.code) {
-    'unauthenticated' ||
-    'invalid_token' => 'Your session has expired. Please sign in again.',
-    'quota_exceeded' =>
-      "You've reached today's message limit. Try again${inTime()}.",
-    'capacity_reached' =>
-      'The assistant is resting after a busy day. Try again${inTime()}.',
-    'model_rate_limited' || 'model_unavailable' =>
-      'The assistant is busy right now. Try again${inTime().isEmpty ? ' in a moment' : inTime()}.',
-    'model_invalid_output' =>
-      "The assistant couldn't build a valid answer. Try again or rephrase.",
-    'network' => 'No internet connection. Check your connection and try again.',
-    'timeout' => 'The assistant took too long to answer. Try again.',
-    'request_in_progress' => 'Still answering your previous message…',
-    'not_configured' => 'The assistant is not set up in this build (AI_CHAT_BASE_URL is missing).',
-    'invalid_request' || 'payload_too_large' =>
-      'That message could not be sent. Try a shorter message.',
-    _ => 'Something went wrong. Try again.',
+    'unauthenticated' || 'invalid_token' => 'ai_err_session'.tr,
+    'quota_exceeded' => 'ai_err_quota'.trParams({'t': inTime()}),
+    'capacity_reached' => 'ai_err_capacity'.trParams({'t': inTime()}),
+    'model_rate_limited' || 'model_unavailable' => 'ai_err_busy'.trParams({
+      't': inTime().isEmpty ? 'ai_in_a_moment'.tr : inTime(),
+    }),
+    'model_invalid_output' => 'ai_err_invalid_output'.tr,
+    'network' => 'ai_err_network'.tr,
+    'timeout' => 'ai_err_timeout'.tr,
+    'request_in_progress' => 'ai_err_in_progress'.tr,
+    'not_configured' => 'ai_err_not_configured'.tr,
+    'invalid_request' || 'payload_too_large' => 'ai_err_too_long'.tr,
+    _ => 'ai_err_generic'.tr,
   };
 }

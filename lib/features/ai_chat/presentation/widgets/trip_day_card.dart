@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:waylora/features/ai_chat/data/models/trip_plan.dart';
 import 'package:waylora/features/ai_chat/data/models/trip_preferences.dart';
@@ -44,11 +45,11 @@ class TripDayCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('Day ${day.day}', style: AttractionsTextStyles.titleMd),
+              Text('ai_day'.trParams({'n': '${day.day}'}), style: AttractionsTextStyles.titleMd),
               if (highlighted) ...[
                 const SizedBox(width: 8),
                 Text(
-                  'Updated',
+                  'ai_updated'.tr,
                   style: AttractionsTextStyles.labelSm.copyWith(
                     color: AttractionsColors.primary,
                   ),
@@ -58,15 +59,15 @@ class TripDayCard extends StatelessWidget {
               Expanded(
                 child: day.transportCost > 0
                     ? Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 8),
-                        child: Text(
-                          '~${formatAmount(day.transportCost)} EGP transport',
-                          textAlign: TextAlign.end,
-                          style: AttractionsTextStyles.labelSm.copyWith(
-                            color: AttractionsColors.onSurfaceVariant,
-                          ),
-                        ),
-                      )
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: Text(
+                    '~${formatAmount(day.transportCost)} EGP transport',
+                    textAlign: TextAlign.end,
+                    style: AttractionsTextStyles.labelSm.copyWith(
+                      color: AttractionsColors.onSurfaceVariant,
+                    ),
+                  ),
+                )
                     : const SizedBox.shrink(),
               ),
             ],
@@ -109,8 +110,8 @@ class _TravelLine extends StatelessWidget {
           const SizedBox(width: 6),
           Expanded(
             child: Text(
-              '~${activity.travelMinutes} min ${walk ? 'walk' : 'by car'}'
-              '${km == null ? '' : ' · ~${km.toStringAsFixed(1)} km straight line'}',
+              '${(walk ? 'ai_travel_walk' : 'ai_travel_car').trParams({'m': '${activity.travelMinutes}'})}'
+                  '${km == null ? '' : ' · ${'ai_km_straight'.trParams({'k': km.toStringAsFixed(1)})}'}',
               style: AttractionsTextStyles.labelSm.copyWith(
                 color: AttractionsColors.onSurfaceVariant,
               ),
@@ -194,7 +195,7 @@ class _ActivityTile extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: inVisitList ? 'In My List' : 'Add to My List',
+              tooltip: inVisitList ? 'ai_in_my_list'.tr : 'ai_add_to_my_list'.tr,
               onPressed: inVisitList ? null : onAdd,
               icon: Icon(
                 inVisitList
@@ -213,9 +214,12 @@ class _ActivityTile extends StatelessWidget {
 
   static String _costText(TripActivity a) {
     final cost = a.estimatedCost;
-    if (cost == null) return 'Price unknown';
-    if (cost == 0) return 'Free entry';
-    return '${formatAmount(cost)} ${a.currency} tickets';
+    if (cost == null) return 'ai_price_unknown'.tr;
+    if (cost == 0) return 'ai_free_entry'.tr;
+    return 'ai_tickets_cost'.trParams({
+      'amount': formatAmount(cost),
+      'cur': a.currency,
+    });
   }
 }
 
@@ -229,19 +233,19 @@ class VerificationBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (String label, Color fg, Color bg) = switch (status) {
       'verified' => (
-        'Verified',
-        AttractionsColors.onSuccessContainer,
-        AttractionsColors.successContainer,
+      'ai_verified'.tr,
+      AttractionsColors.onSuccessContainer,
+      AttractionsColors.successContainer,
       ),
       'estimated' => (
-        'Estimate',
-        AttractionsColors.onWarningContainer,
-        AttractionsColors.warningContainer,
+      'ai_estimate'.tr,
+      AttractionsColors.onWarningContainer,
+      AttractionsColors.warningContainer,
       ),
       _ => (
-        'Unconfirmed',
-        AttractionsColors.onSurfaceVariant,
-        AttractionsColors.surfaceContainerHigh,
+      'ai_unconfirmed'.tr,
+      AttractionsColors.onSurfaceVariant,
+      AttractionsColors.surfaceContainerHigh,
       ),
     };
     return Container(

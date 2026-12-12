@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:waylora/features/ai_chat/data/models/trip_plan.dart';
 import 'package:waylora/features/ai_chat/data/models/trip_preferences.dart';
@@ -26,21 +27,23 @@ class CostSummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Estimated costs', style: AttractionsTextStyles.titleMd),
+          Text('ai_est_costs'.tr, style: AttractionsTextStyles.titleMd),
           const SizedBox(height: 12),
           _row(
-            'Tickets (${trip.travelers} ${trip.travelers == 1 ? 'person' : 'people'})',
+            (trip.travelers == 1 ? 'ai_tickets_one' : 'ai_tickets_many')
+                .trParams({'n': '${trip.travelers}'}),
             money(c.tickets),
           ),
-          _row('Transport between stops (estimate)', money(c.transport)),
+          _row('ai_transport_est'.tr, money(c.transport)),
           const Divider(height: 20),
-          _row('Known total', money(c.knownTotal), bold: true),
-          _row('Per person', money(c.perPerson)),
+          _row('ai_known_total'.tr, money(c.knownTotal), bold: true),
+          _row('ai_per_person'.tr, money(c.perPerson)),
           if (c.unknownCostPlaceIds.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              'Not included (price unknown): '
-              '${c.unknownCostPlaceIds.map(nameOf).join(', ')}',
+              'ai_not_included'.trParams({
+                'names': c.unknownCostPlaceIds.map(nameOf).join(', '),
+              }),
               style: AttractionsTextStyles.bodySm.copyWith(
                 color: AttractionsColors.onSurfaceVariant,
               ),
@@ -79,33 +82,37 @@ class _BudgetVerdict extends StatelessWidget {
     final c = trip.costSummary;
     final b = trip.budget;
     final budgetText =
-        '${formatAmount(b.amount)} ${b.currency} ${b.scope == 'per_person' ? 'per person' : 'for the group'}';
+    (b.scope == 'per_person' ? 'ai_budget_per_person' : 'ai_budget_group')
+        .trParams({'amount': formatAmount(b.amount), 'cur': b.currency});
 
     final (
-      IconData icon,
-      Color fg,
-      Color bg,
-      String text,
+    IconData icon,
+    Color fg,
+    Color bg,
+    String text,
     ) = switch (c.fitsBudget) {
       true => (
-        Icons.check_circle_rounded,
-        AttractionsColors.onSuccessContainer,
-        AttractionsColors.successContainer,
-        'Fits your budget of $budgetText.',
+      Icons.check_circle_rounded,
+      AttractionsColors.onSuccessContainer,
+      AttractionsColors.successContainer,
+      'ai_fits_budget'.trParams({'b': budgetText}),
       ),
       false => (
-        Icons.error_rounded,
-        AttractionsColors.onErrorContainer,
-        AttractionsColors.errorContainer,
-        'Over your budget of $budgetText.',
+      Icons.error_rounded,
+      AttractionsColors.onErrorContainer,
+      AttractionsColors.errorContainer,
+      'ai_over_budget'.trParams({'b': budgetText}),
       ),
       null => (
-        Icons.help_rounded,
-        AttractionsColors.onWarningContainer,
-        AttractionsColors.warningContainer,
-        c.budgetForGroup == null
-            ? 'Budget not checked: costs are in ${c.currency}, your budget is in ${b.currency}.'
-            : "Can't confirm it fits $budgetText until the unknown prices are known.",
+      Icons.help_rounded,
+      AttractionsColors.onWarningContainer,
+      AttractionsColors.warningContainer,
+      c.budgetForGroup == null
+          ? 'ai_budget_unchecked'.trParams({
+        'costCur': c.currency,
+        'budgetCur': b.currency,
+      })
+          : 'ai_cant_confirm'.trParams({'b': budgetText}),
       ),
     };
 

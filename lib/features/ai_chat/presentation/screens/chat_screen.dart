@@ -17,11 +17,13 @@ class ChatScreen extends GetView<AiChatController> {
   /// Opens the sign-in flow; shown to signed-out users and guests.
   final VoidCallback? onSignIn;
 
-  static const List<String> suggestions = [
-    'Plan a 2-day trip in Cairo',
-    'عايز خطة يومين في القاهرة',
-    '3 days in Luxor and Aswan',
-    'How much is the Egyptian Museum ticket?',
+  /// Example prompts in the app language; the assistant answers in whichever
+  /// language the prompt is written in.
+  static List<String> get suggestions => [
+    'ai_sugg_1'.tr,
+    'ai_sugg_2'.tr,
+    'ai_sugg_3'.tr,
+    'ai_sugg_4'.tr,
   ];
 
   @override
@@ -31,20 +33,20 @@ class ChatScreen extends GetView<AiChatController> {
       appBar: AppBar(
         backgroundColor: AttractionsColors.surface,
         surfaceTintColor: Colors.transparent,
-        title: Text('Trip assistant', style: AttractionsTextStyles.headlineMd),
+        title: Text('ai_title'.tr, style: AttractionsTextStyles.headlineMd),
         actions: [
           IconButton(
-            tooltip: 'Saved trips',
+            tooltip: 'ai_saved_trips'.tr,
             onPressed: AiChatRoutes.openSaved,
             icon: const Icon(Icons.bookmarks_outlined),
           ),
           Obx(
-            () => IconButton(
-              tooltip: 'New conversation',
+                () => IconButton(
+              tooltip: 'ai_new_conversation'.tr,
               onPressed:
-                  controller.status.value == AiChatStatus.ready &&
-                      controller.messages.isNotEmpty &&
-                      !controller.isSending.value
+              controller.status.value == AiChatStatus.ready &&
+                  controller.messages.isNotEmpty &&
+                  !controller.isSending.value
                   ? () => _confirmNewConversation(context)
                   : null,
               icon: const Icon(Icons.add_comment_outlined),
@@ -86,18 +88,16 @@ class ChatScreen extends GetView<AiChatController> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Start a new conversation?'),
-        content: const Text(
-          'This clears the current messages and trip draft. Saved trips stay.',
-        ),
+        title: Text('ai_new_conv_title'.tr),
+        content: Text('ai_new_conv_body'.tr),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text('cancel'.tr),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Start new'),
+            child: Text('ai_start_new'.tr),
           ),
         ],
       ),
@@ -142,15 +142,15 @@ class _MessageList extends StatelessWidget {
                 : null,
             attachment: showTrip
                 ? TripCard(
-                    trip: draft,
-                    isOutdated: outdated,
-                    changedDays: outdated ? const [] : message.changedDays,
-                    onOpen: () => AiChatRoutes.openTrip(
-                      draft,
-                      isDraft: true,
-                      changedDays: outdated ? const [] : message.changedDays,
-                    ),
-                  )
+              trip: draft,
+              isOutdated: outdated,
+              changedDays: outdated ? const [] : message.changedDays,
+              onOpen: () => AiChatRoutes.openTrip(
+                draft,
+                isDraft: true,
+                changedDays: outdated ? const [] : message.changedDays,
+              ),
+            )
                 : null,
           );
         },
@@ -177,14 +177,13 @@ class _EmptyState extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          'Plan your days anywhere in Egypt',
+          'ai_empty_title'.tr,
           textAlign: TextAlign.center,
           style: AttractionsTextStyles.headlineMd,
         ),
         const SizedBox(height: 8),
         Text(
-          'Ask about places, or tell me your dates, group and budget and I will '
-          'build a day-by-day plan. Write in Arabic or English.',
+          'ai_empty_body'.tr,
           textAlign: TextAlign.center,
           style: AttractionsTextStyles.bodyMd.copyWith(
             color: AttractionsColors.onSurfaceVariant,
@@ -258,10 +257,10 @@ class _ErrorBanner extends StatelessWidget {
             if (error.isRetryable && failed != null)
               TextButton(
                 onPressed: () => controller.retry(failed),
-                child: const Text('Retry'),
+                child: Text('ai_retry'.tr),
               ),
             IconButton(
-              tooltip: 'Dismiss',
+              tooltip: 'ai_dismiss'.tr,
               onPressed: controller.dismissError,
               icon: const Icon(Icons.close_rounded, size: 18),
             ),
@@ -292,14 +291,13 @@ class _SignInPrompt extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Sign in to use the trip assistant',
+              'ai_signin_title'.tr,
               textAlign: TextAlign.center,
               style: AttractionsTextStyles.headlineMd,
             ),
             const SizedBox(height: 8),
             Text(
-              'Your conversations and saved trips are kept on this device '
-              'for your account.',
+              'ai_signin_body'.tr,
               textAlign: TextAlign.center,
               style: AttractionsTextStyles.bodyMd.copyWith(
                 color: AttractionsColors.onSurfaceVariant,
@@ -307,7 +305,7 @@ class _SignInPrompt extends StatelessWidget {
             ),
             if (onSignIn != null) ...[
               const SizedBox(height: 20),
-              FilledButton(onPressed: onSignIn, child: const Text('Sign in')),
+              FilledButton(onPressed: onSignIn, child: Text('ai_sign_in'.tr)),
             ],
           ],
         ),

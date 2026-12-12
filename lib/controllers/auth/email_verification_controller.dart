@@ -1,3 +1,4 @@
+import 'package:waylora/core/localization/error_text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -102,7 +103,7 @@ class EmailVerificationController extends GetxController{
     } catch (e) {
       Get.snackbar(
           'auth_verification_error_title'.tr,
-          e.toString().replaceFirst('Exception: ', ''),
+          errorText(e),
           backgroundColor: AppColors.error,
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM

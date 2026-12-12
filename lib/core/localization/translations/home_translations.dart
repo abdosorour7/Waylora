@@ -3,7 +3,7 @@ const Map<String, String> homeEn = {
   'nav_home': 'Home',
   'nav_map': 'Map',
   'nav_my_list': 'My List',
-  'nav_journal': 'Journal',
+  'nav_ai_chatpot': 'AI Chatbot',
   'nav_profile': 'Profile',
 
   // Categories (display labels only)
@@ -65,7 +65,7 @@ const Map<String, String> homeAr = {
   'nav_home': 'الرئيسية',
   'nav_map': 'الخريطة',
   'nav_my_list': 'قائمتي',
-  'nav_journal': 'يومياتي',
+  'nav_ai_chatpot': 'المساعد الذكي',
   'nav_profile': 'حسابي',
 
   // Categories (display labels only)
@@ -87,7 +87,7 @@ const Map<String, String> homeAr = {
 
   // Weather banner
   'home_weather_today': 'الطقس اليوم @temp°م',
-  'home_weather_try_indoor': 'جرّب هذه الأماكن الداخلية المكيّفة القريبة منك',
+  'home_weather_try_indoor': 'جرب هذه الأماكن الداخلية المكيّفة القريبة منك',
 
   // Home screen
   'home_recommended_for_you': 'مقترحة لك',
@@ -96,7 +96,7 @@ const Map<String, String> homeAr = {
   'home_nearby_now': 'بالقرب منك الآن',
   'home_no_nearby': 'لا توجد أماكن قريبة تناسب هذه الفئة.',
   'home_retry': 'إعادة المحاولة',
-  'home_error_load': 'تعذّر تحميل الأماكن. اسحب للتحديث.',
+  'home_error_load': 'تعذر تحميل الأماكن. اسحب للتحديث.',
   'home_error_search': 'فشل البحث. يرجى المحاولة مرة أخرى.',
   'home_category_distance_away': '@category • على بعد @distance',
   'home_distance_away': 'على بعد @distance',
@@ -112,7 +112,7 @@ const Map<String, String> homeAr = {
   'home_sort_nearest': 'الترتيب: الأقرب',
   'home_sort_top_rated': 'الترتيب: الأعلى تقييمًا',
   'home_no_places_match': 'لا توجد أماكن تطابق الفلاتر',
-  'home_try_clearing': 'جرّب مسح البحث أو تغيير الفئة.',
+  'home_try_clearing': 'جرب مسح البحث أو تغيير الفئة.',
   'home_reset_filters': 'إعادة ضبط الفلاتر',
   'home_place_found': 'تم العثور على @n مكان',
   'home_places_found': 'تم العثور على @n أماكن',

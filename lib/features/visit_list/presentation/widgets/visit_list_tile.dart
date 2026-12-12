@@ -206,7 +206,7 @@ class _VisitListTileState extends State<VisitListTile>
         icon: Icons.event_available_rounded,
         color: AttractionsColors.success,
         text: [
-          'Visited @date'.trParams({
+          'list_visited_on'.trParams({
             'date': _formatDate(widget.item.visitedAt),
           }),
           attraction.formattedDistance,
@@ -302,14 +302,14 @@ class _Thumbnail extends StatelessWidget {
           child: imageUrl.isEmpty
               ? placeholder
               : CachedNetworkImage(
-                  imageUrl: imageUrl,
-                  fit: BoxFit.cover,
-                  memCacheWidth: (_size * 3).round(),
-                  placeholder: (_, _) => const ColoredBox(
-                    color: AttractionsColors.surfaceContainerLow,
-                  ),
-                  errorWidget: (_, _, _) => placeholder,
-                ),
+            imageUrl: imageUrl,
+            fit: BoxFit.cover,
+            memCacheWidth: (_size * 3).round(),
+            placeholder: (_, _) => const ColoredBox(
+              color: AttractionsColors.surfaceContainerLow,
+            ),
+            errorWidget: (_, _, _) => placeholder,
+          ),
         ),
       ),
     );
@@ -336,10 +336,10 @@ class _VisitedToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = isConfirming
-        ? 'Undo'.tr
+        ? 'list_undo'.tr
         : isVisited
-        ? 'Mark as not visited'.tr
-        : 'Mark as visited'.tr;
+        ? 'list_mark_not_visited'.tr
+        : 'list_mark_visited'.tr;
 
     return Semantics(
       button: true,
@@ -395,13 +395,13 @@ class _VisitedToggle extends StatelessWidget {
                       ),
                       child: isVisited
                           ? Transform.scale(
-                              scale: 0.6 + 0.4 * bounce,
-                              child: const Icon(
-                                Icons.check_rounded,
-                                size: 18,
-                                color: AttractionsColors.onPrimary,
-                              ),
-                            )
+                        scale: 0.6 + 0.4 * bounce,
+                        child: const Icon(
+                          Icons.check_rounded,
+                          size: 18,
+                          color: AttractionsColors.onPrimary,
+                        ),
+                      )
                           : null,
                     ),
                   ],
@@ -437,7 +437,7 @@ class _RemoveBackground extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Text(
-            'Remove'.tr,
+            'list_remove'.tr,
             style: AttractionsTextStyles.labelMd.copyWith(
               color: AttractionsColors.onErrorContainer,
             ),

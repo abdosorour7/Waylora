@@ -7,6 +7,7 @@ import 'package:waylora/features/attraction_details/presentation/attraction_deta
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
 import 'package:waylora/features/map/data/repositories/spatial_repository.dart';
 import 'package:waylora/features/map/data/services/location_service.dart';
+import 'package:waylora/services/app_prefs.dart';
 
 @pragma('vm:entry-point')
 Future<void> onWayloraNotificationAction(ReceivedAction receivedAction) async {
@@ -129,6 +130,13 @@ class ProximityNotificationService {
         ]);
         await _spatialRepository.markAsVisited(site.id);
         newlyArrived.add(site.copyWith(isVisited: true));
+
+        // Arrival is still recorded above; the user's "Nearby attraction
+        // alerts" setting only decides whether a notification is shown.
+        if (Get.isRegistered<AppPrefs>() &&
+            !Get.find<AppPrefs>().nearbyAlertsEnabled) {
+          continue;
+        }
 
         final roundedMeters = distance.round();
         final hasNetworkImage = site.imageUrl.startsWith('http');

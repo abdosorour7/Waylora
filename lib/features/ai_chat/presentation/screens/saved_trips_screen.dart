@@ -17,7 +17,7 @@ class SavedTripsScreen extends GetView<AiChatController> {
       appBar: AppBar(
         backgroundColor: AttractionsColors.surface,
         surfaceTintColor: Colors.transparent,
-        title: Text('Saved trips', style: AttractionsTextStyles.headlineMd),
+        title: Text('ai_saved_trips'.tr, style: AttractionsTextStyles.headlineMd),
       ),
       body: Obx(() {
         final trips = controller.savedTrips.toList();
@@ -26,8 +26,7 @@ class SavedTripsScreen extends GetView<AiChatController> {
             child: Padding(
               padding: const EdgeInsets.all(32),
               child: Text(
-                'No saved trips yet. Ask the assistant for a plan and tap '
-                '"Save trip".',
+                'ai_no_saved'.tr,
                 textAlign: TextAlign.center,
                 style: AttractionsTextStyles.bodyMd.copyWith(
                   color: AttractionsColors.onSurfaceVariant,
@@ -76,13 +75,15 @@ class SavedTripsScreen extends GetView<AiChatController> {
                     vertical: 8,
                   ),
                   title: Text(
-                    '${trip.durationDays}-day trip · '
-                    '${trip.travelers} ${trip.travelers == 1 ? 'traveler' : 'travelers'}',
+                    '${'ai_day_trip'.trParams({'n': '${trip.durationDays}'})} · '
+                        '${(trip.travelers == 1 ? 'ai_traveler_one' : 'ai_traveler_many').trParams({'n': '${trip.travelers}'})}',
                     style: AttractionsTextStyles.titleSm,
                   ),
                   subtitle: Text(
-                    '$names\n${formatAmount(trip.costSummary.knownTotal)} '
-                    '${trip.costSummary.currency} known costs',
+                    '$names\n${'ai_known_costs'.trParams({
+                      'amount': formatAmount(trip.costSummary.knownTotal),
+                      'cur': trip.costSummary.currency,
+                    })}',
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: AttractionsTextStyles.bodySm,

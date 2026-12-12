@@ -1,3 +1,4 @@
+import 'package:waylora/core/localization/error_text.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
@@ -7,7 +8,6 @@ import 'package:waylora/services/cloudinary_service.dart';
 import 'package:waylora/services/user_service.dart';
 import 'package:waylora/services/network_service.dart';
 
-import '../../../../screens/auth/login_screen.dart';
 
 class ProfileController extends GetxController{
   final AuthService _authService = AuthService();
@@ -86,16 +86,16 @@ class ProfileController extends GetxController{
       photoUrl.value = profile['photoUrl'] ?? user.photoURL ?? '';
 
     } catch (e) {
-      Get.snackbar('Error', 'Failed to load profile.');
+      Get.snackbar('prof_error'.tr, 'prof_load_failed'.tr);
     } finally {
       isLoading.value = false;
     }
   }
 
   Future<bool> updateProfile ({
-     String? newFirstName,
-     String? newLastName
-}) async {
+    String? newFirstName,
+    String? newLastName
+  }) async {
     final user = FirebaseAuth.instance.currentUser;
 
     if(user == null || isGuest.value) {
@@ -130,7 +130,7 @@ class ProfileController extends GetxController{
       firstName.value = updates['firstName'] ?? firstName.value;
       lastName.value = updates['lastName'] ?? lastName.value;
 
-      Get.snackbar('Success', 'Profile update successfully');
+      Get.snackbar('prof_success'.tr, 'prof_updated'.tr);
 
       return true;
     } catch (e) {
@@ -138,8 +138,8 @@ class ProfileController extends GetxController{
         _networkService.showNoInternetMessage();
       } else {
         Get.snackbar(
-          'Error',
-          'Failed to update profile.',
+          'prof_error'.tr,
+          'prof_update_failed'.tr,
         );
       }
 
@@ -161,31 +161,31 @@ class ProfileController extends GetxController{
     try {
       final image = await _imagePicker.pickImage(
           source: ImageSource.gallery,
-      imageQuality: 85);
+          imageQuality: 85);
 
       if (image == null) return;
 
       isUploadingImage.value = true;
 
       final uploadedUrl =
-          await _cloudinaryService.uploadProfileImage(image);
+      await _cloudinaryService.uploadProfileImage(image);
 
       await _userService.updateUserProfile(
           uid: user.uid,
           firstName: firstName.value,
           lastName: lastName.value,
-      photoUrl: uploadedUrl);
-      
+          photoUrl: uploadedUrl);
+
       photoUrl.value = uploadedUrl;
-      
-      Get.snackbar('Success', 'Profile picture updated.');
+
+      Get.snackbar('prof_success'.tr, 'prof_photo_updated'.tr);
     } catch (e) {
       if (_networkService.isNetworkError(e)) {
         _networkService.showNoInternetMessage();
       } else {
         Get.snackbar(
-          'Upload Error',
-          e.toString(),
+          'prof_upload_error'.tr,
+          errorText(e),
           duration: const Duration(seconds: 6),
         );
       }
@@ -204,7 +204,7 @@ class ProfileController extends GetxController{
     }
 
     if(photoUrl.value.isEmpty) {
-      Get.snackbar('No photo', 'There is no profile picture to remove.');
+      Get.snackbar('prof_no_photo_title'.tr, 'prof_no_photo_msg'.tr);
       return;
     }
 
@@ -220,13 +220,13 @@ class ProfileController extends GetxController{
       photoUrl.value = '';
 
       Get.snackbar(
-        'Success',
-        'Profile picture removed successfully.',
+        'prof_success'.tr,
+        'prof_photo_removed'.tr,
       );
     } catch (e) {
       Get.snackbar(
-        'Error',
-        'Failed to remove profile picture.',
+        'prof_error'.tr,
+        'prof_photo_remove_failed'.tr,
       );
     } finally {
       isUploadingImage.value = false;
@@ -239,18 +239,18 @@ class ProfileController extends GetxController{
 
       await _authService.logout();
 
-      Get.offAll(() => LoginScreen());
+      Get.offAllNamed('/login');
     } catch (e) {
       if (_networkService.isNetworkError(e)) {
         _networkService.showNoInternetMessage();
       } else {
         Get.snackbar(
-          'Error',
-          'Failed to remove profile picture.',
+          'prof_error'.tr,
+          'prof_logout_failed'.tr,
         );
       }
     } finally {
-      isUploadingImage.value = false;
+      isSaving.value = false;
     }
   }
 

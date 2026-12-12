@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../theme/app_theme.dart';
+import '../../../settings/presentation/settings_routes.dart';
 import '../screens/edit_profile_screen.dart';
 
 class AccountSection extends StatelessWidget {
@@ -20,7 +21,7 @@ class AccountSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Account Setting',
+            'prof_account_settings'.tr,
             style: AppTextStyles.titleLarge,),
           const SizedBox(height: AppSpacing.lg,),
           ListTile(
@@ -29,13 +30,25 @@ class AccountSection extends StatelessWidget {
               Icons.person_outline,
               color: AppColors.primary,
             ),
-            title: const Text('Personal Information'),
-            subtitle: const Text('Edit your personal details'),
+            title: Text('prof_personal_info'.tr),
+            subtitle: Text('prof_personal_info_desc'.tr),
             trailing: const Icon(Icons.chevron_right),
             onTap: () {
               Get.to(() => EditProfileScreen());
             },
-          )
+          ),
+          const Divider(),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(
+              Icons.settings_outlined,
+              color: AppColors.primary,
+            ),
+            title: Text('settings_title'.tr),
+            subtitle: Text('prof_settings_desc'.tr),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: SettingsRoutes.open,
+          ),
         ],
       ),
     );

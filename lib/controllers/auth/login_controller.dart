@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:waylora/core/localization/error_text.dart';
 import 'package:waylora/services/auth_service.dart';
 import '../../theme/app_theme.dart';
 
@@ -22,13 +23,13 @@ class LoginController extends GetxController {
 
   String? validateEmail(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Please enter your email.';
+      return 'auth_enter_email'.tr;
     }
 
     final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
     if (!emailRegex.hasMatch(value.trim())) {
-      return 'Please enter a valid email.';
+      return 'auth_enter_valid_email'.tr;
     }
 
     return null;
@@ -36,7 +37,7 @@ class LoginController extends GetxController {
 
   String? validatePassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter your password.';
+      return 'auth_enter_password'.tr;
     }
 
     return null;
@@ -56,8 +57,8 @@ class LoginController extends GetxController {
       );
 
       Get.snackbar(
-        'Login Successful',
-        'Welcome back to Waylora!',
+        'auth_login_success_title'.tr,
+        'auth_login_welcome_back_msg'.tr,
         backgroundColor: AppColors.success,
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
@@ -74,8 +75,11 @@ class LoginController extends GetxController {
       }
 
       Get.snackbar(
-        'Login Failed',
-        e.toString().replaceFirst('Exception: ', ''),
+        'auth_login_failed_title'.tr,
+        errorText(e),
+        backgroundColor: AppColors.error,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
       );
     } finally {
       isLoading.value = false;
@@ -89,8 +93,8 @@ class LoginController extends GetxController {
       await _authService.signInWithGoogle();
 
       Get.snackbar(
-        'Login Successful',
-        'Welcome to Waylora!',
+        'auth_login_success_title'.tr,
+        'auth_login_welcome_msg'.tr,
         backgroundColor: AppColors.success,
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
@@ -106,10 +110,21 @@ class LoginController extends GetxController {
         return;
       }
 
-      Get.snackbar(
-        'Login Failed',
-        e.toString().replaceFirst('Exception: ', ''),
-      );
+      if (error.contains('canceled') || error.contains('cancelled')) {
+        Get.snackbar(
+          'auth_signin_cancelled_title'.tr,
+          'auth_signin_cancelled_msg'.tr,
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      } else {
+        Get.snackbar(
+          'auth_google_failed_title'.tr,
+          'auth_something_wrong'.tr,
+          backgroundColor: AppColors.error,
+          colorText: Colors.white,
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
     } finally {
       isGoogleLoading.value = false;
     }
@@ -122,8 +137,8 @@ class LoginController extends GetxController {
       await _authService.signInAsGuest();
 
       Get.snackbar(
-        'Guest Login Successful',
-        'Welcome to Waylora! Enjoy exploring as a guest.',
+        'auth_guest_success_title'.tr,
+        'auth_guest_success_msg'.tr,
         backgroundColor: AppColors.success,
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
@@ -140,8 +155,11 @@ class LoginController extends GetxController {
       }
 
       Get.snackbar(
-        'Login Failed',
-        e.toString().replaceFirst('Exception: ', ''),
+        'auth_guest_failed_title'.tr,
+        'auth_something_wrong'.tr,
+        backgroundColor: AppColors.error,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
       );
     } finally {
       isGuestLoading.value = false;

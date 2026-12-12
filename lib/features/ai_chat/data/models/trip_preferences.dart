@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+
 /// Travel preferences collected across the conversation.
 ///
 /// The server merges what the user says into these and returns the result;
@@ -34,22 +36,30 @@ class TripPreferences {
     return [
       if (destination != null) _capitalize(destination!),
       if (durationDays != null)
-        '$durationDays ${durationDays == 1 ? 'day' : 'days'}',
+        (durationDays == 1 ? 'ai_days_one' : 'ai_days_many')
+            .trParams({'n': '$durationDays'}),
       if (travelers != null)
-        '$travelers ${travelers == 1 ? 'traveler' : 'travelers'}',
-      if (visitorType != null) _capitalize(visitorType!),
+        (travelers == 1 ? 'ai_traveler_one' : 'ai_traveler_many')
+            .trParams({'n': '$travelers'}),
+      if (visitorType != null) _translated('ai_visitor_$visitorType', visitorType!),
       if (budget != null)
         '${_formatNumber(budget!)} ${currency ?? ''}'
-                '${budgetScope == 'per_person'
-                    ? ' / person'
-                    : budgetScope == 'group'
-                    ? ' total'
-                    : ''}'
+            '${budgetScope == 'per_person'
+            ? ' ${'ai_suffix_per_person'.tr}'
+            : budgetScope == 'group'
+            ? ' ${'ai_suffix_total'.tr}'
+            : ''}'
             .trim(),
-      if (pace != null) '${_capitalize(pace!)} pace',
-      if (limitWalking == true) 'Less walking',
+      if (pace != null)
+        'ai_pace_label'.trParams({'p': _translated('ai_pace_$pace', pace!)}),
+      if (limitWalking == true) 'ai_less_walking'.tr,
       ...interests,
     ];
+  }
+
+  static String _translated(String key, String fallback) {
+    final t = key.tr;
+    return t == key ? _capitalize(fallback) : t;
   }
 
   static String _capitalize(String s) =>

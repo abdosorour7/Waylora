@@ -93,11 +93,11 @@ const Map<String, String> listMapEn = {
 
 const Map<String, String> listMapAr = {
   // Visit list: snackbars and errors
-  'list_sync_error': 'تعذّر تحديث قائمتك. حاول مرة أخرى.',
-  'list_load_error_title': 'تعذّر تحميل قائمتك',
+  'list_sync_error': 'تعذر تحديث قائمتك. حاول مرة أخرى.',
+  'list_load_error_title': 'تعذر تحميل قائمتك',
   'list_load_error_message': 'تحقق من اتصالك بالإنترنت وحاول مرة أخرى.',
   'list_try_again': 'حاول مرة أخرى',
-  'list_signin_title': 'سجّل الدخول لإنشاء قائمتك',
+  'list_signin_title': 'سجل الدخول لإنشاء قائمتك',
   'list_signin_message': 'احفظ الأماكن التي تريد زيارتها وتابع رحلتك.',
 
   // Visit list: screen
@@ -137,7 +137,7 @@ const Map<String, String> listMapAr = {
 
   // Visit list: progress, tabs, sort, banner
   'list_trip_complete': 'اكتملت الرحلة!',
-  'list_your_progress': 'تقدّمك',
+  'list_your_progress': 'تقدمك',
   'list_progress': 'تمت زيارة @visited من @total',
   'list_place_one': 'مكان واحد',
   'list_places': 'عدد الأماكن: @count',
@@ -156,7 +156,7 @@ const Map<String, String> listMapAr = {
   'map_enable_gps': 'فعّل خدمة الموقع (GPS) لحساب المسار',
   'map_removed': 'تمت الإزالة من قائمة زياراتي',
   'map_saved': 'تم الحفظ في قائمة زياراتي',
-  'map_signin_to_save': 'سجّل الدخول لحفظ الأماكن في قائمتك',
+  'map_signin_to_save': 'سجل الدخول لحفظ الأماكن في قائمتك',
   'map_search_hint': 'ابحث في مواقع القاهرة والجيزة المحفوظة...',
   'map_toggle_geofence': 'إظهار/إخفاء دوائر النطاق',
   'map_cat_all': 'الكل',

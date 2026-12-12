@@ -114,7 +114,7 @@ class _SaveButton extends StatelessWidget {
               size: 20,
             ),
           ),
-          label: Text(isSaved ? 'details_saved'.tr : 'Save'.tr),
+          label: Text(isSaved ? 'details_saved'.tr : 'save'.tr),
         ),
       ),
     );

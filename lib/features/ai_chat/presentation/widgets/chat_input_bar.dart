@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:waylora/features/ai_chat/presentation/controllers/ai_chat_controller.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
@@ -71,7 +72,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
                 onSubmitted: (_) => _submit(),
                 style: AttractionsTextStyles.bodyMd,
                 decoration: InputDecoration(
-                  hintText: 'Ask about a place or plan a trip…',
+                  hintText: 'ai_input_hint'.tr,
                   counterText: nearLimit
                       ? '${_text.text.length}/${AiChatController.maxMessageChars}'
                       : '',
@@ -93,14 +94,14 @@ class _ChatInputBarState extends State<ChatInputBar> {
               padding: EdgeInsets.only(bottom: nearLimit ? 22 : 2),
               child: IconButton.filled(
                 key: const Key('chat-send'),
-                tooltip: 'Send',
+                tooltip: 'ai_send'.tr,
                 onPressed: canSend ? _submit : null,
                 icon: const Icon(Icons.send_rounded),
                 style: IconButton.styleFrom(
                   backgroundColor: AttractionsColors.primary,
                   foregroundColor: AttractionsColors.onPrimary,
                   disabledBackgroundColor:
-                      AttractionsColors.surfaceContainerHigh,
+                  AttractionsColors.surfaceContainerHigh,
                 ),
               ),
             ),

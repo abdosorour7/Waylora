@@ -1,4 +1,6 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
+import 'package:waylora/services/app_prefs.dart';
 import 'package:waylora/features/onboarding/presentation/bindings/onboarding_bindings.dart';
 import 'package:waylora/features/onboarding/presentation/screens/interest_selection_screen.dart';
 import 'package:waylora/features/onboarding/presentation/screens/language_selection_screen.dart';
@@ -38,6 +40,21 @@ class OnboardingRoutes {
 
   static Future<dynamic> openInterestsFromSettings() =>
       Get.toNamed(interests, arguments: _fromSettings)!;
+
+  static String get afterOnboarding {
+    final user = FirebaseAuth.instance.currentUser;
+    final canEnter = user != null && (user.isAnonymous || user.emailVerified);
+    return canEnter ? '/home' : '/login';
+  }
+
+
+  static String get initialRoute {
+    final prefs = Get.find<AppPrefs>();
+    if (!prefs.hasChosenLanguage) return language;
+    if (!prefs.onboardingDone) return onboarding;
+    if (!prefs.interestsDone) return interests;
+    return afterOnboarding;
+  }
 
   static bool get isFromSettings =>
       (Get.arguments is Map) && (Get.arguments as Map)['fromSettings'] == true;

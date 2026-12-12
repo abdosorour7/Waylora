@@ -38,10 +38,10 @@ class DetailsHeroHeader extends StatelessWidget {
           // 0 = fully expanded, 1 = fully collapsed.
           final range = _expandedHeight + topPadding - collapsedHeight;
           final collapseT =
-              (1 - (constraints.maxHeight - collapsedHeight) / range).clamp(
-                0.0,
-                1.0,
-              );
+          (1 - (constraints.maxHeight - collapsedHeight) / range).clamp(
+            0.0,
+            1.0,
+          );
           final isCollapsed = collapseT > 0.85;
 
           return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -72,7 +72,7 @@ class DetailsHeroHeader extends StatelessWidget {
                       const SizedBox(width: 12),
                       _CircleIconButton(
                         icon: Icons.arrow_back_rounded,
-                        tooltip: 'Back'.tr,
+                        tooltip: 'details_back'.tr,
                         onPressed: Get.back,
                         elevated: !isCollapsed,
                       ),
@@ -92,7 +92,7 @@ class DetailsHeroHeader extends StatelessWidget {
                       const SizedBox(width: 12),
                       _CircleIconButton(
                         icon: Icons.ios_share_rounded,
-                        tooltip: 'Share'.tr,
+                        tooltip: 'details_share'.tr,
                         onPressed: onShare,
                         elevated: !isCollapsed,
                       ),

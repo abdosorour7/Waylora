@@ -68,13 +68,13 @@ class VisitListTabSwitcher extends StatelessWidget {
             child: Row(
               children: [
                 _Segment(
-                  label: 'To visit'.tr,
+                  label: 'list_tab_to_visit'.tr,
                   count: toVisitCount,
                   isSelected: !isVisitedTab,
                   onTap: () => _select(VisitListTab.toVisit),
                 ),
                 _Segment(
-                  label: 'Visited'.tr,
+                  label: 'list_tab_visited'.tr,
                   count: visitedCount,
                   isSelected: isVisitedTab,
                   onTap: () => _select(VisitListTab.visited),

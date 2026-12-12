@@ -1,3 +1,4 @@
+import 'package:waylora/core/localization/error_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:waylora/screens/auth/email_verification_screen.dart';
@@ -128,7 +129,7 @@ class RegisterController extends GetxController {
     } catch (e) {
       Get.snackbar(
         'auth_register_failed_title'.tr,
-        e.toString().replaceFirst('Exception: ', ''),
+        errorText(e),
         backgroundColor: AppColors.error,
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,

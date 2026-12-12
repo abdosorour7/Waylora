@@ -14,7 +14,7 @@ class LogoutButton extends GetView<ProfileController>{
       child: OutlinedButton.icon(
         onPressed: controller.logout,
         icon: const Icon(Icons.logout),
-        label: const Text('Log out'),
+        label: Text('settings_logout'.tr),
         style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.error,
             side: const BorderSide(color: AppColors.error),

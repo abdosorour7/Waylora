@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:waylora/features/ai_chat/data/models/chat_message.dart';
 import 'package:waylora/features/ai_chat/presentation/controllers/ai_chat_controller.dart';
@@ -75,7 +76,7 @@ class MessageBubble extends StatelessWidget {
               key: const Key('retry-message'),
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded, size: 16),
-              label: const Text('Not sent · Tap to retry'),
+              label: Text('ai_not_sent'.tr),
               style: TextButton.styleFrom(
                 foregroundColor: AttractionsColors.error,
                 textStyle: AttractionsTextStyles.labelSm,
@@ -113,7 +114,7 @@ class _TypingIndicatorState extends State<TypingIndicator>
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Assistant is typing',
+      label: 'ai_typing'.tr,
       child: Align(
         alignment: AlignmentDirectional.centerStart,
         child: Container(

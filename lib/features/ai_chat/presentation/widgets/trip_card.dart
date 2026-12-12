@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:waylora/features/ai_chat/data/models/trip_plan.dart';
 import 'package:waylora/features/ai_chat/data/models/trip_preferences.dart';
@@ -52,7 +53,7 @@ class TripCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '${trip.durationDays}-day trip · ${_capitalize(trip.destination)}',
+                      '${'ai_day_trip'.trParams({'n': '${trip.durationDays}'})} · ${_capitalize(trip.destination)}',
                       style: AttractionsTextStyles.titleSm,
                     ),
                   ),
@@ -66,9 +67,9 @@ class TripCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                '$stops ${stops == 1 ? 'stop' : 'stops'} · '
-                '${formatAmount(cost.knownTotal)} ${cost.currency} known costs'
-                '${cost.unknownCostPlaceIds.isEmpty ? '' : ' + unknown'}',
+                '${(stops == 1 ? 'ai_stop_one' : 'ai_stop_many').trParams({'n': '$stops'})} · '
+                    '${'ai_known_costs'.trParams({'amount': formatAmount(cost.knownTotal), 'cur': cost.currency})}'
+                    '${cost.unknownCostPlaceIds.isEmpty ? '' : ' ${'ai_plus_unknown'.tr}'}',
                 style: AttractionsTextStyles.bodySm.copyWith(
                   color: AttractionsColors.onSurfaceVariant,
                 ),
@@ -76,7 +77,7 @@ class TripCard extends StatelessWidget {
               if (changedDays.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(
-                  'Changed: day ${changedDays.join(', ')}',
+                  'ai_changed_days'.trParams({'d': changedDays.join(', ')}),
                   style: AttractionsTextStyles.labelSm.copyWith(
                     color: AttractionsColors.primary,
                   ),
@@ -87,7 +88,7 @@ class TripCard extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      isOutdated ? 'Updated later · View latest' : 'View plan',
+                      isOutdated ? 'ai_updated_later'.tr : 'ai_view_plan'.tr,
                       style: AttractionsTextStyles.labelMd.copyWith(
                         color: AttractionsColors.primary,
                       ),

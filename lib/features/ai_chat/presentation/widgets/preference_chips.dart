@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:waylora/features/ai_chat/data/models/trip_preferences.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
@@ -17,7 +18,12 @@ class PreferenceChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final known = preferences.labels;
-    final missing = [for (final f in missingFields) missingFieldLabels[f] ?? f];
+    final missing = [
+      for (final f in missingFields)
+        'ai_missing_$f'.tr != 'ai_missing_$f'
+            ? 'ai_missing_$f'.tr
+            : (missingFieldLabels[f] ?? f),
+    ];
     if (known.isEmpty && missing.isEmpty) return const SizedBox.shrink();
 
     return SizedBox(

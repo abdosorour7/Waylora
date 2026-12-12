@@ -28,13 +28,13 @@ class VisitListSortBar extends StatelessWidget {
         Expanded(
           child: Text(
             count == 1
-                ? '1 place'.tr
-                : '@count places'.trParams({'count': '$count'}),
+                ? 'list_place_one'.tr
+                : 'list_places'.trParams({'count': '$count'}),
             style: AttractionsTextStyles.bodySm,
           ),
         ),
         PopupMenuButton<VisitListSort>(
-          tooltip: 'Sort'.tr,
+          tooltip: 'list_sort'.tr,
           initialValue: sort,
           position: PopupMenuPosition.under,
           color: AttractionsColors.surfaceContainerLowest,
@@ -102,12 +102,12 @@ class VisitListSortBar extends StatelessWidget {
   static String labelFor(VisitListSort sort, VisitListTab tab) {
     return switch (sort) {
       VisitListSort.recent =>
-        tab == VisitListTab.visited
-            ? 'Recently visited'.tr
-            : 'Recently added'.tr,
-      VisitListSort.name => 'Name'.tr,
-      VisitListSort.nearest => 'Nearest'.tr,
-      VisitListSort.topRated => 'Top rated'.tr,
+      tab == VisitListTab.visited
+          ? 'list_sort_recently_visited'.tr
+          : 'list_sort_recently_added'.tr,
+      VisitListSort.name => 'list_sort_name'.tr,
+      VisitListSort.nearest => 'list_sort_nearest'.tr,
+      VisitListSort.topRated => 'list_sort_top_rated'.tr,
     };
   }
 }

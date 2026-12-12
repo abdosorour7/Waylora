@@ -32,7 +32,7 @@ class VisitProgressCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  isComplete ? 'Trip complete!'.tr : 'Your progress'.tr,
+                  isComplete ? 'list_trip_complete'.tr : 'list_your_progress'.tr,
                   style: AttractionsTextStyles.labelLg.copyWith(
                     color: AttractionsColors.onPrimary.withValues(alpha: 0.85),
                   ),
@@ -48,7 +48,7 @@ class VisitProgressCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '@visited of @total visited'.trParams({
+            'list_progress'.trParams({
               'visited': '$visitedCount',
               'total': '$totalCount',
             }),

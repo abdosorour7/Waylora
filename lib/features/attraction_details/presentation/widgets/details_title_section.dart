@@ -59,7 +59,9 @@ class DetailsTitleSection extends StatelessWidget {
             ),
             _FactChip(
               icon: Icons.near_me_outlined,
-              label: '${attraction.formattedDistance} ${'away'.tr}',
+              label: 'details_distance_away'.trParams({
+                'distance': attraction.formattedDistance,
+              }),
             ),
             _StatusChip(isOpen: isOpenNow),
             _FactChip(
