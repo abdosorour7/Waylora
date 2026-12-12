@@ -1,3 +1,4 @@
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -6,7 +7,7 @@ import 'package:waylora/screens/auth/login_screen.dart';
 import 'package:waylora/services/auth_service.dart';
 import 'package:waylora/theme/app_theme.dart';
 
-class EmailVerificationController extends GetxController{
+class EmailVerificationController extends GetxController {
   final AuthService _authService = AuthService();
 
   final isLoading = false.obs;
@@ -15,41 +16,67 @@ class EmailVerificationController extends GetxController{
 
   Timer? _cooldownTimer;
 
+  // Unified Snackbar Style
+  void _showSnackbar({
+    required String title,
+    required String message,
+    required Color backgroundColor,
+    required IconData icon,
+  }) {
+    Get.snackbar(
+      title,
+      message,
+      backgroundColor: backgroundColor,
+      colorText: Colors.white,
+      snackPosition: SnackPosition.BOTTOM,
+      snackStyle: SnackStyle.FLOATING,
+      borderRadius: AppRadius.normal,
+      margin: const EdgeInsets.all(AppSpacing.lg),
+      duration: const Duration(seconds: 3),
+      icon: Icon(
+        icon,
+        color: Colors.white,
+      ),
+    );
+  }
+
   Future<void> resendVerificationEmail() async {
-    if(isResending.value || secondsRemaining.value > 0){
+    if (isResending.value || secondsRemaining.value > 0) {
       return;
     }
 
     isResending.value = true;
     startCooldown();
 
-    try{
+    try {
       await _authService.resendEmailVerification();
 
-      Get.snackbar(
-        'Email Sent',
-        'A new verification email has been sent.',
+      _showSnackbar(
+        title: 'Email Sent',
+        message: 'A new verification email has been sent.',
         backgroundColor: AppColors.success,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM
+        icon: Icons.check_circle_outline,
       );
     } catch (e) {
       final error = e.toString();
 
+      debugPrint('Resend verification email error: $error');
+
       String message;
 
       if (error.contains('too-many-requests')) {
-        message = 'Too many requests. Please wait a while before trying again.';
+        message =
+        'Too many requests. Please wait a while before trying again.';
       } else {
-        message = 'Unable to send the verification email. Please try again later';
+        message =
+        'Unable to send the verification email. Please try again later.';
       }
 
-      Get.snackbar(
-          'Unable to Send Email',
-          message,
+      _showSnackbar(
+        title: 'Unable to Send Email',
+        message: message,
         backgroundColor: AppColors.error,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM
+        icon: Icons.error_outline,
       );
     } finally {
       isResending.value = false;
@@ -63,13 +90,13 @@ class EmailVerificationController extends GetxController{
 
     _cooldownTimer = Timer.periodic(
       const Duration(seconds: 1),
-        (timer) {
+          (timer) {
         if (secondsRemaining.value > 0) {
-          secondsRemaining.value --;
-        }else {
+          secondsRemaining.value--;
+        } else {
           timer.cancel();
         }
-        },
+      },
     );
   }
 
@@ -80,32 +107,34 @@ class EmailVerificationController extends GetxController{
       final isVerified = await _authService.checkEmailVerification();
 
       if (!isVerified) {
-        Get.snackbar(
-          'Not Verified Yet',
-          'Please verify your email before continuing.',
-          snackPosition: SnackPosition.BOTTOM
+        _showSnackbar(
+          title: 'Not Verified Yet',
+          message: 'Please verify your email before continuing.',
+          backgroundColor: AppColors.warning,
+          icon: Icons.warning_amber_rounded,
         );
         return;
       }
 
       await _authService.logout();
 
-      Get.snackbar(
-        'Email Verified',
-        'Your email is verified. Please log in.',
+      _showSnackbar(
+        title: 'Email Verified',
+        message: 'Your email is verified. Please log in.',
         backgroundColor: AppColors.success,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM
+        icon: Icons.check_circle_outline,
       );
 
       Get.off(() => LoginScreen());
     } catch (e) {
-      Get.snackbar(
-        'Verification Error',
-        e.toString().replaceFirst('Exception: ', ''),
+      debugPrint('Email verification error: $e');
+
+      _showSnackbar(
+        title: 'Verification Error',
+        message:
+        'Something went wrong while checking your email. Please try again.',
         backgroundColor: AppColors.error,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM
+        icon: Icons.error_outline,
       );
     } finally {
       isLoading.value = false;

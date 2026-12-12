@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:waylora/services/auth_service.dart';
@@ -15,6 +16,72 @@ class LoginController extends GetxController {
   final isGoogleLoading = false.obs;
   final isGuestLoading = false.obs;
   final isPasswordVisible = false.obs;
+
+  // Unified Snackbar Style
+  void _showSnackbar({
+    required String title,
+    required String message,
+    required Color backgroundColor,
+    required IconData icon,
+  }) {
+    Get.snackbar(
+      title,
+      message,
+      backgroundColor: backgroundColor,
+      colorText: Colors.white,
+      snackPosition: SnackPosition.BOTTOM,
+      snackStyle: SnackStyle.FLOATING,
+      borderRadius: AppRadius.normal,
+      margin: const EdgeInsets.all(AppSpacing.lg),
+      duration: const Duration(seconds: 3),
+      icon: Icon(
+        icon,
+        color: Colors.white,
+      ),
+    );
+  }
+
+  // Handles network and authentication errors without exposing exceptions.
+  void _handleLoginError(dynamic error, String action) {
+    final errorMessage = error.toString().toLowerCase();
+
+    debugPrint('$action error: $error');
+
+    if (errorMessage.contains('network-request-failed') ||
+        errorMessage.contains('internet') ||
+        errorMessage.contains('network')) {
+      _showSnackbar(
+        title: 'Connection Problem',
+        message:
+        'Please check your internet connection and try again.',
+        backgroundColor: AppColors.error,
+        icon: Icons.wifi_off_rounded,
+      );
+      return;
+    }
+
+    String message = 'Something went wrong. Please try again later.';
+
+    if (errorMessage.contains('user-not-found') ||
+        errorMessage.contains('wrong-password') ||
+        errorMessage.contains('invalid-credential') ||
+        errorMessage.contains('invalid-login-credentials')) {
+      message = 'Incorrect email or password. Please try again.';
+    } else if (errorMessage.contains('user-disabled')) {
+      message =
+      'This account has been disabled. Please contact support.';
+    } else if (errorMessage.contains('too-many-requests')) {
+      message =
+      'Too many attempts. Please wait a while before trying again.';
+    }
+
+    _showSnackbar(
+      title: 'Login Failed',
+      message: message,
+      backgroundColor: AppColors.error,
+      icon: Icons.error_outline,
+    );
+  }
 
   void togglePasswordVisibility() {
     isPasswordVisible.toggle();
@@ -55,28 +122,16 @@ class LoginController extends GetxController {
         password: passwordController.text,
       );
 
-      Get.snackbar(
-        'Login Successful',
-        'Welcome back to Waylora!',
+      _showSnackbar(
+        title: 'Login Successful',
+        message: 'Welcome back to Waylora!',
         backgroundColor: AppColors.success,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
+        icon: Icons.check_circle_outline,
       );
 
       Get.offAllNamed('/home');
     } catch (e) {
-      final error = e.toString().toLowerCase();
-
-      if (error.contains('network-request-failed') ||
-          error.contains('internet') ||
-          error.contains('network')) {
-        return;
-      }
-
-      Get.snackbar(
-        'Login Failed',
-        e.toString().replaceFirst('Exception: ', ''),
-      );
+      _handleLoginError(e, 'Email login');
     } finally {
       isLoading.value = false;
     }
@@ -88,28 +143,16 @@ class LoginController extends GetxController {
 
       await _authService.signInWithGoogle();
 
-      Get.snackbar(
-        'Login Successful',
-        'Welcome to Waylora!',
+      _showSnackbar(
+        title: 'Login Successful',
+        message: 'Welcome to Waylora!',
         backgroundColor: AppColors.success,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
+        icon: Icons.check_circle_outline,
       );
 
       Get.offAllNamed('/home');
     } catch (e) {
-      final error = e.toString().toLowerCase();
-
-      if (error.contains('network-request-failed') ||
-          error.contains('internet') ||
-          error.contains('network')) {
-        return;
-      }
-
-      Get.snackbar(
-        'Login Failed',
-        e.toString().replaceFirst('Exception: ', ''),
-      );
+      _handleLoginError(e, 'Google login');
     } finally {
       isGoogleLoading.value = false;
     }
@@ -121,28 +164,16 @@ class LoginController extends GetxController {
 
       await _authService.signInAsGuest();
 
-      Get.snackbar(
-        'Guest Login Successful',
-        'Welcome to Waylora! Enjoy exploring as a guest.',
+      _showSnackbar(
+        title: 'Guest Login Successful',
+        message: 'Welcome to Waylora! Enjoy exploring as a guest.',
         backgroundColor: AppColors.success,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
+        icon: Icons.check_circle_outline,
       );
 
       Get.offAllNamed('/home');
     } catch (e) {
-      final error = e.toString().toLowerCase();
-
-      if (error.contains('network-request-failed') ||
-          error.contains('internet') ||
-          error.contains('network')) {
-        return;
-      }
-
-      Get.snackbar(
-        'Login Failed',
-        e.toString().replaceFirst('Exception: ', ''),
-      );
+      _handleLoginError(e, 'Guest login');
     } finally {
       isGuestLoading.value = false;
     }
