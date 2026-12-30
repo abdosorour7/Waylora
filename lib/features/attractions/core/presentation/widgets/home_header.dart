@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:waylora/features/profile/presentation/controllers/profile_controller.dart';
 
 class HomeHeader extends StatelessWidget {
   final String? location;
@@ -54,9 +55,29 @@ class HomeHeader extends StatelessWidget {
     return 'home_explorer'.tr;
   }
 
+  /// Shrinks a long name to fit instead of cutting it off.
+  Widget _greeting(String name) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(
+        _timeGreeting().trParams({'name': name}),
+        style: AttractionsTextStyles.headlineLg,
+        maxLines: 1,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final greeting = _timeGreeting().trParams({'name': _resolveDisplayName()});
+    // Prefer the first name saved in the profile; the sign-in name does not
+    // change when the profile is edited.
+    // Loaded here if the Profile tab has not created it yet.
+    final ProfileController? profile = userName != null
+        ? null
+        : Get.isRegistered<ProfileController>()
+        ? Get.find<ProfileController>()
+        : Get.put(ProfileController());
 
     return Row(
       children: [
@@ -71,12 +92,17 @@ class HomeHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 2),
-              Text(
-                greeting,
-                style: AttractionsTextStyles.headlineLg,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              if (profile == null)
+                _greeting(_resolveDisplayName())
+              else
+                Obx(() {
+                  final first = profile.firstName.value.trim();
+                  return _greeting(
+                    first.isEmpty || profile.isGuest.value
+                        ? _resolveDisplayName()
+                        : first,
+                  );
+                }),
             ],
           ),
         ),

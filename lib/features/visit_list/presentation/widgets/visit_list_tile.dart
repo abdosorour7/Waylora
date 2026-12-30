@@ -175,7 +175,7 @@ class _VisitListTileState extends State<VisitListTile>
                     children: [
                       Text(
                         attraction.name,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AttractionsTextStyles.titleSm,
                       ),
@@ -259,11 +259,15 @@ class _Caption extends StatelessWidget {
         Icon(icon, size: 15, color: color),
         const SizedBox(width: 5),
         Expanded(
-          child: Text(
-            text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AttractionsTextStyles.bodySm,
+          // Shrinks a long rating/type/distance line rather than cutting it off.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              text,
+              maxLines: 1,
+              style: AttractionsTextStyles.bodySm,
+            ),
           ),
         ),
       ],

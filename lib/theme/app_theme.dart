@@ -317,6 +317,15 @@ abstract class AppTheme {
       ),
     ),
 
+    // Filled buttons share the corner shape of the outlined ones beside them.
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+      ),
+    ),
+
     // Outlined Buttons
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(

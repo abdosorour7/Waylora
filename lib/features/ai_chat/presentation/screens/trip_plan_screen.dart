@@ -162,38 +162,77 @@ class _ActionBar extends GetView<AiChatController> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                key: const Key('add-trip-to-list'),
-                onPressed: () => controller.addTripToVisitList(trip),
-                icon: const Icon(Icons.playlist_add_rounded),
-                label: Text('ai_add_all'.tr),
-              ),
-            ),
-            if (isDraft) ...[
-              const SizedBox(width: 12),
+    // Both buttons get the same height, corners, padding and text style.
+    const size = Size(0, 52);
+    const maxSize = Size(double.infinity, 52);
+    const padding = EdgeInsets.symmetric(horizontal: 12);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+    );
+    Widget label(String text) => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(text, maxLines: 1),
+        );
+
+    return Material(
+      color: Colors.white,
+      elevation: 12,
+      shadowColor: Colors.black38,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Row(
+            children: [
               Expanded(
-                child: Obx(() {
-                  final saved = controller.isTripSaved(trip);
-                  return FilledButton.icon(
-                    key: const Key('save-trip'),
-                    onPressed: saved ? null : () => controller.saveTrip(trip),
-                    icon: Icon(
-                      saved
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_border_rounded,
-                    ),
-                    label: Text(saved ? 'ai_saved'.tr : 'ai_save_trip'.tr),
-                  );
-                }),
+                // A little wider than Save so the longer label fits.
+                flex: 4,
+                child: OutlinedButton.icon(
+                  key: const Key('add-trip-to-list'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: size,
+                    maximumSize: maxSize,
+                    padding: padding,
+                    shape: shape,
+                    textStyle: AttractionsTextStyles.labelLg,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: () => controller.addTripToVisitList(trip),
+                  icon: const Icon(Icons.playlist_add_rounded, size: 20),
+                  label: label('ai_add_all'.tr),
+                ),
               ),
+              if (isDraft) ...[
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 3,
+                  child: Obx(() {
+                    final saved = controller.isTripSaved(trip);
+                    return FilledButton.icon(
+                      key: const Key('save-trip'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: size,
+                        maximumSize: maxSize,
+                        padding: padding,
+                        shape: shape,
+                        textStyle: AttractionsTextStyles.labelLg,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      onPressed:
+                          saved ? null : () => controller.saveTrip(trip),
+                      icon: Icon(
+                        saved
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        size: 20,
+                      ),
+                      label: label(saved ? 'ai_saved'.tr : 'ai_save_trip'.tr),
+                    );
+                  }),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

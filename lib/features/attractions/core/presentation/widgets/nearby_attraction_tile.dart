@@ -51,7 +51,7 @@ class NearbyAttractionTile extends StatelessWidget {
                           child: Text(
                             attraction.name,
                             style: AttractionsTextStyles.titleSm,
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
