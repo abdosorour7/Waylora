@@ -418,17 +418,31 @@ class AttractionsController extends GetxController {
     final base = _filterByCategory(allAttractions).toList();
     final wellKnown = base.where((a) => a.isRecommended).toList()
       ..sort((a, b) {
+        final byPhoto = _photoRank(a).compareTo(_photoRank(b));
+        if (byPhoto != 0) return byPhoto;
         final byRating = b.rating.compareTo(a.rating);
         if (byRating != 0) return byRating;
+        // Among equals, lead with museums.
+        final byMuseum = (a.category == 'Museums' ? 0 : 1).compareTo(
+          b.category == 'Museums' ? 0 : 1,
+        );
+        if (byMuseum != 0) return byMuseum;
         return a.distanceMeters.compareTo(b.distanceMeters);
       });
     return wellKnown.isNotEmpty ? wellKnown : base;
   }
 
-  /// Home: "Nearby now" — Local places within 8 km sorted strictly by distance.
+  static int _photoRank(AttractionModel a) => a.imageUrl.trim().isEmpty ? 1 : 0;
+
+  /// Home: "Nearby now" — places within 8 km, those with photos first, then
+  /// by distance.
   List<AttractionModel> get homeNearby {
     final base = _filterByCategory(allAttractions).toList()
-      ..sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
+      ..sort((a, b) {
+        final byPhoto = _photoRank(a).compareTo(_photoRank(b));
+        if (byPhoto != 0) return byPhoto;
+        return a.distanceMeters.compareTo(b.distanceMeters);
+      });
     final closeBy =
     base.where((a) => a.distanceMeters <= 8500.0).toList(growable: false);
     return closeBy.isNotEmpty ? closeBy : base;
