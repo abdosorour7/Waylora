@@ -32,8 +32,20 @@ class PlaceDetailsRepository {
     return request;
   }
 
+  /// Built-in landmarks that are the same place as a sample entry with hours.
+  static const _sampleIdForSeed = <String, String>{
+    'seed_cairo_01': 'giza_pyramids',
+    'seed_cairo_03': 'egyptian_museum',
+    'seed_cairo_04': 'citadel_of_saladin',
+    'seed_cairo_05': 'khan_el_khalili',
+    'seed_cairo_10': 'al_azhar_park',
+  };
+
   Future<PlaceDetails?> _load(String placeId) {
-    if (_mock.knows(placeId)) return _mock.fetch(placeId);
+    final sampleId = _sampleIdForSeed[placeId] ?? placeId;
+    if (_mock.knows(sampleId)) return _mock.fetch(sampleId);
+    // Other built-in landmarks have no online record to ask for.
+    if (placeId.startsWith('seed_')) return Future.value();
     if (!_hasRemote) return Future.value();
     return _remote.fetch(placeId);
   }
