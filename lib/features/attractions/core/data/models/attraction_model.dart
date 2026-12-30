@@ -88,10 +88,12 @@ class AttractionModel {
 
   String get formattedDistance {
     final arabic = Get.locale?.languageCode == 'ar';
-    if (distanceMeters < 1000) {
-      return '${distanceMeters.round()} ${arabic ? 'م' : 'm'}';
-    }
-    return '${(distanceMeters / 1000).toStringAsFixed(1)} ${arabic ? 'كم' : 'km'}';
+    final value = distanceMeters < 1000
+        ? '${distanceMeters.round()} ${arabic ? 'م' : 'm'}'
+        : '${(distanceMeters / 1000).toStringAsFixed(1)} ${arabic ? 'كم' : 'km'}';
+    // Isolated, so an English place type next to it cannot pull the number
+    // away from its Arabic unit.
+    return arabic ? '\u2067$value\u2069' : value;
   }
 
   static String _normalizeForKeywordMatch(String raw) {
