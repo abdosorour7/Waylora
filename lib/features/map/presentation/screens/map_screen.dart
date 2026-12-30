@@ -9,7 +9,7 @@ import 'package:waylora/features/attractions/core/theme/attractions_colors.dart'
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
 import 'package:waylora/features/map/data/services/routing_service.dart';
 import 'package:waylora/features/map/presentation/controllers/map_controller.dart';
-import 'package:waylora/features/visit_list/presentation/visit_list_routes.dart';
+import 'package:waylora/core/navigation/main_tabs.dart';
 import 'package:waylora/theme/app_theme.dart';
 
 class MapScreen extends GetView<MapController> {
@@ -36,6 +36,25 @@ class MapScreen extends GetView<MapController> {
       body: Stack(
         children: [
           _buildMapCanvas(),
+          // Fade the map out behind the status bar so the clock stays readable.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: MediaQuery.paddingOf(context).top + 24,
+            child: const IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.white, Color(0xE6FFFFFF), Color(0x00FFFFFF)],
+                    stops: [0, 0.6, 1],
+                  ),
+                ),
+              ),
+            ),
+          ),
           _buildTopOverlay(),
           _buildRecenterButton(),
           _buildBottomCard(),
@@ -222,10 +241,13 @@ class MapScreen extends GetView<MapController> {
               shadowColor: Colors.black12,
               borderRadius: BorderRadius.circular(AppRadius.md),
               color: AppColors.surfaceWhite,
+              // Keeps the themed text-field fill inside the rounded corners.
+              clipBehavior: Clip.antiAlias,
               child: TextField(
                 onChanged: controller.updateSearch,
                 decoration: InputDecoration(
-                  hintText: 'Search cached Cairo & Giza sites...',
+                  filled: false,
+                  hintText: 'Search Cairo & Giza sites...',
                   prefixIcon: const Icon(
                     Icons.search_rounded,
                     color: AppColors.primary,
@@ -257,6 +279,8 @@ class MapScreen extends GetView<MapController> {
               child: Obx(() {
                 final activeCat = controller.selectedCategory.value;
                 return ListView.separated(
+                  // Chips scroll off the screen edge instead of being cut early.
+                  clipBehavior: Clip.none,
                   scrollDirection: Axis.horizontal,
                   itemCount: _categories.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 8),
@@ -501,13 +525,8 @@ class MapScreen extends GetView<MapController> {
     });
   }
 
-  void _onNavTap(int index) {
-    if (index == 0) {
-      Get.until((route) => route.settings.name == '/home');
-    } else if (index == 2) {
-      VisitListRoutes.open();
-    }
-  }
+  void _onNavTap(int index) =>
+      MainTabs.go(index, from: WayloraBottomNav.mapIndex);
 }
 
 class _ModeChip extends StatelessWidget {
