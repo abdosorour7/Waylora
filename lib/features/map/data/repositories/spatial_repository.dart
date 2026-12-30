@@ -98,10 +98,19 @@ class SpatialRepository {
     }
 
     final healed = <String, AttractionModel>{};
+    final seedPhotos = <String, String>{
+      for (final landmark in LandmarkSeeder.initialLandmarks)
+        landmark.id: landmark.imageUrl,
+    };
     for (final item in attractionsBox.values) {
-      final updated = item.withNormalizedCategory();
+      var updated = item.withNormalizedCategory();
+      final seedId = LandmarkSeeder.brokenImageUrls[updated.imageUrl];
+      if (seedId != null) {
+        updated = updated.copyWith(imageUrl: seedPhotos[seedId]);
+      }
       if (updated.category != item.category ||
-          updated.subtitleCategory != item.subtitleCategory) {
+          updated.subtitleCategory != item.subtitleCategory ||
+          updated.imageUrl != item.imageUrl) {
         healed[item.id] = updated;
       }
     }

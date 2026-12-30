@@ -1,6 +1,24 @@
 import 'package:waylora/features/attractions/core/data/models/attraction_model.dart';
 
 class LandmarkSeeder {
+  static const _files = 'https://commons.wikimedia.org/wiki/Special:FilePath/';
+
+  /// Photo links that returned 404, so installs that already saved them can be
+  /// repaired.
+  static const brokenImageUrls = <String, String>{
+    '${_files}Grand_Egyptian_Museum_2023.jpg': 'seed_cairo_02',
+    '${_files}Egyptian_Museum_in_Cairo.jpg': 'seed_cairo_03',
+    '${_files}Cairo_Citadel_2010.jpg': 'seed_cairo_04',
+    '${_files}Khan_el-Khalili_Cairo.jpg': 'seed_cairo_05',
+    '${_files}Mosque_of_Ibn_Tulun_Cairo.jpg': 'seed_cairo_07',
+    '${_files}Baron_Empain_Palace_Cairo.jpg': 'seed_cairo_08',
+    '${_files}Cairo_Tower_at_night.jpg': 'seed_cairo_09',
+    '${_files}Al-Azhar_Park_Cairo.jpg': 'seed_cairo_10',
+    '${_files}Qasr_El_Nil_Bridge_lion.jpg': 'seed_cairo_11',
+    '${_files}Orman_Garden_Giza.jpg': 'seed_cairo_12',
+    '${_files}Aquarium_Grotto_Garden_Zamalek.jpg': 'seed_cairo_13',
+  };
+
   static const List<AttractionModel> initialLandmarks = [
     AttractionModel(
       id: 'seed_cairo_01',
@@ -29,7 +47,7 @@ class LandmarkSeeder {
       'Largest archaeological museum in the world dedicated to a single civilization.',
       address: 'Kafr Nassar, Al Haram, Giza Governorate.',
       imageUrl:
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Grand_Egyptian_Museum_2023.jpg',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/75_Tonnen_wiegt_die_Kolossalstatue_des_Ramses_II_im_Gro%C3%9Fen_%C3%84gyptischen_Museum._04.jpg?width=960',
       rating: 4.8,
       reviewCount: 19400,
       latitude: 29.9946,
@@ -48,7 +66,7 @@ class LandmarkSeeder {
       'Oldest archaeological museum in the Middle East and the first purpose-built national museum in the region.',
       address: 'Tahrir Square, northern side, Downtown Cairo.',
       imageUrl:
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Egyptian_Museum_in_Cairo.jpg',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/The_Egyptian_Museum.jpg?width=960',
       rating: 4.7,
       reviewCount: 31500,
       latitude: 30.0478,
@@ -67,7 +85,7 @@ class LandmarkSeeder {
       'Medieval Islamic-era fortress on a rocky promontory of the Muqattam Hills in Cairo, begun by Saladin in 1176.',
       address: 'Al Abageyah, El Khalifa, Cairo Governorate.',
       imageUrl:
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Cairo_Citadel_2010.jpg',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Muhammad_Ali_Mosque_1.jpg?width=960',
       rating: 4.7,
       reviewCount: 22100,
       latitude: 30.0287,
@@ -86,7 +104,7 @@ class LandmarkSeeder {
       'Historic bazaar and shopping district located in the heart of Islamic Cairo, established in 1382 during the Mamluk era.',
       address: 'Khan Al Khalili Alley, El-Gamaleya, Cairo.',
       imageUrl:
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Khan_el-Khalili_Cairo.jpg',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Khan_el-Khalili_2019.jpg?width=960',
       rating: 4.6,
       reviewCount: 27800,
       latitude: 30.0477,
@@ -124,7 +142,7 @@ class LandmarkSeeder {
       'Oldest well-preserved mosque in Egypt, built between 876 and 879 CE by Ahmad ibn Tulun in Abbasid architectural style.',
       address: 'Ahmed Ibn Tolon Sq., El Sayeda Zeinab, Cairo.',
       imageUrl:
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Mosque_of_Ibn_Tulun_Cairo.jpg',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Kairo_Ibn_Tulun_Moschee_BW_4.jpg?width=960',
       rating: 4.7,
       reviewCount: 8400,
       latitude: 30.0286,
@@ -143,7 +161,7 @@ class LandmarkSeeder {
       'Distinctive Hindu-inspired mansion located in Heliopolis, built between 1907 and 1911 for Édouard Empain.',
       address: '3 Al-Uruba Street, Heliopolis, Cairo.',
       imageUrl:
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Baron_Empain_Palace_Cairo.jpg',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Baron_Empain_Palace_in_Heliopolis.jpg?width=960',
       rating: 4.6,
       reviewCount: 14600,
       latitude: 30.0867,
@@ -162,7 +180,7 @@ class LandmarkSeeder {
       '187-meter free-standing concrete landmark on Gezira Island offering panoramic views over Cairo and the Nile.',
       address: 'Kasr Al Nile, Zamalek, Cairo Governorate.',
       imageUrl:
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Cairo_Tower_at_night.jpg',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/%D8%A8%D8%B1%D8%AC_%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9_10.jpg?width=960',
       rating: 4.6,
       reviewCount: 25300,
       latitude: 30.0459,
@@ -181,7 +199,7 @@ class LandmarkSeeder {
       '30-hectare public green space in Historic Cairo overlooking the Citadel and Old Cairo skyline.',
       address: '10 Salah Salem St, El-Darb El-Ahmar, Cairo.',
       imageUrl:
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Al-Azhar_Park_Cairo.jpg',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Azhar_Park_Cairo_View.jpg?width=960',
       rating: 4.7,
       reviewCount: 18900,
       latitude: 30.0406,
@@ -200,7 +218,7 @@ class LandmarkSeeder {
       '1933 span connecting Tahrir Square to Gezira Island, guarded by four bronze lion sculptures with panoramic Nile views.',
       address: 'Qasr El Nil Bridge, Downtown Cairo.',
       imageUrl:
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Qasr_El_Nil_Bridge_lion.jpg',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Cairo,_Egypt_(45982638515).jpg?width=960',
       rating: 4.5,
       reviewCount: 9700,
       latitude: 30.0439,
@@ -219,7 +237,7 @@ class LandmarkSeeder {
       '28-acre botanical garden in Giza established in 1875 by Khedive Ismail, featuring rare palms and historic flora.',
       address: 'Al Orman, Dokki, Giza Governorate.',
       imageUrl:
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Orman_Garden_Giza.jpg',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/GizaUrmanGarden3.jpg?width=960',
       rating: 4.4,
       reviewCount: 6200,
       latitude: 30.0288,
@@ -238,7 +256,7 @@ class LandmarkSeeder {
       '9.5-acre grotto-style park in Zamalek built from Aswan clay and limestone with coral-inspired caves and rare trees.',
       address: 'El Gabalaya St, Zamalek, Cairo Governorate.',
       imageUrl:
-      'https://commons.wikimedia.org/wiki/Special:FilePath/Aquarium_Grotto_Garden_Zamalek.jpg',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Aquarium_Grotto_Garden_by_Hatem_Moushir_14.JPG?width=960',
       rating: 4.3,
       reviewCount: 5100,
       latitude: 30.0566,

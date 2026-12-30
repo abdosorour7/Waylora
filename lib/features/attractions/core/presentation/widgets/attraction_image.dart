@@ -29,15 +29,24 @@ class AttractionImage extends StatelessWidget {
 
     if (imageUrl.trim().isEmpty) return fallback;
 
-    return CachedNetworkImage(
-      imageUrl: imageUrl,
+    Widget load(String url, Widget onError) => CachedNetworkImage(
+      imageUrl: url,
       fit: fit,
-      memCacheWidth: memCacheWidth,
+      memCacheWidth: memCacheWidth == null ? null : memCacheWidth! * 2,
       placeholder: (_, __) =>
       const ColoredBox(color: AttractionsColors.surfaceContainerLow),
-      errorWidget: (_, __, ___) => fallback,
+      errorWidget: (_, __, ___) => onError,
     );
+
+    final sharp = sharpUrl(imageUrl);
+    if (sharp == imageUrl) return load(imageUrl, fallback);
+    return load(sharp, load(imageUrl, fallback));
   }
+
+  /// The places service sends 250–330 px Wikimedia thumbnails, which look soft
+  /// on phone screens. Asks for a larger one of the same picture.
+  static String sharpUrl(String url) =>
+      url.replaceFirst(RegExp(r'/(250|330|400)px-'), '/960px-');
 }
 
 class _CategoryPlaceholder extends StatelessWidget {

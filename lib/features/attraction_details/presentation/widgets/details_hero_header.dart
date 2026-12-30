@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:waylora/features/attractions/core/presentation/widgets/attraction_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -137,11 +138,15 @@ class _HeroImage extends StatelessWidget {
     if (attraction.imageUrl.isEmpty) return fallback;
 
     return CachedNetworkImage(
-      imageUrl: attraction.imageUrl,
+      imageUrl: AttractionImage.sharpUrl(attraction.imageUrl),
       fit: BoxFit.cover,
       placeholder: (_, _) =>
       const ColoredBox(color: AttractionsColors.surfaceContainerLow),
-      errorWidget: (_, _, _) => fallback,
+      errorWidget: (_, _, _) => CachedNetworkImage(
+        imageUrl: attraction.imageUrl,
+        fit: BoxFit.cover,
+        errorWidget: (_, _, _) => fallback,
+      ),
     );
   }
 }
