@@ -25,6 +25,11 @@ const Map<String, String> homeEn = {
 
   // Weather banner
   'home_weather_today': "It's @temp°C today",
+  'home_weather_now': "It's @temp°C right now",
+  'home_weather_great': 'Great weather to explore Cairo today',
+  'home_weather_rainy': 'Rainy outside — explore indoor spots nearby',
+  'home_weather_checking': 'Checking Cairo weather...',
+  'home_weather_tap_indoor': 'Tap to explore indoor places nearby',
   'home_weather_try_indoor': 'Try these cool indoor places nearby',
 
   // Home screen
@@ -87,6 +92,11 @@ const Map<String, String> homeAr = {
 
   // Weather banner
   'home_weather_today': 'الطقس اليوم @temp°م',
+  'home_weather_now': 'الحرارة دلوقتي @temp°م',
+  'home_weather_great': 'الجو حلو النهارده لاستكشاف القاهرة',
+  'home_weather_rainy': 'الدنيا بتمطر — جرب أماكن داخلية قريبة',
+  'home_weather_checking': 'بنشوف طقس القاهرة...',
+  'home_weather_tap_indoor': 'اضغط لاستكشاف الأماكن الداخلية القريبة',
   'home_weather_try_indoor': 'جرب هذه الأماكن الداخلية المكيّفة القريبة منك',
 
   // Home screen

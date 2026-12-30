@@ -399,22 +399,22 @@ abstract class AppTheme {
   static ThemeData forLocale(Locale locale) {
     if (locale.languageCode != 'ar') return lightTheme;
     final t = lightTheme.textTheme;
-    TextStyle? cairo(TextStyle? s) => GoogleFonts.cairo(textStyle: s);
+    TextStyle? arabic(TextStyle? s) => GoogleFonts.alexandria(textStyle: s);
     return lightTheme.copyWith(
       textTheme: t.copyWith(
-        displayLarge: cairo(t.displayLarge),
-        displayMedium: cairo(t.displayMedium),
-        headlineLarge: cairo(t.headlineLarge),
-        headlineMedium: cairo(t.headlineMedium),
-        titleLarge: cairo(t.titleLarge),
-        titleMedium: cairo(t.titleMedium),
-        titleSmall: cairo(t.titleSmall),
-        bodyLarge: cairo(t.bodyLarge),
-        bodyMedium: cairo(t.bodyMedium),
-        bodySmall: cairo(t.bodySmall),
-        labelLarge: cairo(t.labelLarge),
-        labelMedium: cairo(t.labelMedium),
-        labelSmall: cairo(t.labelSmall),
+        displayLarge: arabic(t.displayLarge),
+        displayMedium: arabic(t.displayMedium),
+        headlineLarge: arabic(t.headlineLarge),
+        headlineMedium: arabic(t.headlineMedium),
+        titleLarge: arabic(t.titleLarge),
+        titleMedium: arabic(t.titleMedium),
+        titleSmall: arabic(t.titleSmall),
+        bodyLarge: arabic(t.bodyLarge),
+        bodyMedium: arabic(t.bodyMedium),
+        bodySmall: arabic(t.bodySmall),
+        labelLarge: arabic(t.labelLarge),
+        labelMedium: arabic(t.labelMedium),
+        labelSmall: arabic(t.labelSmall),
       ),
     );
   }

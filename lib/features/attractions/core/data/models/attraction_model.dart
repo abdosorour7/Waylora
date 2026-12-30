@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:hive/hive.dart';
 import 'package:latlong2/latlong.dart';
 import '../../constants/places_api_constants.dart';
@@ -86,10 +87,11 @@ class AttractionModel {
   LatLng get coordinates => LatLng(latitude, longitude);
 
   String get formattedDistance {
+    final arabic = Get.locale?.languageCode == 'ar';
     if (distanceMeters < 1000) {
-      return '${distanceMeters.round()} m';
+      return '${distanceMeters.round()} ${arabic ? 'م' : 'm'}';
     }
-    return '${(distanceMeters / 1000).toStringAsFixed(1)} km';
+    return '${(distanceMeters / 1000).toStringAsFixed(1)} ${arabic ? 'كم' : 'km'}';
   }
 
   static String _normalizeForKeywordMatch(String raw) {

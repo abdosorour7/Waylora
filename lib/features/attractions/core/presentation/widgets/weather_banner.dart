@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:waylora/features/attractions/core/data/datascources/weather_remote_datasource.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_colors.dart';
 import 'package:waylora/features/attractions/core/theme/attractions_text_styles.dart';
@@ -25,16 +26,16 @@ class WeatherBanner extends StatelessWidget {
 
   String _resolveTitle() {
     final w = weather;
-    if (w == null) return 'Checking Cairo weather...';
-    return "It's ${w.temperatureCelsius}°C right now";
+    if (w == null) return 'home_weather_checking'.tr;
+    return 'home_weather_now'.trParams({'temp': '${w.temperatureCelsius}'});
   }
 
   String _resolveSubtitle() {
     final w = weather;
-    if (w == null) return 'Tap to explore indoor places nearby';
-    if (w.isHot) return 'Try these cool indoor places nearby';
-    if (w.isRainy) return 'Rainy outside — explore indoor spots nearby';
-    return 'Great weather to explore Cairo today';
+    if (w == null) return 'home_weather_tap_indoor'.tr;
+    if (w.isHot) return 'home_weather_try_indoor'.tr;
+    if (w.isRainy) return 'home_weather_rainy'.tr;
+    return 'home_weather_great'.tr;
   }
 
   @override
@@ -87,7 +88,7 @@ class WeatherBanner extends StatelessWidget {
                           alpha: 0.9,
                         ),
                       ),
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],

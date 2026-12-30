@@ -120,7 +120,7 @@ class HomeScreen extends GetView<AttractionsController> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Recommended for you',
+                        'home_recommended_for_you'.tr,
                         style: AttractionsTextStyles.headlineMd,
                       ),
                       TextButton(
@@ -132,7 +132,7 @@ class HomeScreen extends GetView<AttractionsController> {
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         child: Text(
-                          'See all',
+                          'home_see_all'.tr,
                           style: AttractionsTextStyles.labelMd.copyWith(
                             color: AttractionsColors.primary,
                           ),
@@ -196,7 +196,7 @@ class HomeScreen extends GetView<AttractionsController> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverToBoxAdapter(
                   child: Text(
-                    'Nearby now',
+                    'home_nearby_now'.tr,
                     style: AttractionsTextStyles.headlineMd,
                   ),
                 ),

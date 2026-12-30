@@ -57,7 +57,8 @@ class MessageBubble extends StatelessWidget {
             color: isUser
                 ? AttractionsColors.onPrimary
                 : AttractionsColors.onSurface,
-            height: 1.45,
+            // Alexandria's Arabic letters need more room between lines.
+            height: rtl ? 1.75 : 1.45,
           ),
         ),
       ),

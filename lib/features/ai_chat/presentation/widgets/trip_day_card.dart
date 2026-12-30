@@ -189,7 +189,15 @@ class _ActivityTile extends StatelessWidget {
                   ),
                   if (activity.note != null && activity.note!.isNotEmpty) ...[
                     const SizedBox(height: 4),
-                    Text(activity.note!, style: AttractionsTextStyles.bodySm),
+                    // Arabic notes need RTL, or their full stop jumps sides.
+                    Text(
+                      activity.note!,
+                      textDirection:
+                          RegExp(r'[\u0600-\u06FF]').hasMatch(activity.note!)
+                              ? TextDirection.rtl
+                              : TextDirection.ltr,
+                      style: AttractionsTextStyles.bodySm,
+                    ),
                   ],
                 ],
               ),
